@@ -1,0 +1,220 @@
+use crate::tape::parse_duration;
+use crate::theme::{Rgba, Theme};
+use anyhow::{Result, anyhow, bail};
+use std::time::Duration;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Device {
+    None,
+    Macbook,
+}
+
+#[derive(Debug, Clone)]
+pub struct Settings {
+    pub shell: String,
+    pub font_family: String,
+    pub font_size: f32,
+    pub framerate: u32,
+    pub playback_speed: f32,
+    pub width: u32,
+    pub height: u32,
+    pub letter_spacing: f32,
+    pub line_height: f32,
+    pub typing_speed: Duration,
+    pub padding: u32,
+    pub theme: Theme,
+    /// Frames, or percent of the recording when `loop_offset_percent`.
+    pub loop_offset: f32,
+    pub loop_offset_percent: bool,
+    pub border_radius: Option<f32>,
+    pub margin: Option<u32>,
+    pub background: Option<String>,
+    pub frame: String,
+    pub window_bar_size: Option<u32>,
+    pub title: String,
+    pub device: Device,
+    pub backdrop: Rgba,
+    pub cursor_blink: bool,
+    pub wait_timeout: Duration,
+    pub wait_pattern: String,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            shell: "bash".into(),
+            font_family: "JetBrains Mono".into(),
+            font_size: 22.0,
+            framerate: 50,
+            playback_speed: 1.0,
+            width: 1200,
+            height: 600,
+            letter_spacing: 0.0,
+            line_height: 1.2,
+            typing_speed: Duration::from_millis(50),
+            padding: 40,
+            theme: Theme::default(),
+            loop_offset: 0.0,
+            loop_offset_percent: false,
+            border_radius: None,
+            margin: None,
+            background: None,
+            frame: "none".into(),
+            window_bar_size: None,
+            title: String::new(),
+            device: Device::None,
+            backdrop: Rgba(0xf2, 0xf2, 0xf7, 255),
+            cursor_blink: true,
+            wait_timeout: Duration::from_secs(15),
+            wait_pattern: ">$".into(),
+        }
+    }
+}
+
+pub const KEYS: &[(&str, &str)] = &[
+    (
+        "Shell",
+        "bash | zsh | fish | sh | any command (default bash)",
+    ),
+    (
+        "FontFamily",
+        "font family name or path to .ttf/.otf (default JetBrains Mono, falls back to system monospace)",
+    ),
+    ("FontSize", "px (default 22)"),
+    ("LineHeight", "multiplier (default 1.2)"),
+    ("LetterSpacing", "extra px between cells (default 0)"),
+    ("Width", "output width in px (default 1200)"),
+    ("Height", "output height in px (default 600)"),
+    ("Padding", "px between window edge and text (default 40)"),
+    (
+        "Margin",
+        "px around the window (default 0, or auto when Background/Device is set)",
+    ),
+    ("Theme", "built-in name or JSON object (default Midnight)"),
+    (
+        "Frame",
+        "built-in frame name or path to a frame .toml (default none)",
+    ),
+    ("Title", "window title text"),
+    (
+        "Background",
+        "preset name, #hex, \"#a #b\" gradient, or image path",
+    ),
+    ("MarginFill", "alias of Background (VHS compatibility)"),
+    ("Device", "none | macbook"),
+    (
+        "Backdrop",
+        "color around the device, or transparent (PNG only) (default #f2f2f7)",
+    ),
+    ("BorderRadius", "override the frame's corner radius"),
+    (
+        "WindowBar",
+        "VHS compatibility: Colorful | ColorfulRight | Rings | RingsRight",
+    ),
+    ("WindowBarSize", "override the frame's bar height"),
+    ("TypingSpeed", "delay per typed character (default 50ms)"),
+    ("Framerate", "frames per second (default 50)"),
+    (
+        "PlaybackSpeed",
+        "speed multiplier for the output (default 1.0)",
+    ),
+    ("LoopOffset", "start the GIF loop N frames or N% in"),
+    ("CursorBlink", "true | false (default true)"),
+    ("WaitTimeout", "default timeout for Wait (default 15s)"),
+    ("WaitPattern", "default regex for Wait (default >$)"),
+];
+
+fn num<T: std::str::FromStr>(key: &str, v: &str) -> Result<T> {
+    v.trim()
+        .parse()
+        .map_err(|_| anyhow!("{key} expects a number, got `{v}`"))
+}
+
+impl Settings {
+    pub fn apply(&mut self, key: &str, value: &str) -> Result<()> {
+        let v = value.trim();
+        match key {
+            "Shell" => self.shell = v.into(),
+            "FontFamily" => self.font_family = v.into(),
+            "FontSize" => self.font_size = num(key, v)?,
+            "LineHeight" => self.line_height = num(key, v)?,
+            "LetterSpacing" => self.letter_spacing = num(key, v)?,
+            "Width" => self.width = num(key, v)?,
+            "Height" => self.height = num(key, v)?,
+            "Padding" => self.padding = num(key, v)?,
+            "Margin" => self.margin = Some(num(key, v)?),
+            "Theme" => self.theme = Theme::parse(v)?,
+            "Frame" => self.frame = v.into(),
+            "Title" => self.title = v.into(),
+            "Background" | "MarginFill" => self.background = Some(v.into()),
+            "Device" => {
+                self.device = match v.to_ascii_lowercase().as_str() {
+                    "none" => Device::None,
+                    "macbook" | "laptop" => Device::Macbook,
+                    _ => bail!("unknown Device `{v}` (none | macbook)"),
+                }
+            }
+            "Backdrop" => self.backdrop = Rgba::parse(v)?,
+            "BorderRadius" => self.border_radius = Some(num(key, v)?),
+            "WindowBar" => {
+                self.frame = match v {
+                    "Colorful" => "macos",
+                    "ColorfulRight" => "colorfulright",
+                    "Rings" => "rings",
+                    "RingsRight" => "ringsright",
+                    _ => bail!("unknown WindowBar `{v}` (prefer `Set Frame`)"),
+                }
+                .into()
+            }
+            "WindowBarSize" => self.window_bar_size = Some(num(key, v)?),
+            "TypingSpeed" => self.typing_speed = parse_duration(v)?,
+            "Framerate" => {
+                self.framerate = num(key, v)?;
+                if !(1..=120).contains(&self.framerate) {
+                    bail!("Framerate must be between 1 and 120");
+                }
+            }
+            "PlaybackSpeed" => {
+                self.playback_speed = num(key, v)?;
+                if self.playback_speed <= 0.0 {
+                    bail!("PlaybackSpeed must be positive");
+                }
+            }
+            "LoopOffset" => {
+                self.loop_offset_percent = v.ends_with('%');
+                self.loop_offset = num(key, v.trim_end_matches('%'))?;
+            }
+            "CursorBlink" => self.cursor_blink = num(key, v)?,
+            "WaitTimeout" => self.wait_timeout = parse_duration(v)?,
+            "WaitPattern" => {
+                regex::Regex::new(v)?;
+                self.wait_pattern = v.into()
+            }
+            _ => bail!("unknown setting `{key}` (run `vhs-rs settings`)"),
+        }
+        Ok(())
+    }
+}
+
+/// Parse-time check used by the tape parser.
+pub fn validate(key: &str, value: &str) -> Result<()> {
+    Settings::default().apply(key, value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn applies_and_rejects() {
+        let mut s = Settings::default();
+        s.apply("FontSize", "30").unwrap();
+        s.apply("LoopOffset", "40%").unwrap();
+        s.apply("WindowBar", "Colorful").unwrap();
+        assert_eq!(s.font_size, 30.0);
+        assert!(s.loop_offset_percent);
+        assert_eq!(s.frame, "macos");
+        assert!(s.apply("Nope", "1").is_err());
+        assert!(s.apply("Device", "toaster").is_err());
+    }
+}

@@ -1,0 +1,76 @@
+---
+name: vhs-rs
+description: Record terminal demos as GIF, MP4, WebM or PNG from a scripted `.tape` file with the `vhs-rs` CLI, optionally inside a macOS/Windows/GNOME window frame, on a wallpaper, or on a MacBook. Use when asked for a terminal GIF/video/screenshot, a README or launch demo of a CLI/TUI, or to write or fix a `.tape` file (charmbracelet/vhs syntax).
+---
+
+# vhs-rs
+
+`vhs-rs` runs a real shell in a PTY, types what a `.tape` script says, and encodes what the screen shows. A tape is the **source of truth** for a demo: you write it, run it and look at the result, and you change the tape rather than editing the output.
+
+## Steps
+
+1. **Plan the take.** Write down what the viewer must see, in order: commands, the output that proves each one worked, and the final screen. Keep it to one idea and 5 to 20 seconds. You're done with this step when every beat maps to a command whose output you know, because you ran each command yourself.
+2. **Pick the look as a tracer.** Run `vhs-rs preview --set Frame=… --set Background=… --set Theme=… -o look.png` (add `--set Device=macbook` for a laptop shot) and open the PNG. It renders sample output in under a second without starting a shell, so iterate here until the frame, colours and size look right. Use `vhs-rs frames`, `vhs-rs backgrounds`, `vhs-rs themes` and `vhs-rs settings` for the options. Done when the PNG looks like the target.
+3. **Write the tape.** Start from `vhs-rs new demo` or the skeleton below. Put every `Set` at the top. Wrap setup (cd, env, `clear`) in `Hide`/`Show`. After each command, pace with `Wait` (it waits for the prompt) rather than a guessed `Sleep`, then add a short `Sleep` so viewers can read the output.
+4. **Validate.** Run `vhs-rs validate demo.tape`. Done when it prints `ok`.
+5. **Record and inspect.** Run `vhs-rs demo.tape`. Also add an `Output demo.png` (the last frame) or `Screenshot x.png` mid-tape, and **open the PNGs** to check them. A `.txt` output dumps every distinct screen as text, which is useful for asserting on content. Done when the last frame shows the intended end state with no typos, stray prompts, cut-off lines or errors.
+6. **Hand off.** Report the output paths, the duration (printed as `captured N frames (X s)`) and the tape path, so the user can re-record later.
+
+## Tape skeleton
+
+```tape
+Output demo.gif            # .gif .mp4 .webm .png .txt or frames/ ; repeat for several outputs
+Require git                # fail early if a program is missing
+
+Set Width 1200             # whole output canvas in px (window + margin + device)
+Set Height 640
+Set FontSize 22
+Set Theme "Catppuccin Mocha"
+Set Frame "macos"          # window chrome
+Set Title "my-tool"
+Set Background "sonoma"    # wallpaper behind the window; adds a margin automatically
+# Set Device "macbook"     # draw a MacBook around the wallpaper
+
+Hide
+Type "cd ~/project && clear"
+Enter
+Show
+
+Type "my-tool --help"
+Sleep 300ms
+Enter
+Wait                       # until the prompt (`>` by default) returns
+Sleep 2s
+```
+
+## Command reference
+
+| Command | Meaning |
+|---|---|
+| `Type[@50ms] "text"` | Type text. Strings are raw (`\n` is typed as two chars); use `'…'` or `` `…` `` to include `"`. |
+| `Enter` `Tab` `Space` `Backspace` `Escape` `Up` `Down` `Left` `Right` `PageUp` `PageDown` `Home` `End` `Delete` `Insert` | Keys. Optional `@speed` and repeat count: `Backspace@80ms 5`. |
+| `Ctrl+C` `Alt+.` `Shift+Tab` `Ctrl+Alt+X` | Key chords. |
+| `Sleep 500ms` / `Sleep 2` | Pause. A bare number means seconds. |
+| `Wait` / `Wait+Screen@10s /regex/` | Block until the cursor line (or the whole screen) matches. Times out with the screen in the error message. |
+| `Hide` / `Show` | Stop or resume capturing frames. The shell keeps running. |
+| `Screenshot path.png` | Save the current frame. |
+| `Copy "text"` / `Paste` | Internal clipboard. `Paste` types it. |
+| `Env KEY "value"` | Environment for the shell. |
+| `Source other.tape` | Inline another tape (its `Output` lines are ignored). |
+| `Set Key value` | Settings: run `vhs-rs settings`. `Set TypingSpeed` can also appear mid-tape. |
+
+## Look
+
+- **Frames:** `none` `minimal` `macos` `macos-seamless` `macos-light` `rings` `windows` `gnome`. For a custom frame, run `vhs-rs frames macos > my.toml`, edit the colours, bar height and buttons, then `Set Frame "my.toml"` (resolved relative to the tape).
+- **Backgrounds:** a preset (`vhs-rs backgrounds`), `"#1e1e2e"`, a gradient `"#ff0080 #7928ca"`, or an image path (cover-fit).
+- **Device:** `macbook` draws a laptop around the screen. Without a `Background` it defaults to `sonoma`. `Set Backdrop` colours the area around the laptop.
+- Pair `macos-light` or `paper` with a light theme such as `GitHub Light` or `Catppuccin Latte`.
+- `--set Key=Value` on the command line overrides the tape, which is handy for one tape rendered in several looks. `-o file` replaces the tape's outputs.
+
+## Gotchas
+
+- The shell starts clean: bash/zsh/fish run without user rc files and with a `> ` prompt, which is what `Wait` matches. To use another prompt, set `Set WaitPattern`. `Set Shell "nu"` (or any command) runs that program as-is.
+- Recording runs in real time, so a tape with 30s of sleeps takes about 30s.
+- GIF, MP4 and WebM need `ffmpeg` on PATH. PNG, `.txt` and frame directories do not.
+- If the terminal grid is too small, the error tells you so. Raise `Width`/`Height`, or lower `FontSize`/`Padding`/`Margin`.
+- Fonts come from the system (default JetBrains Mono, falling back to any monospace font). `Set FontFamily "/path/Font.ttf"` pins a file for reproducible output.

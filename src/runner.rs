@@ -1,0 +1,409 @@
+//! Runs a tape against a real shell in a PTY and samples the screen at the
+//! configured framerate.
+
+use crate::render::Renderer;
+use crate::settings::Settings;
+use crate::tape::{Command, Tape, WaitScope};
+use crate::theme::Theme;
+use anyhow::{Context, Result, anyhow, bail};
+use portable_pty::{CommandBuilder, PtySize, native_pty_system};
+use std::io::{Read, Write};
+use std::num::NonZeroU16;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant};
+
+pub struct Recording {
+    /// Distinct screen states, in order of appearance.
+    pub snapshots: Vec<vt100::Screen>,
+    /// For every output frame, the index into `snapshots`.
+    pub frames: Vec<u32>,
+}
+
+type Writer = Arc<Mutex<Box<dyn Write + Send>>>;
+
+struct Session {
+    parser: Arc<Mutex<vt100::Parser>>,
+    writer: Writer,
+    child: Box<dyn portable_pty::Child + Send + Sync>,
+    _master: Box<dyn portable_pty::MasterPty + Send>,
+    tmp: PathBuf,
+}
+
+impl Drop for Session {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = std::fs::remove_dir_all(&self.tmp);
+    }
+}
+
+fn shell_command(shell: &str, tmp: &Path) -> Result<CommandBuilder> {
+    const PROMPT_BASH: &str = "\\[\\e[1;34m\\]>\\[\\e[0m\\] ";
+    let mut cmd;
+    match shell {
+        "bash" => {
+            cmd = CommandBuilder::new("bash");
+            cmd.args(["--noprofile", "--norc"]);
+            cmd.env("PS1", PROMPT_BASH);
+            cmd.env("HISTFILE", "/dev/null");
+        }
+        "zsh" => {
+            std::fs::write(
+                tmp.join(".zshrc"),
+                "PROMPT='%B%F{blue}>%f%b '\nRPROMPT=''\nPROMPT_EOL_MARK=''\nunsetopt PROMPT_SP\nHISTFILE=/dev/null\n",
+            )?;
+            cmd = CommandBuilder::new("zsh");
+            cmd.env("ZDOTDIR", tmp);
+        }
+        "fish" => {
+            cmd = CommandBuilder::new("fish");
+            cmd.args([
+                "--no-config",
+                "--private",
+                "-C",
+                "function fish_greeting; end; function fish_prompt; set_color -o blue; echo -n '> '; set_color normal; end",
+            ]);
+        }
+        "sh" | "dash" => {
+            cmd = CommandBuilder::new(shell);
+            cmd.env("PS1", "> ");
+        }
+        other => {
+            let mut parts = other.split_whitespace();
+            let prog = parts.next().ok_or_else(|| anyhow!("empty Shell"))?;
+            cmd = CommandBuilder::new(prog);
+            cmd.args(parts);
+        }
+    }
+    Ok(cmd)
+}
+
+/// Answer common terminal queries so shells and TUIs don't stall waiting.
+fn replies(chunk: &[u8], screen: &vt100::Screen, theme: &Theme) -> Vec<u8> {
+    let has = |pat: &[u8]| chunk.windows(pat.len()).any(|w| w == pat);
+    let mut out = Vec::new();
+    if has(b"\x1b[6n") {
+        let (r, c) = screen.cursor_position();
+        out.extend(format!("\x1b[{};{}R", r + 1, c + 1).into_bytes());
+    }
+    if has(b"\x1b[5n") {
+        out.extend(b"\x1b[0n");
+    }
+    if has(b"\x1b[c") || has(b"\x1b[0c") {
+        out.extend(b"\x1b[?62;22c");
+    }
+    if has(b"\x1b[>c") || has(b"\x1b[>0c") {
+        out.extend(b"\x1b[>0;10;1c");
+    }
+    let osc = |n: u8, c: crate::theme::Rgba| {
+        format!(
+            "\x1b]{n};rgb:{:02x}{:02x}/{:02x}{:02x}/{:02x}{:02x}\x1b\\",
+            c.0, c.0, c.1, c.1, c.2, c.2
+        )
+        .into_bytes()
+    };
+    if has(b"\x1b]10;?") {
+        out.extend(osc(10, theme.fg));
+    }
+    if has(b"\x1b]11;?") {
+        out.extend(osc(11, theme.bg));
+    }
+    out
+}
+
+impl Session {
+    fn spawn(s: &Settings, envs: &[(String, String)], cols: u16, rows: u16) -> Result<Self> {
+        let pty = native_pty_system();
+        let pair = pty
+            .openpty(PtySize {
+                rows,
+                cols,
+                pixel_width: s.width as u16,
+                pixel_height: s.height as u16,
+            })
+            .map_err(|e| anyhow!("opening pty: {e}"))?;
+        let tmp = std::env::temp_dir().join(format!("vhs-rs-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp)?;
+        let mut cmd = shell_command(&s.shell, &tmp)?;
+        cmd.env("TERM", "xterm-256color");
+        cmd.env("COLORTERM", "truecolor");
+        cmd.env("VHS_RECORD", "true");
+        for (k, v) in envs {
+            cmd.env(k, v);
+        }
+        cmd.cwd(std::env::current_dir()?);
+        let child = pair
+            .slave
+            .spawn_command(cmd)
+            .map_err(|e| anyhow!("starting shell `{}`: {e}", s.shell))?;
+        drop(pair.slave);
+
+        let parser = Arc::new(Mutex::new(vt100::Parser::new(
+            NonZeroU16::new(rows).expect("rows > 0"),
+            NonZeroU16::new(cols).expect("cols > 0"),
+            0,
+        )));
+        let writer: Writer = Arc::new(Mutex::new(
+            pair.master.take_writer().map_err(|e| anyhow!("{e}"))?,
+        ));
+        let mut reader = pair.master.try_clone_reader().map_err(|e| anyhow!("{e}"))?;
+        {
+            let parser = parser.clone();
+            let writer = writer.clone();
+            let theme = s.theme.clone();
+            thread::spawn(move || {
+                let mut buf = [0u8; 8192];
+                while let Ok(n) = reader.read(&mut buf) {
+                    if n == 0 {
+                        break;
+                    }
+                    let reply = {
+                        let mut p = parser.lock().expect("parser lock");
+                        p.process(&buf[..n]);
+                        replies(&buf[..n], p.screen(), &theme)
+                    };
+                    if !reply.is_empty() {
+                        let mut w = writer.lock().expect("writer lock");
+                        let _ = w.write_all(&reply);
+                        let _ = w.flush();
+                    }
+                }
+            });
+        }
+        Ok(Self {
+            parser,
+            writer,
+            child,
+            _master: pair.master,
+            tmp,
+        })
+    }
+
+    fn send(&self, bytes: &[u8]) -> Result<()> {
+        let mut w = self.writer.lock().expect("writer lock");
+        w.write_all(bytes)?;
+        w.flush()?;
+        Ok(())
+    }
+
+    fn contents(&self) -> String {
+        self.parser.lock().expect("parser lock").screen().contents()
+    }
+
+    fn cursor_line(&self) -> String {
+        let p = self.parser.lock().expect("parser lock");
+        let s = p.screen();
+        let (row, _) = s.cursor_position();
+        let cols = s.size().1.get();
+        s.rows(0, cols).nth(row as usize).unwrap_or_default()
+    }
+
+    fn app_cursor(&self) -> bool {
+        self.parser
+            .lock()
+            .expect("parser lock")
+            .screen()
+            .application_cursor()
+    }
+
+    /// Wait until the shell has drawn something and gone quiet.
+    fn wait_ready(&self) {
+        let start = Instant::now();
+        let mut last = String::new();
+        let mut stable_since = Instant::now();
+        while start.elapsed() < Duration::from_secs(5) {
+            let now = self.contents();
+            if now != last {
+                last = now;
+                stable_since = Instant::now();
+            } else if !last.trim().is_empty() && stable_since.elapsed() > Duration::from_millis(250)
+            {
+                return;
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+}
+
+struct Capture {
+    hidden: AtomicBool,
+    stop: AtomicBool,
+}
+
+fn capture_loop(parser: Arc<Mutex<vt100::Parser>>, state: Arc<Capture>, fps: u32) -> Recording {
+    let dt = Duration::from_secs_f64(1.0 / fps as f64);
+    let start = Instant::now();
+    let mut rec = Recording {
+        snapshots: Vec::new(),
+        frames: Vec::new(),
+    };
+    let mut last_key: Option<(String, (u16, u16), bool)> = None;
+    let mut tick: u32 = 0;
+    while !state.stop.load(Ordering::SeqCst) {
+        let target = start + dt * tick;
+        let now = Instant::now();
+        if target > now {
+            thread::sleep(target - now);
+        }
+        tick += 1;
+        if state.hidden.load(Ordering::SeqCst) {
+            continue;
+        }
+        let p = parser.lock().expect("parser lock");
+        let s = p.screen();
+        let key = (s.contents_formatted(), s.cursor_position(), s.hide_cursor());
+        if last_key.as_ref() != Some(&key) || rec.snapshots.is_empty() {
+            rec.snapshots.push(s.clone());
+            last_key = Some(key);
+        }
+        rec.frames.push((rec.snapshots.len() - 1) as u32);
+    }
+    rec
+}
+
+pub fn run(
+    tape: &Tape,
+    settings: &Settings,
+    renderer: &mut Renderer,
+    log: &dyn Fn(&str),
+) -> Result<Recording> {
+    let mut envs = Vec::new();
+    for (line, cmd) in &tape.commands {
+        match cmd {
+            Command::Require(prog) => {
+                which::which(prog).map_err(|_| {
+                    anyhow!("line {line}: required program `{prog}` not found in PATH")
+                })?;
+            }
+            Command::Env(k, v) => envs.push((k.clone(), v.clone())),
+            _ => {}
+        }
+    }
+    let (cols, rows) = (renderer.layout.cols, renderer.layout.rows);
+    let session = Session::spawn(settings, &envs, cols, rows)?;
+    session.wait_ready();
+
+    let first_runtime = tape.commands.iter().map(|(_, c)| c).find(|c| {
+        !matches!(
+            c,
+            Command::Output(_) | Command::Set(..) | Command::Env(..) | Command::Require(_)
+        )
+    });
+    let state = Arc::new(Capture {
+        hidden: AtomicBool::new(matches!(first_runtime, Some(Command::Hide))),
+        stop: AtomicBool::new(false),
+    });
+    let capture = {
+        let parser = session.parser.clone();
+        let state = state.clone();
+        let fps = settings.framerate;
+        thread::spawn(move || capture_loop(parser, state, fps))
+    };
+
+    let result = execute(tape, &session, &state, renderer, log);
+    // Let the last state land in at least one frame.
+    thread::sleep(Duration::from_millis(1000 / settings.framerate as u64 + 5));
+    state.stop.store(true, Ordering::SeqCst);
+    let rec = capture
+        .join()
+        .map_err(|_| anyhow!("capture thread panicked"))?;
+    result?;
+    if rec.frames.is_empty() {
+        bail!("nothing was recorded (is everything inside Hide?)");
+    }
+    Ok(rec)
+}
+
+fn execute(
+    tape: &Tape,
+    session: &Session,
+    state: &Capture,
+    renderer: &mut Renderer,
+    log: &dyn Fn(&str),
+) -> Result<()> {
+    // Runtime settings take effect where they appear in the tape.
+    let defaults = Settings::default();
+    let mut typing = defaults.typing_speed;
+    let mut wait_timeout = defaults.wait_timeout;
+    let mut wait_pattern = defaults.wait_pattern;
+    let mut clipboard = String::new();
+    for (line, cmd) in &tape.commands {
+        let at = |e: anyhow::Error| e.context(format!("line {line}"));
+        match cmd {
+            Command::Output(_) | Command::Require(_) | Command::Env(..) => {}
+            Command::Set(k, v) => match k.as_str() {
+                "TypingSpeed" => typing = crate::tape::parse_duration(v)?,
+                "WaitTimeout" => wait_timeout = crate::tape::parse_duration(v)?,
+                "WaitPattern" => wait_pattern = v.clone(),
+                _ => {}
+            },
+            Command::Type { text, speed } => type_text(session, text, speed.unwrap_or(typing))?,
+            Command::Paste => type_text(session, &clipboard, typing)?,
+            Command::Copy(s) => clipboard = s.clone(),
+            Command::Key { key, speed, count } => {
+                for _ in 0..*count {
+                    session.send(&key.bytes(session.app_cursor()))?;
+                    thread::sleep(speed.unwrap_or(Duration::from_millis(100)));
+                }
+            }
+            Command::Sleep(d) => thread::sleep(*d),
+            Command::Hide => state.hidden.store(true, Ordering::SeqCst),
+            Command::Show => state.hidden.store(false, Ordering::SeqCst),
+            Command::Wait {
+                scope,
+                timeout,
+                pattern,
+            } => {
+                let pat = pattern.as_deref().unwrap_or(&wait_pattern);
+                let re = regex::Regex::new(pat).map_err(|e| at(e.into()))?;
+                let timeout = timeout.unwrap_or(wait_timeout);
+                let start = Instant::now();
+                loop {
+                    let text = match scope {
+                        WaitScope::Screen => session.contents(),
+                        WaitScope::Line => session.cursor_line().trim_end().to_string(),
+                    };
+                    if re.is_match(&text) {
+                        break;
+                    }
+                    if start.elapsed() > timeout {
+                        return Err(at(anyhow!(
+                            "Wait timed out after {:?} waiting for /{pat}/; last {}:\n{}",
+                            timeout,
+                            if *scope == WaitScope::Screen {
+                                "screen"
+                            } else {
+                                "line"
+                            },
+                            text.trim_end()
+                        )));
+                    }
+                    thread::sleep(Duration::from_millis(15));
+                }
+            }
+            Command::Screenshot(path) => {
+                let screen = session.parser.lock().expect("parser lock").screen().clone();
+                let pm = renderer.render(&screen, true);
+                crate::encode::ensure_parent(path)?;
+                pm.save_png(path)
+                    .with_context(|| format!("writing {}", path.display()))?;
+                log(&format!("screenshot {}", path.display()));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn type_text(session: &Session, text: &str, speed: Duration) -> Result<()> {
+    for ch in text.chars() {
+        let ch = if ch == '\n' { '\r' } else { ch };
+        let mut b = [0u8; 4];
+        session.send(ch.encode_utf8(&mut b).as_bytes())?;
+        if !speed.is_zero() {
+            thread::sleep(speed);
+        }
+    }
+    Ok(())
+}

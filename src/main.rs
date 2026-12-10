@@ -1,0 +1,367 @@
+mod background;
+mod encode;
+mod font;
+mod frame;
+mod render;
+mod runner;
+mod settings;
+mod tape;
+mod theme;
+
+use anyhow::{Context, Result, anyhow, bail};
+use clap::{Parser, Subcommand};
+use render::Renderer;
+use settings::Settings;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use tape::{Command, Tape};
+
+const SKILL: &str = include_str!("../skills/vhs-rs/SKILL.md");
+
+#[derive(Parser, Debug)]
+#[command(
+    name = "vhs-rs",
+    version,
+    about = "Record terminal GIFs and videos from tape scripts",
+    args_conflicts_with_subcommands = true,
+    after_help = "Examples:\n  vhs-rs demo.tape\n  vhs-rs demo.tape -o demo.mp4 --set Frame=macos --set Background=sonoma\n  vhs-rs preview --set Device=macbook --set Frame=macos-seamless"
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Cmd>,
+
+    /// Tape file to record (`-` reads stdin)
+    tape: Option<PathBuf>,
+
+    #[command(flatten)]
+    opts: Opts,
+}
+
+#[derive(clap::Args, Debug, Default)]
+struct Opts {
+    /// Output file(s); overrides the tape's Output lines (.gif .mp4 .webm .png .txt or dir/)
+    #[arg(short, long, global = true)]
+    output: Vec<PathBuf>,
+
+    /// Override a setting, e.g. --set Frame=macos (repeatable)
+    #[arg(short, long = "set", value_name = "KEY=VALUE", global = true)]
+    set: Vec<String>,
+
+    /// Only print errors
+    #[arg(short, long, global = true)]
+    quiet: bool,
+}
+
+#[derive(Subcommand, Debug)]
+enum Cmd {
+    /// Create a starter tape file
+    New { name: PathBuf },
+    /// Parse tapes and report errors without running them
+    Validate {
+        #[arg(required = true)]
+        tapes: Vec<PathBuf>,
+    },
+    /// Render a still of the look (frame, background, theme, device) with sample output; no shell is run
+    Preview {
+        /// Take settings from this tape
+        tape: Option<PathBuf>,
+    },
+    /// List built-in themes
+    Themes,
+    /// List built-in frames, or print one as TOML to customise
+    Frames {
+        /// Frame to print as TOML
+        export: Option<String>,
+    },
+    /// List background presets
+    Backgrounds,
+    /// List every `Set` key
+    Settings,
+    /// Print the agent skill (SKILL.md), or install it for Claude Code / other agents
+    Skill {
+        /// Install into DIR/vhs-rs/SKILL.md (default dir: ~/.claude/skills)
+        #[arg(long, value_name = "DIR", num_args = 0..=1, default_missing_value = "~/.claude/skills")]
+        install: Option<String>,
+    },
+}
+
+fn main() {
+    if let Err(e) = real_main() {
+        eprintln!("error: {e:#}");
+        std::process::exit(1);
+    }
+}
+
+fn real_main() -> Result<()> {
+    let cli = Cli::parse_from(subcommand_first(std::env::args().collect()));
+    let opts = &cli.opts;
+    let log = |m: &str| {
+        if !opts.quiet {
+            eprintln!("{m}");
+        }
+    };
+    match cli.command {
+        None => {
+            let Some(path) = cli.tape else {
+                bail!("no tape given; try `vhs-rs new demo.tape` or `vhs-rs --help`");
+            };
+            record(&path, opts, &log)
+        }
+        Some(Cmd::New { name }) => {
+            let path = if name.extension().is_none() {
+                name.with_extension("tape")
+            } else {
+                name
+            };
+            if path.exists() {
+                bail!("{} already exists", path.display());
+            }
+            let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("demo");
+            std::fs::write(
+                &path,
+                include_str!("../examples/template.tape").replace("demo", stem),
+            )?;
+            log(&format!(
+                "created {} — record it with `vhs-rs {}`",
+                path.display(),
+                path.display()
+            ));
+            Ok(())
+        }
+        Some(Cmd::Validate { tapes }) => {
+            let mut failed = 0;
+            for t in &tapes {
+                match load(t)
+                    .and_then(|(tape, base)| build_settings(&tape, &opts.set, &base).map(|_| ()))
+                {
+                    Ok(()) => log(&format!("ok {}", t.display())),
+                    Err(e) => {
+                        failed += 1;
+                        eprintln!("error: {}: {e:#}", t.display());
+                    }
+                }
+            }
+            if failed > 0 {
+                bail!("{failed} tape(s) invalid");
+            }
+            Ok(())
+        }
+        Some(Cmd::Preview { tape }) => preview(tape.as_deref(), opts, &log),
+        Some(Cmd::Themes) => {
+            theme::names().for_each(|n| println!("{n}"));
+            Ok(())
+        }
+        Some(Cmd::Frames { export: Some(name) }) => {
+            let f =
+                frame::Frame::builtin(&name).ok_or_else(|| anyhow!("unknown frame `{name}`"))?;
+            print!("{}", f.to_toml());
+            Ok(())
+        }
+        Some(Cmd::Frames { export: None }) => {
+            for (n, about) in frame::BUILTIN {
+                println!("{n:<16} {about}");
+            }
+            println!(
+                "\nCustomise: vhs-rs frames macos > my.toml, edit, then `Set Frame \"my.toml\"`"
+            );
+            Ok(())
+        }
+        Some(Cmd::Backgrounds) => {
+            for p in background::PRESETS {
+                println!("{:<10} {}", p.name, p.about);
+            }
+            println!(
+                "\nAlso: \"#1e1e2e\" (solid), \"#ff0080 #7928ca\" (gradient), or a path to a .png/.jpg"
+            );
+            Ok(())
+        }
+        Some(Cmd::Settings) => {
+            for (k, about) in settings::KEYS {
+                println!("{k:<14} {about}");
+            }
+            Ok(())
+        }
+        Some(Cmd::Skill { install: None }) => {
+            print!("{SKILL}");
+            Ok(())
+        }
+        Some(Cmd::Skill { install: Some(dir) }) => {
+            let dir = match dir.strip_prefix("~/") {
+                Some(rest) => {
+                    PathBuf::from(std::env::var("HOME").context("HOME not set")?).join(rest)
+                }
+                None => PathBuf::from(dir),
+            };
+            let target = dir.join("vhs-rs");
+            std::fs::create_dir_all(&target)?;
+            std::fs::write(target.join("SKILL.md"), SKILL)?;
+            log(&format!("installed {}", target.join("SKILL.md").display()));
+            Ok(())
+        }
+    }
+}
+
+/// Let flags precede the subcommand (`vhs-rs -q preview`): clap would
+/// otherwise read `preview` as the tape path.
+fn subcommand_first(mut args: Vec<String>) -> Vec<String> {
+    use clap::CommandFactory;
+    let cmd = Cli::command();
+    let names: Vec<&str> = cmd
+        .get_subcommands()
+        .map(|c| c.get_name())
+        .chain(["help"])
+        .collect();
+    let mut i = 1;
+    while i < args.len() {
+        let a = &args[i];
+        if a == "--" {
+            break;
+        }
+        if names.contains(&a.as_str()) {
+            let sub = args.remove(i);
+            args.insert(1, sub);
+            break;
+        }
+        if !a.starts_with('-') {
+            break; // a tape path
+        }
+        // Options with a value: skip it.
+        if matches!(a.as_str(), "-o" | "--output" | "-s" | "--set") {
+            i += 1;
+        }
+        i += 1;
+    }
+    args
+}
+
+fn load(path: &Path) -> Result<(Tape, PathBuf)> {
+    if path == Path::new("-") {
+        let mut src = String::new();
+        std::io::stdin().read_to_string(&mut src)?;
+        return Ok((Tape::parse(&src).context("in <stdin>")?, PathBuf::from(".")));
+    }
+    let base = path.parent().map(Path::to_path_buf).unwrap_or_default();
+    let base = if base.as_os_str().is_empty() {
+        PathBuf::from(".")
+    } else {
+        base
+    };
+    Ok((Tape::load(path)?, base))
+}
+
+fn build_settings(tape: &Tape, overrides: &[String], base: &Path) -> Result<Settings> {
+    let mut s = Settings::default();
+    for (line, cmd) in &tape.commands {
+        if let Command::Set(k, v) = cmd {
+            s.apply(k, v).with_context(|| format!("line {line}"))?;
+        }
+    }
+    for o in overrides {
+        let (k, v) = o
+            .split_once('=')
+            .ok_or_else(|| anyhow!("--set expects KEY=VALUE, got `{o}`"))?;
+        s.apply(k.trim(), v).with_context(|| format!("--set {o}"))?;
+    }
+    // Resolve file-backed settings now so errors surface before recording.
+    frame::Frame::load(&s.frame, base)?;
+    if let Some(b) = &s.background {
+        background::Background::parse(b, base)?;
+    }
+    Ok(s)
+}
+
+fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
+    let (tape, base) = load(path)?;
+    let settings = build_settings(&tape, &opts.set, &base)?;
+    let mut outputs = opts.output.clone();
+    if outputs.is_empty() {
+        outputs = tape
+            .commands
+            .iter()
+            .filter_map(|(_, c)| {
+                if let Command::Output(p) = c {
+                    Some(p.clone())
+                } else {
+                    None
+                }
+            })
+            .collect();
+    }
+    if outputs.is_empty() {
+        outputs.push(PathBuf::from("out.gif"));
+    }
+    for o in &outputs {
+        encode::kind_of(o)?;
+    }
+    let mut renderer = Renderer::new(&settings, &base)?;
+    log(&format!(
+        "recording {} ({}x{} px, {}x{} cells, {} {}px)",
+        path.display(),
+        settings.width,
+        settings.height,
+        renderer.layout.cols,
+        renderer.layout.rows,
+        renderer.font_name(),
+        settings.font_size
+    ));
+    let rec = runner::run(&tape, &settings, &mut renderer, log)?;
+    log(&format!(
+        "captured {} frames ({:.1}s), {} distinct",
+        rec.frames.len(),
+        rec.frames.len() as f32 / settings.framerate as f32,
+        rec.snapshots.len()
+    ));
+    encode::write_outputs(&rec, &mut renderer, &outputs, &settings, log)
+}
+
+const PREVIEW: &str = "\x1b[1;34m>\x1b[0m echo \"hello from vhs-rs\"\r\nhello from vhs-rs\r\n\
+\x1b[1;34m>\x1b[0m ls\r\n\x1b[1;34msrc\x1b[0m  \x1b[1;34mskills\x1b[0m  Cargo.toml  README.md  \x1b[1;32mrecord.sh\x1b[0m\r\n\
+\x1b[1;34m>\x1b[0m git status --short\r\n \x1b[31mM\x1b[0m src/render.rs\r\n\x1b[32m??\x1b[0m demo.tape\r\n\
+\x1b[1;34m>\x1b[0m ";
+
+fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
+    let (tape, base) = match tape {
+        Some(p) => load(p)?,
+        None => (Tape { commands: vec![] }, PathBuf::from(".")),
+    };
+    let settings = build_settings(&tape, &opts.set, &base)?;
+    let mut renderer = Renderer::new(&settings, &base)?;
+    let l = &renderer.layout;
+    let mut p = vt100::Parser::new(
+        std::num::NonZeroU16::new(l.rows).expect("rows"),
+        std::num::NonZeroU16::new(l.cols).expect("cols"),
+        0,
+    );
+    p.process(PREVIEW.as_bytes());
+    let out = opts
+        .output
+        .first()
+        .cloned()
+        .unwrap_or_else(|| PathBuf::from("preview.png"));
+    encode::ensure_parent(&out)?;
+    renderer.render(p.screen(), true).save_png(&out)?;
+    log(&format!("wrote {}", out.display()));
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::subcommand_first;
+
+    fn v(a: &[&str]) -> Vec<String> {
+        a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn flags_may_precede_subcommands() {
+        assert_eq!(
+            subcommand_first(v(&["vhs-rs", "-q", "--set", "Frame=macos", "preview"])),
+            v(&["vhs-rs", "preview", "-q", "--set", "Frame=macos"])
+        );
+        // A tape path is left alone, even one named like a subcommand value.
+        assert_eq!(
+            subcommand_first(v(&["vhs-rs", "-o", "themes", "demo.tape"])),
+            v(&["vhs-rs", "-o", "themes", "demo.tape"])
+        );
+    }
+}
