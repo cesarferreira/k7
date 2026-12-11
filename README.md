@@ -152,6 +152,44 @@ Every example below is a self-contained `.tape` in [`examples/`](examples/) — 
 |---|---|
 | <img src="public/examples/ipad.png" width="420" alt="iPad Pro device bezel example"> | <img src="public/examples/iphone.png" width="240" alt="iPhone Dynamic Island mockup example"> |
 
+## Interactive Studio
+
+Dial in a look live inside any Kitty-graphics terminal (Ghostty, Kitty, WezTerm, Konsole) without re-recording on every tweak:
+
+```bash
+# Start from a blank sample canvas
+k7 studio
+
+# Or preload settings from an existing tape
+k7 studio examples/demo.tape
+
+# Alias
+k7 preview --interactive examples/demo.tape
+```
+
+| Key | Action |
+|---|---|
+| `t` / `T` | Cycle next / previous theme |
+| `f` / `F` | Cycle next / previous window frame |
+| `b` / `B` | Cycle next / previous background preset |
+| `d` / `D` | Cycle device mockup (`none`, `macbook`, `ipad`, `iphone`, `browser`) |
+| `p` / `P` | Adjust 3D tilt pitch |
+| `y` / `Y` | Adjust 3D tilt yaw |
+| `z` / `Z` | Zoom in / out |
+| `r` | Reset tilt and zoom |
+| `w` | Export the chosen `Set ...` lines to stdout and exit |
+| `q` / `Esc` | Quit without exporting |
+
+Pressing `w` prints a ready-to-paste `.tape` block:
+
+```tape
+Set Theme "Catppuccin Mocha"
+Set Frame "macos"
+Set Background "sequoia"
+Set Device "macbook"
+Set Tilt "4 -6"
+```
+
 ## Frames
 
 | Frame | Look |
