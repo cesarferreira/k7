@@ -1,4 +1,4 @@
-.PHONY: all build build-release install clean test ci check fmt lint run demo release
+.PHONY: all build build-release install clean test ci check fmt lint run demo gifs release
 
 LEVEL ?= minor
 
@@ -50,6 +50,15 @@ run:
 demo: install
 	@echo "=== k7 demo ==="
 	k7 --help
+
+# Re-generate all README GIFs and screenshots from examples/*.tape
+gifs: install
+	k7 examples/demo.tape
+	k7 examples/quickstart.tape
+	k7 examples/zoom-and-caption.tape
+	k7 examples/tilt-and-resize.tape
+	k7 examples/scrollback.tape
+	k7 examples/macbook.tape
 
 # Bump version, regenerate CHANGELOG.md, tag, publish, and push (requires cargo-release + git-cliff)
 release:
