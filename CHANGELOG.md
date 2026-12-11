@@ -2,10 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-11
 
-- Scale `--preview` to fit the terminal and refit live playback when the window is resized.
+### 🚀 Features
 
+- Add --preview flag for live Kitty graphics terminal playback
+- Make install use the release recipe
+- Add Columns/Rows, ScrollUp/ScrollDown, k7 record, and README examples gallery
+
+### 🐛 Bug Fixes
+
+- Scale terminal previews to fit the window
+
+### ⚙️ Miscellaneous Tasks
+
+- Add make gifs target to regenerate README assets
 ## [0.1.0] - 2026-12-11
 
 ### 🚀 Features
