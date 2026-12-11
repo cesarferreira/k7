@@ -293,9 +293,10 @@ impl Renderer {
                 "terminal area is only {cols}x{rows} cells; increase Width/Height or reduce FontSize/Padding/Margin"
             );
         }
-        // Center the grid inside the padded area.
-        let term_x = (window.x + pad + (term_w - cols * cell_w) / 2.0).round();
-        let term_y = (window.y + bar_h + pad + (term_h - rows * cell_h) / 2.0).round();
+        // Anchor the grid to the window's inner top-left padding so text stays
+        // rigidly attached to the window during live resizes.
+        let term_x = (window.x + pad).round();
+        let term_y = (window.y + bar_h + pad).round();
         let layout = Layout {
             width: w,
             height: h,
@@ -388,12 +389,8 @@ impl Renderer {
         let term_h = (h - self.layout.bar_height - 2.0 * self.padding).max(self.layout.cell_h);
         let cols = (term_w / self.layout.cell_w).floor().max(1.0);
         let rows = (term_h / self.layout.cell_h).floor().max(1.0);
-        let term_x = (window.x + self.padding + (term_w - cols * self.layout.cell_w) / 2.0).round();
-        let term_y = (window.y
-            + self.layout.bar_height
-            + self.padding
-            + (term_h - rows * self.layout.cell_h) / 2.0)
-            .round();
+        let term_x = (window.x + self.padding).round();
+        let term_y = (window.y + self.layout.bar_height + self.padding).round();
         Layout {
             window,
             term_x,
@@ -1592,5 +1589,22 @@ mod tests {
             },
         );
         assert_ne!(plain.data(), captioned.data());
+    }
+
+    #[test]
+    fn resize_keeps_text_anchored_to_window_top_left() {
+        let r = renderer(&[("Frame", "macos"), ("Background", "#112233")]);
+        let base_dx = r.layout.term_x - r.layout.window.x;
+        let base_dy = r.layout.term_y - r.layout.window.y;
+        for (w, h) in [
+            (500.0, 300.0),
+            (503.0, 307.0),
+            (620.0, 350.0),
+            (777.0, 419.0),
+        ] {
+            let l = r.layout_for_window(w, h);
+            assert_eq!(l.term_x - l.window.x, base_dx);
+            assert_eq!(l.term_y - l.window.y, base_dy);
+        }
     }
 }
