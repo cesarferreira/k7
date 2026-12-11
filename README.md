@@ -70,7 +70,7 @@ Sleep 2s
 ```
 
 > [!TIP]
-> The full header is recorded from [`examples/demo.tape`](examples/demo.tape). Run `k7 examples/demo.tape --preview` to play it in the terminal or `make header` to regenerate the GIF.
+> The full header is recorded from [`examples/demo.tape`](examples/demo.tape). Run `k7 examples/demo.tape --preview` to play it in the terminal or `make header` to regenerate the GIF. Run `make gifs` from the repo root to regenerate all README GIFs and screenshots.
 
 ## Options
 
