@@ -7,6 +7,9 @@ description = "Record terminal GIFs and videos from tape scripts"
 license = "MIT"
 authors = ["Cesar Ferreira"]
 repository = "https://github.com/cesarferreira/k7"
+keywords = ["terminal", "gif", "vhs", "cli", "recording"]
+categories = ["command-line-utilities", "multimedia::video"]
+exclude = ["public/"]
 
 [[bin]]
 name = "k7"
