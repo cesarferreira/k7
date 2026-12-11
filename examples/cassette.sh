@@ -48,7 +48,7 @@ END {
         printf "\033[H"
         for (y = 1; y <= NR; y += 2) draw_row(y, frame % 8 + 1)
         fflush()
-        system("sleep 0.12")
+        system(frame == 0 ? "sleep 0.75" : "sleep 0.12")
     }
 }' <<'PIXELS' &
 

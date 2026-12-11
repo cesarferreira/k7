@@ -18,7 +18,6 @@ Set Title "k7 / demo.tape"
 Set Background "sonoma"
 Set Device "macbook"
 Set Backdrop "#100e1b"
-Set Zoom "1.20 center"
 Set Easing "ease-in-out"
 Set TypingSpeed 34ms
 Set Keystrokes on
@@ -34,23 +33,21 @@ Type@0ms "clear"
 Enter
 Wait
 
-# Pull back from the cassette to reveal the MacBook.
+# Show the whole MacBook before pushing in on the cassette.
 Type@0ms "sh examples/cassette.sh"
 Enter
 Wait+Screen /from tape scripts/
 Show
 Sleep 550ms
-Tilt@650ms 5 -13 1.5
-Sleep 700ms
-Zoom@1100ms reset
-Tilt@1100ms reset
-Sleep 2.45s
+Zoom@1100ms 1.20 center
+Sleep 1.9s
 
 Hide
 Ctrl+D
 Wait
 Ctrl+L
 Show
+Zoom@650ms reset
 
 # Pin the historical easing change so the diff stays the same as main advances.
 Type "git diff -U1 89ac8b2^! -- examples/demo.tape | head -n 10"
@@ -100,3 +97,11 @@ Sleep 1.1s
 Resize@600ms reset
 Tilt@600ms 0 0
 Sleep 900ms
+
+# Reopen on the same cassette frame to match the start of the loop.
+Hide
+Type@0ms "sh examples/cassette.sh"
+Enter
+Wait+Screen /from tape scripts/
+Show
+Sleep 300ms

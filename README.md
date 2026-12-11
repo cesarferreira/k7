@@ -12,7 +12,7 @@
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   </p>
 
-  <img src="public/demo.gif" width="900" alt="A pixel-art cassette pulls back to reveal a MacBook, followed by a spotlight on a git diff and a 3D tilt with live terminal resize.">
+  <img src="public/demo.gif" width="900" alt="The camera zooms from a MacBook into a pixel-art cassette, shows a git diff spotlight and a live terminal resize, then returns to the opening MacBook shot.">
 </div>
 
 ---
