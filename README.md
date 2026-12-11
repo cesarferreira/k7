@@ -46,7 +46,7 @@ Output demo.mp4
 
 Set Width 1200
 Set Height 640
-Set Theme "Catppuccin Mocha"
+Set Theme "Catppuccin Mocha"       # or "auto" to match your live terminal palette (`k7 themes detect` exports it as JSON)
 Set Frame "macos"
 Set Title "demo"
 Set Background "sonoma"

@@ -45,6 +45,10 @@ impl Rgba {
     pub fn skia(self) -> tiny_skia::Color {
         tiny_skia::Color::from_rgba8(self.0, self.1, self.2, self.3)
     }
+
+    pub fn to_hex(self) -> String {
+        format!("#{:02x}{:02x}{:02x}", self.0, self.1, self.2)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -248,12 +252,18 @@ impl Theme {
         })
     }
 
-    /// Name of a built-in theme, or a VHS/xterm.js style JSON object.
+    /// Name of a built-in theme, `"auto"`/`"terminal"` for live terminal colors,
+    /// or a VHS/xterm.js style JSON object.
     pub fn parse(value: &str) -> Result<Self> {
         let value = value.trim();
+        if value.eq_ignore_ascii_case("auto") || value.eq_ignore_ascii_case("terminal") {
+            return Ok(Self::detect_terminal().unwrap_or_default());
+        }
         if !value.starts_with('{') {
             return Self::builtin(value).ok_or_else(|| {
-                anyhow!("unknown theme `{value}` (run `k7 themes`; or pass a JSON object)")
+                anyhow!(
+                    "unknown theme `{value}` (run `k7 themes`; or pass `auto` or a JSON object)"
+                )
             });
         }
         let v: serde_json::Value =
@@ -305,6 +315,123 @@ impl Theme {
         Ok(t)
     }
 
+    /// Serialize as a single-line VHS-compatible JSON object usable with `Set Theme`.
+    pub fn to_json(&self) -> String {
+        serde_json::json!({
+            "name": self.name,
+            "background": self.bg.to_hex(),
+            "foreground": self.fg.to_hex(),
+            "cursor": self.cursor.to_hex(),
+            "black": self.ansi[0].to_hex(),
+            "red": self.ansi[1].to_hex(),
+            "green": self.ansi[2].to_hex(),
+            "yellow": self.ansi[3].to_hex(),
+            "blue": self.ansi[4].to_hex(),
+            "magenta": self.ansi[5].to_hex(),
+            "cyan": self.ansi[6].to_hex(),
+            "white": self.ansi[7].to_hex(),
+            "brightBlack": self.ansi[8].to_hex(),
+            "brightRed": self.ansi[9].to_hex(),
+            "brightGreen": self.ansi[10].to_hex(),
+            "brightYellow": self.ansi[11].to_hex(),
+            "brightBlue": self.ansi[12].to_hex(),
+            "brightMagenta": self.ansi[13].to_hex(),
+            "brightCyan": self.ansi[14].to_hex(),
+            "brightWhite": self.ansi[15].to_hex(),
+        })
+        .to_string()
+    }
+
+    /// Probe the host terminal's active palette via OSC 10/11/12 and OSC 4;0..15.
+    #[cfg(unix)]
+    pub fn detect_terminal() -> Result<Self> {
+        use std::fs::OpenOptions;
+        use std::io::{Read, Write};
+        use std::os::unix::io::AsRawFd;
+        use std::time::{Duration, Instant};
+
+        let mut tty = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open("/dev/tty")
+            .map_err(|e| anyhow!("no controlling terminal (/dev/tty): {e}"))?;
+        let fd = tty.as_raw_fd();
+
+        let mut orig: libc::termios = unsafe { std::mem::zeroed() };
+        if unsafe { libc::tcgetattr(fd, &mut orig) } != 0 {
+            bail!("failed to read terminal attributes");
+        }
+        struct RawGuard {
+            fd: i32,
+            orig: libc::termios,
+        }
+        impl Drop for RawGuard {
+            fn drop(&mut self) {
+                unsafe {
+                    libc::tcsetattr(self.fd, libc::TCSANOW, &self.orig);
+                }
+            }
+        }
+        let _guard = RawGuard { fd, orig };
+
+        let mut raw = orig;
+        raw.c_lflag &= !(libc::ICANON | libc::ECHO);
+        raw.c_cc[libc::VMIN] = 0;
+        raw.c_cc[libc::VTIME] = 0;
+        if unsafe { libc::tcsetattr(fd, libc::TCSANOW, &raw) } != 0 {
+            bail!("failed to enable raw mode on /dev/tty");
+        }
+
+        // Query fg (10), bg (11), cursor (12), ANSI 0..15 (4;i), then DA1 (`ESC [ c`)
+        // as an end-of-response sentinel so we return as soon as the terminal finishes.
+        let mut query = String::from("\x1b]10;?\x1b\\\x1b]11;?\x1b\\\x1b]12;?\x1b\\");
+        for i in 0..16 {
+            query.push_str(&format!("\x1b]4;{i};?\x1b\\"));
+        }
+        query.push_str("\x1b[c");
+        tty.write_all(query.as_bytes())?;
+        tty.flush()?;
+
+        let mut buf = Vec::with_capacity(1024);
+        let mut chunk = [0u8; 512];
+        let deadline = Instant::now() + Duration::from_millis(250);
+        while Instant::now() < deadline {
+            let remaining = deadline
+                .saturating_duration_since(Instant::now())
+                .as_millis()
+                .clamp(1, 50) as i32;
+            let mut pfd = libc::pollfd {
+                fd,
+                events: libc::POLLIN,
+                revents: 0,
+            };
+            let ready = unsafe { libc::poll(&mut pfd, 1, remaining) };
+            if ready > 0 && (pfd.revents & libc::POLLIN) != 0 {
+                match tty.read(&mut chunk) {
+                    Ok(0) => break,
+                    Ok(n) => {
+                        buf.extend_from_slice(&chunk[..n]);
+                        if has_da1_reply(&buf) {
+                            break;
+                        }
+                    }
+                    Err(_) => break,
+                }
+            } else if ready == 0 && !buf.is_empty() {
+                break;
+            }
+        }
+        drop(_guard);
+
+        parse_osc_palette(&buf)
+            .ok_or_else(|| anyhow!("terminal did not reply to OSC color queries"))
+    }
+
+    #[cfg(not(unix))]
+    pub fn detect_terminal() -> Result<Self> {
+        bail!("terminal color detection is only supported on Unix terminals")
+    }
+
     pub fn color(&self, c: vt100::Color, fg: bool) -> Rgba {
         match c {
             vt100::Color::Default => {
@@ -338,6 +465,123 @@ impl Theme {
             }
         }
     }
+}
+
+/// Detect a DA1 reply (`ESC [ ? ... c`), which marks the end of queued OSC replies.
+fn has_da1_reply(buf: &[u8]) -> bool {
+    let mut i = 0;
+    while i + 3 < buf.len() {
+        if buf[i] == 0x1b && buf[i + 1] == b'[' && buf[i + 2] == b'?' {
+            let mut j = i + 3;
+            while j < buf.len() && (buf[j].is_ascii_digit() || buf[j] == b';') {
+                j += 1;
+            }
+            if j < buf.len() && buf[j] == b'c' {
+                return true;
+            }
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Parse OSC 4 / 10 / 11 / 12 color responses into a `Theme`.
+fn parse_osc_palette(buf: &[u8]) -> Option<Theme> {
+    let mut t = Theme {
+        name: "terminal".into(),
+        ..Theme::default()
+    };
+    let mut found = 0usize;
+    let mut cursor_set = false;
+    let mut i = 0;
+    while i + 2 < buf.len() {
+        if buf[i] == 0x1b && buf[i + 1] == b']' {
+            let start = i + 2;
+            let mut end = start;
+            while end < buf.len() {
+                if buf[end] == 0x07 {
+                    break;
+                }
+                if buf[end] == 0x1b && end + 1 < buf.len() && buf[end + 1] == b'\\' {
+                    break;
+                }
+                end += 1;
+            }
+            if end < buf.len()
+                && let Ok(body) = std::str::from_utf8(&buf[start..end])
+            {
+                if let Some(rest) = body.strip_prefix("10;")
+                    && let Some(c) = parse_osc_color(rest)
+                {
+                    t.fg = c;
+                    found += 1;
+                } else if let Some(rest) = body.strip_prefix("11;")
+                    && let Some(c) = parse_osc_color(rest)
+                {
+                    t.bg = c;
+                    found += 1;
+                } else if let Some(rest) = body.strip_prefix("12;")
+                    && let Some(c) = parse_osc_color(rest)
+                {
+                    t.cursor = c;
+                    cursor_set = true;
+                    found += 1;
+                } else if let Some(rest) = body.strip_prefix("4;")
+                    && let Some((idx_s, col_s)) = rest.split_once(';')
+                    && let Ok(idx) = idx_s.parse::<usize>()
+                    && idx < 16
+                    && let Some(c) = parse_osc_color(col_s)
+                {
+                    t.ansi[idx] = c;
+                    found += 1;
+                }
+            }
+            i = if end < buf.len() && buf[end] == 0x1b {
+                end + 2
+            } else {
+                end + 1
+            };
+        } else {
+            i += 1;
+        }
+    }
+    if found == 0 {
+        return None;
+    }
+    if !cursor_set {
+        t.cursor = t.fg;
+    }
+    Some(t)
+}
+
+/// Parse XParseColor `rgb:r/g/b` (1..=4 hex digits per channel) or `#rrggbb`.
+fn parse_osc_color(s: &str) -> Option<Rgba> {
+    let s = s.trim();
+    if let Some(rest) = s.strip_prefix("rgb:") {
+        let mut parts = rest.split('/');
+        let r = parse_x_channel(parts.next()?)?;
+        let g = parse_x_channel(parts.next()?)?;
+        let b = parse_x_channel(parts.next()?)?;
+        if parts.next().is_some() {
+            return None;
+        }
+        return Some(Rgba(r, g, b, 255));
+    }
+    Rgba::parse(s).ok()
+}
+
+fn parse_x_channel(hex: &str) -> Option<u8> {
+    if hex.is_empty() || hex.len() > 4 {
+        return None;
+    }
+    let v = u16::from_str_radix(hex, 16).ok()?;
+    Some(match hex.len() {
+        1 => (v as u8) * 17,
+        2 => v as u8,
+        3 => (v >> 4) as u8,
+        4 => (v >> 8) as u8,
+        _ => unreachable!(),
+    })
 }
 
 #[cfg(test)]
@@ -378,5 +622,38 @@ mod tests {
         assert_eq!(t.indexed(16), Rgba(0, 0, 0, 255));
         assert_eq!(t.indexed(231), Rgba(255, 255, 255, 255));
         assert_eq!(t.indexed(232), Rgba(8, 8, 8, 255));
+    }
+
+    #[test]
+    fn osc_palette_parses_and_roundtrips_json() {
+        let raw = concat!(
+            "\x1b]10;rgb:e6e6/eded/f3f3\x1b\\",
+            "\x1b]11;rgb:0d0d/1111/1717\x07",
+            "\x1b]12;rgb:58/a6/ff\x1b\\",
+            "\x1b]4;1;rgb:ffff/5555/5555\x1b\\",
+            "\x1b]4;10;rgb:5050/fafa/7b7b\x07",
+            "\x1b[?62;22c"
+        );
+        assert!(has_da1_reply(raw.as_bytes()));
+        let t = parse_osc_palette(raw.as_bytes()).expect("palette");
+        assert_eq!(t.name, "terminal");
+        assert_eq!(t.fg, Rgba(0xe6, 0xed, 0xf3, 255));
+        assert_eq!(t.bg, Rgba(0x0d, 0x11, 0x17, 255));
+        assert_eq!(t.cursor, Rgba(0x58, 0xa6, 0xff, 255));
+        assert_eq!(t.ansi[1], Rgba(0xff, 0x55, 0x55, 255));
+        assert_eq!(t.ansi[10], Rgba(0x50, 0xfa, 0x7b, 255));
+
+        let json = t.to_json();
+        let parsed = Theme::parse(&json).expect("roundtrip json");
+        assert_eq!(parsed.bg, t.bg);
+        assert_eq!(parsed.fg, t.fg);
+        assert_eq!(parsed.cursor, t.cursor);
+        assert_eq!(parsed.ansi, t.ansi);
+    }
+
+    #[test]
+    fn auto_theme_falls_back_cleanly_without_tty() {
+        let t = Theme::parse("auto").expect("auto theme");
+        assert!(!t.name.is_empty());
     }
 }

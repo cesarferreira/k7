@@ -113,6 +113,21 @@ fn replies(chunk: &[u8], screen: &vt100::Screen, theme: &Theme) -> Vec<u8> {
     if has(b"\x1b]11;?") {
         out.extend(osc(11, theme.bg));
     }
+    if has(b"\x1b]12;?") {
+        out.extend(osc(12, theme.cursor));
+    }
+    for (idx, &c) in theme.ansi.iter().enumerate() {
+        let needle = format!("\x1b]4;{idx};?");
+        if has(needle.as_bytes()) {
+            out.extend(
+                format!(
+                    "\x1b]4;{idx};rgb:{:02x}{:02x}/{:02x}{:02x}/{:02x}{:02x}\x1b\\",
+                    c.0, c.0, c.1, c.1, c.2, c.2
+                )
+                .into_bytes(),
+            );
+        }
+    }
     out
 }
 
@@ -132,6 +147,7 @@ impl Session {
         let mut cmd = shell_command(&s.shell, &tmp)?;
         cmd.env("TERM", "xterm-256color");
         cmd.env("COLORTERM", "truecolor");
+        cmd.env("CLICOLOR", "1");
         cmd.env("VHS_RECORD", "true");
         for (k, v) in envs {
             cmd.env(k, v);

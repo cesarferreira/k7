@@ -25,7 +25,7 @@ Require git                # fail early if a program is missing
 Set Width 1200             # whole output canvas in px (window + margin + device)
 Set Height 640
 Set FontSize 22
-Set Theme "Catppuccin Mocha"
+Set Theme "Catppuccin Mocha"   # or "auto" for live terminal colors (`k7 themes detect` exports as JSON)
 Set Frame "macos"          # window chrome
 Set Title "my-tool"
 Set Background "sonoma"    # wallpaper behind the window; adds a margin automatically

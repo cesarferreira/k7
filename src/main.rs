@@ -67,8 +67,11 @@ enum Cmd {
         /// Take settings from this tape
         tape: Option<PathBuf>,
     },
-    /// List built-in themes
-    Themes,
+    /// List built-in themes, or pass `detect` to export your terminal's live palette
+    Themes {
+        /// Pass `detect` to probe your terminal's colors as a `Set Theme` JSON line
+        action: Option<String>,
+    },
     /// List built-in frames, or print one as TOML to customise
     Frames {
         /// Frame to print as TOML
@@ -148,9 +151,20 @@ fn real_main() -> Result<()> {
             Ok(())
         }
         Some(Cmd::Preview { tape }) => preview(tape.as_deref(), opts, &log),
-        Some(Cmd::Themes) => {
+        Some(Cmd::Themes { action: None }) => {
             theme::names().for_each(|n| println!("{n}"));
+            println!(
+                "\nAlso: `Set Theme \"auto\"` (live terminal colors), `k7 themes detect` (export as JSON), or a JSON object"
+            );
             Ok(())
+        }
+        Some(Cmd::Themes { action: Some(a) }) if a.eq_ignore_ascii_case("detect") => {
+            let t = theme::Theme::detect_terminal()?;
+            println!("Set Theme {}", t.to_json());
+            Ok(())
+        }
+        Some(Cmd::Themes { action: Some(a) }) => {
+            bail!("unknown `themes` argument `{a}` (expected `detect`)");
         }
         Some(Cmd::Frames { export: Some(name) }) => {
             let f =

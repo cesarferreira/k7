@@ -109,7 +109,10 @@ pub const KEYS: &[(&str, &str)] = &[
         "Margin",
         "px around the window (default 0, or auto when Background/Device is set)",
     ),
-    ("Theme", "built-in name or JSON object (default Midnight)"),
+    (
+        "Theme",
+        "built-in name, \"auto\" (live terminal colors), or JSON object (default Midnight)",
+    ),
     (
         "Frame",
         "built-in frame name or path to a frame .toml (default none)",
