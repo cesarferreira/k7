@@ -52,8 +52,8 @@ run:
 
 # Quick demo
 demo: install
-	@echo "=== vhs-rs demo ==="
-	vhs-rs --help
+	@echo "=== k7 demo ==="
+	k7 --help
 
 # Bump version, regenerate CHANGELOG.md, tag, publish, and push (requires cargo-release + git-cliff)
 release:

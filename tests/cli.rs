@@ -2,11 +2,11 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_vhs-rs"))
+    Command::new(env!("CARGO_BIN_EXE_k7"))
 }
 
 fn tmp(name: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("vhs-rs-test-{}-{name}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("k7-test-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     d
 }

@@ -190,7 +190,7 @@ impl Settings {
                 regex::Regex::new(v)?;
                 self.wait_pattern = v.into()
             }
-            _ => bail!("unknown setting `{key}` (run `vhs-rs settings`)"),
+            _ => bail!("unknown setting `{key}` (run `k7 settings`)"),
         }
         Ok(())
     }

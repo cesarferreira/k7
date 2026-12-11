@@ -1,15 +1,15 @@
 [package]
-name = "vhs-rs"
+name = "k7"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 description = "Record terminal GIFs and videos from tape scripts"
 license = "MIT"
 authors = ["Cesar Ferreira"]
-repository = "https://github.com/cesarferreira/vhs-rs"
+repository = "https://github.com/cesarferreira/k7"
 
 [[bin]]
-name = "vhs-rs"
+name = "k7"
 path = "src/main.rs"
 
 [dependencies]

@@ -253,7 +253,7 @@ impl Theme {
         let value = value.trim();
         if !value.starts_with('{') {
             return Self::builtin(value).ok_or_else(|| {
-                anyhow!("unknown theme `{value}` (run `vhs-rs themes`; or pass a JSON object)")
+                anyhow!("unknown theme `{value}` (run `k7 themes`; or pass a JSON object)")
             });
         }
         let v: serde_json::Value =

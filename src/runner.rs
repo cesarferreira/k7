@@ -124,7 +124,7 @@ impl Session {
                 pixel_height: s.height as u16,
             })
             .map_err(|e| anyhow!("opening pty: {e}"))?;
-        let tmp = std::env::temp_dir().join(format!("vhs-rs-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("k7-{}", std::process::id()));
         std::fs::create_dir_all(&tmp)?;
         let mut cmd = shell_command(&s.shell, &tmp)?;
         cmd.env("TERM", "xterm-256color");

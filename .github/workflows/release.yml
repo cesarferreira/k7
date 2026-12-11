@@ -47,20 +47,20 @@ jobs:
         if: matrix.target != 'x86_64-pc-windows-msvc'
         run: |
           cd target/${{ matrix.target }}/release
-          tar czf ../../../vhs-rs-${{ matrix.target }}.tar.gz vhs-rs
+          tar czf ../../../k7-${{ matrix.target }}.tar.gz k7
           cd ../../..
 
       - name: Package (Windows)
         if: matrix.target == 'x86_64-pc-windows-msvc'
         shell: pwsh
         run: |
-          Compress-Archive -Path "target/${{ matrix.target }}/release/vhs-rs.exe" -DestinationPath "vhs-rs-${{ matrix.target }}.zip"
+          Compress-Archive -Path "target/${{ matrix.target }}/release/k7.exe" -DestinationPath "k7-${{ matrix.target }}.zip"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: vhs-rs-${{ matrix.target }}
-          path: vhs-rs-${{ matrix.target }}.*
+          name: k7-${{ matrix.target }}
+          path: k7-${{ matrix.target }}.*
 
   release:
     name: Release

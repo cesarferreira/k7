@@ -16,15 +16,15 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use tape::{Command, Tape};
 
-const SKILL: &str = include_str!("../skills/vhs-rs/SKILL.md");
+const SKILL: &str = include_str!("../skills/k7/SKILL.md");
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "vhs-rs",
+    name = "k7",
     version,
     about = "Record terminal GIFs and videos from tape scripts",
     args_conflicts_with_subcommands = true,
-    after_help = "Examples:\n  vhs-rs demo.tape\n  vhs-rs demo.tape -o demo.mp4 --set Frame=macos --set Background=sonoma\n  vhs-rs preview --set Device=macbook --set Frame=macos-seamless"
+    after_help = "Examples:\n  k7 demo.tape\n  k7 demo.tape -o demo.mp4 --set Frame=macos --set Background=sonoma\n  k7 preview --set Device=macbook --set Frame=macos-seamless"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -79,7 +79,7 @@ enum Cmd {
     Settings,
     /// Print the agent skill (SKILL.md), or install it for Claude Code / other agents
     Skill {
-        /// Install into DIR/vhs-rs/SKILL.md (default dir: ~/.claude/skills)
+        /// Install into DIR/k7/SKILL.md (default dir: ~/.claude/skills)
         #[arg(long, value_name = "DIR", num_args = 0..=1, default_missing_value = "~/.claude/skills")]
         install: Option<String>,
     },
@@ -103,7 +103,7 @@ fn real_main() -> Result<()> {
     match cli.command {
         None => {
             let Some(path) = cli.tape else {
-                bail!("no tape given; try `vhs-rs new demo.tape` or `vhs-rs --help`");
+                bail!("no tape given; try `k7 new demo.tape` or `k7 --help`");
             };
             record(&path, opts, &log)
         }
@@ -122,7 +122,7 @@ fn real_main() -> Result<()> {
                 include_str!("../examples/template.tape").replace("demo", stem),
             )?;
             log(&format!(
-                "created {} — record it with `vhs-rs {}`",
+                "created {} — record it with `k7 {}`",
                 path.display(),
                 path.display()
             ));
@@ -161,9 +161,7 @@ fn real_main() -> Result<()> {
             for (n, about) in frame::BUILTIN {
                 println!("{n:<16} {about}");
             }
-            println!(
-                "\nCustomise: vhs-rs frames macos > my.toml, edit, then `Set Frame \"my.toml\"`"
-            );
+            println!("\nCustomise: k7 frames macos > my.toml, edit, then `Set Frame \"my.toml\"`");
             Ok(())
         }
         Some(Cmd::Backgrounds) => {
@@ -192,7 +190,7 @@ fn real_main() -> Result<()> {
                 }
                 None => PathBuf::from(dir),
             };
-            let target = dir.join("vhs-rs");
+            let target = dir.join("k7");
             std::fs::create_dir_all(&target)?;
             std::fs::write(target.join("SKILL.md"), SKILL)?;
             log(&format!("installed {}", target.join("SKILL.md").display()));
@@ -201,7 +199,7 @@ fn real_main() -> Result<()> {
     }
 }
 
-/// Let flags precede the subcommand (`vhs-rs -q preview`): clap would
+/// Let flags precede the subcommand (`k7 -q preview`): clap would
 /// otherwise read `preview` as the tape path.
 fn subcommand_first(mut args: Vec<String>) -> Vec<String> {
     use clap::CommandFactory;
@@ -314,7 +312,7 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     encode::write_outputs(&rec, &mut renderer, &outputs, &settings, log)
 }
 
-const PREVIEW: &str = "\x1b[1;34m>\x1b[0m echo \"hello from vhs-rs\"\r\nhello from vhs-rs\r\n\
+const PREVIEW: &str = "\x1b[1;34m>\x1b[0m echo \"hello from k7\"\r\nhello from k7\r\n\
 \x1b[1;34m>\x1b[0m ls\r\n\x1b[1;34msrc\x1b[0m  \x1b[1;34mskills\x1b[0m  Cargo.toml  README.md  \x1b[1;32mrecord.sh\x1b[0m\r\n\
 \x1b[1;34m>\x1b[0m git status --short\r\n \x1b[31mM\x1b[0m src/render.rs\r\n\x1b[32m??\x1b[0m demo.tape\r\n\
 \x1b[1;34m>\x1b[0m ";
@@ -355,13 +353,13 @@ mod tests {
     #[test]
     fn flags_may_precede_subcommands() {
         assert_eq!(
-            subcommand_first(v(&["vhs-rs", "-q", "--set", "Frame=macos", "preview"])),
-            v(&["vhs-rs", "preview", "-q", "--set", "Frame=macos"])
+            subcommand_first(v(&["k7", "-q", "--set", "Frame=macos", "preview"])),
+            v(&["k7", "preview", "-q", "--set", "Frame=macos"])
         );
         // A tape path is left alone, even one named like a subcommand value.
         assert_eq!(
-            subcommand_first(v(&["vhs-rs", "-o", "themes", "demo.tape"])),
-            v(&["vhs-rs", "-o", "themes", "demo.tape"])
+            subcommand_first(v(&["k7", "-o", "themes", "demo.tape"])),
+            v(&["k7", "-o", "themes", "demo.tape"])
         );
     }
 }

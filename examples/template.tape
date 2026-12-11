@@ -1,5 +1,5 @@
-# demo.tape — record with: vhs-rs demo.tape
-# Reference: vhs-rs settings | vhs-rs frames | vhs-rs backgrounds | vhs-rs themes
+# demo.tape — record with: k7 demo.tape
+# Reference: k7 settings | k7 frames | k7 backgrounds | k7 themes
 
 Output demo.gif
 
@@ -17,7 +17,7 @@ Type "cd /tmp && clear"
 Enter
 Show
 
-Type "echo 'Hello from vhs-rs!'"
+Type "echo 'Hello from k7!'"
 Sleep 300ms
 Enter
 Sleep 1.5s
