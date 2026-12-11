@@ -313,7 +313,7 @@ impl Default for FrameEffects {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct EffectsCacheKey {
     zoom: i32,
     focus_t: i32,

@@ -68,10 +68,11 @@ Sleep 2s
 ## Options
 
 ```bash
+k7 demo.tape --preview                   # play live in a Kitty-graphics terminal (Ghostty, Kitty, WezTerm)
 k7 demo.tape -o demo.mp4                 # override outputs (.gif .mp4 .webm .png .txt dir/)
 k7 demo.tape --set Frame=gnome --set Background=ocean   # override any Set
 k7 - < demo.tape                         # read the tape from stdin
-k7 preview --set Device=macbook          # still of the look in <1s, no shell
+k7 preview --set Device=macbook          # still of the look in <1s, no shell (add --preview to show inline)
 k7 validate *.tape                       # parse-check without running
 k7 settings | themes | frames | backgrounds   # list options
 ```

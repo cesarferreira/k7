@@ -3,6 +3,7 @@ mod effects;
 mod encode;
 mod font;
 mod frame;
+mod preview;
 mod render;
 mod runner;
 mod settings;
@@ -25,7 +26,7 @@ const SKILL: &str = include_str!("../skills/k7/SKILL.md");
     version,
     about = "Record terminal GIFs and videos from tape scripts",
     args_conflicts_with_subcommands = true,
-    after_help = "Examples:\n  k7 demo.tape\n  k7 demo.tape -o demo.mp4 --set Frame=macos --set Background=sonoma\n  k7 preview --set Device=macbook --set Frame=macos-seamless"
+    after_help = "Examples:\n  k7 demo.tape\n  k7 demo.tape --preview\n  k7 demo.tape -o demo.mp4 --set Frame=macos --set Background=sonoma\n  k7 preview --set Device=macbook --set Frame=macos-seamless"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -47,6 +48,10 @@ struct Opts {
     /// Override a setting, e.g. --set Frame=macos (repeatable)
     #[arg(short, long = "set", value_name = "KEY=VALUE", global = true)]
     set: Vec<String>,
+
+    /// Preview the rendered tape directly in a Kitty-graphics-compatible terminal
+    #[arg(long, global = true)]
+    preview: bool,
 
     /// Only print errors
     #[arg(short, long, global = true)]
@@ -287,7 +292,7 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     let (tape, base) = load(path)?;
     let settings = build_settings(&tape, &opts.set, &base)?;
     let mut outputs = opts.output.clone();
-    if outputs.is_empty() {
+    if outputs.is_empty() && !opts.preview {
         outputs = tape
             .commands
             .iter()
@@ -300,7 +305,7 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
             })
             .collect();
     }
-    if outputs.is_empty() {
+    if outputs.is_empty() && !opts.preview {
         outputs.push(PathBuf::from("out.gif"));
     }
     for o in &outputs {
@@ -324,7 +329,13 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         rec.frames.len() as f32 / settings.framerate as f32,
         rec.snapshots.len()
     ));
-    encode::write_outputs(&rec, &mut renderer, &outputs, &settings, log)
+    if !outputs.is_empty() {
+        encode::write_outputs(&rec, &mut renderer, &outputs, &settings, log)?;
+    }
+    if opts.preview {
+        preview::play_recording(&rec, &mut renderer, &settings)?;
+    }
+    Ok(())
 }
 
 const PREVIEW: &str = "\x1b[1;34m>\x1b[0m echo \"hello from k7\"\r\nhello from k7\r\n\
@@ -346,12 +357,6 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         0,
     );
     p.process(PREVIEW.as_bytes());
-    let out = opts
-        .output
-        .first()
-        .cloned()
-        .unwrap_or_else(|| PathBuf::from("preview.png"));
-    encode::ensure_parent(&out)?;
     let fx = effects::FrameEffects {
         zoom_scale: settings.zoom.scale,
         zoom_focus_from: settings.zoom.focus,
@@ -361,9 +366,24 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         window_size: None,
         caption: settings.caption.clone().map(|t| (t, 1.0)),
     };
-    renderer
-        .render_with_effects(p.screen(), true, &fx)
-        .save_png(&out)?;
+    let pix = renderer.render_with_effects(p.screen(), true, &fx);
+    if opts.preview {
+        if let Some(out) = opts.output.first() {
+            encode::ensure_parent(out)?;
+            pix.save_png(out)?;
+            log(&format!("wrote {}", out.display()));
+        }
+        let png = pix.encode_png()?;
+        preview::show_still(&png, settings.width, settings.height)?;
+        return Ok(());
+    }
+    let out = opts
+        .output
+        .first()
+        .cloned()
+        .unwrap_or_else(|| PathBuf::from("preview.png"));
+    encode::ensure_parent(&out)?;
+    pix.save_png(&out)?;
     log(&format!("wrote {}", out.display()));
     Ok(())
 }

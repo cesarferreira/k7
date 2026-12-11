@@ -154,3 +154,11 @@ fn effects_zoom_tilt_caption_and_live_resize() {
     assert_ne!(before, after, "expected Resize to change PTY dimensions");
     assert!(std::fs::metadata(dir.join("fx.png")).unwrap().len() > 1000);
 }
+
+#[test]
+fn preview_flag_rejects_non_tty_stdout() {
+    let out = bin().args(["preview", "--preview"]).output().unwrap();
+    assert!(!out.status.success());
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("interactive terminal"), "{err}");
+}
