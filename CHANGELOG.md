@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-12-11
+
+### 🚀 Features
+
+- Add spotlight, keystroke HUD, watermarks, device mockups, audio, subtitles, optimize, watch, compare, and studio
+- Render colorful 24-bit theme swatches in k7 themes
+- Add 10 background presets and colorful swatch bars in k7 backgrounds
+
+### 🐛 Bug Fixes
+
+- Match device screen corner radius to bezel and use real commands in examples
+
+### 📚 Documentation
+
+- Place explanatory comments above lines in README code blocks
+- Add interactive k7 studio section and keybindings to README
 ## [0.2.0] - 2026-12-11
 
 ### 🚀 Features
