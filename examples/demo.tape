@@ -10,8 +10,8 @@ Set Frame "macos"
 Set Title "k7"
 Set Background "sonoma"
 Set TypingSpeed 40ms
-Set Easing "ease-out"
-Set Transition 450ms
+Set Easing "ease-in-out"
+Set Transition 550ms
 Set CaptionSize 16
 
 Hide
@@ -20,44 +20,47 @@ Enter
 Wait
 Show
 
-# 1. 3D perspective tilt + caption
+# 1. Subtle 3D perspective tilt + caption
 Caption "3D perspective tilt & captions"
-Tilt@500ms 5 -9
-Sleep 350ms
 Type "k7 frames"
-Sleep 250ms
+Sleep 200ms
 Enter
 Wait
-Sleep 1.2s
+Tilt@600ms 4 -7
+Sleep 1.3s
+Tilt@550ms 0 0
+Sleep 600ms
 
-# 2. Smooth zoom tracking the cursor
-Caption "Zoom smoothly onto the cursor"
-Tilt@400ms 0 0
-Zoom@450ms 1.55 cursor
-Sleep 300ms
+# 2. Smooth zoom onto output
+Caption "Smooth animated zoom"
 Type "k7 backgrounds"
-Sleep 250ms
+Sleep 200ms
 Enter
 Wait
-Sleep 1.2s
-Zoom@450ms reset
-Sleep 350ms
+Zoom@550ms 1.45 35% 55%
+Sleep 1.4s
+Zoom@550ms reset
+Sleep 650ms
 
 # 3. Live window resize with SIGWINCH
 Caption "Live window resize (SIGWINCH)"
 Type "clear"
 Enter
 Wait
-Resize@450ms 620 350
-Sleep 500ms
+Resize@550ms 620 350
+Sleep 650ms
 Type `echo "resized: $(tput cols)x$(tput lines)"`
 Sleep 200ms
 Enter
 Wait
 Sleep 1.2s
+Resize@550ms reset
+Sleep 650ms
 
-# 4. Finale: full window + 3D hero shot
+# 4. Hero finale + clean loop reset
 Caption "Zoom, 3D tilt, resize & captions — all in .tape"
-Resize@450ms reset
-Tilt@500ms 7 -11
-Sleep 2s
+Tilt@600ms 4 -6
+Sleep 1.8s
+Tilt@550ms 0 0
+Caption ""
+Sleep 650ms

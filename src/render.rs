@@ -793,15 +793,15 @@ impl Renderer {
             (cx + x3 * scale, cy + y3 * scale)
         };
 
-        let hw = sw / 2.0;
-        let hh = sh / 2.0;
+        let hw = win.w / 2.0;
+        let hh = win.h / 2.0;
         let dst_quad = [
             project(-hw, -hh),
             project(hw, -hh),
             project(hw, hh),
             project(-hw, hh),
         ];
-        let src_quad = [(0.0, 0.0), (sw, 0.0), (sw, sh), (0.0, sh)];
+        let src_quad = [(0.0, 0.0), (win.w, 0.0), (win.w, win.h), (0.0, win.h)];
 
         // Draw soft perspective drop shadow at half resolution for speed.
         if self.frame.shadow
