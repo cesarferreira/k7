@@ -1,4 +1,4 @@
-# Browser window mockup — great for web CLIs, dev servers, and docs
+# Browser window mockup
 Output public/examples/browser.png
 
 Set Shell "bash"
@@ -10,7 +10,7 @@ Set Theme "Tokyo Night"
 Set Frame "minimal"
 Set Device "browser"
 Set Background "ocean"
-Set Title "localhost:3000 — dev server"
+Set Title "k7 — backgrounds"
 Set Watermark "k7.dev"
 Set WatermarkOpacity 0.55
 
@@ -20,6 +20,6 @@ Enter
 Sleep 200ms
 Show
 
-Type "printf '  VITE v6.1.0  ready in 142 ms\n\n  ➜  Local:   http://localhost:3000/\n  ➜  Network: http://192.168.1.42:3000/\n  ➜  press h + enter to show help\n'"
+Type "k7 backgrounds"
 Enter
 Sleep 400ms

@@ -8,7 +8,7 @@ Set Theme "Catppuccin Latte"
 Set Frame "macos-light"
 Set Background "paper"
 Set Title "Catppuccin Latte"
-Set TypingSpeed 35ms
+Set TypingSpeed 40ms
 
 Hide
 Type "export PS1='\[\e[1;34m\]❯ \[\e[0m\]'; clear"
@@ -16,6 +16,6 @@ Enter
 Sleep 200ms
 Show
 
-Type "printf '  branch  main\n  tests   48 passed\n  binary  3.2 MB\n'"
+Type "k7 themes | head -n 6"
 Enter
 Sleep 1.2s

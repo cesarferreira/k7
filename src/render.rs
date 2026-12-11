@@ -79,6 +79,7 @@ pub struct Renderer {
 
 struct Device_ {
     screen: Bounds,
+    screen_radius: f32,
     notch: Option<Bounds>,
 }
 
@@ -300,7 +301,7 @@ impl Renderer {
         };
         let screen_mask = device
             .as_ref()
-            .map(|_| path_mask(w, h, &rrect(screen, 6.0)));
+            .map(|d| path_mask(w, h, &rrect(screen, d.screen_radius)));
         base.draw_pixmap(
             screen.x.round() as i32,
             screen.y.round() as i32,
@@ -1791,6 +1792,7 @@ fn draw_macbook(pm: &mut Pixmap) -> Device_ {
     };
     Device_ {
         screen,
+        screen_radius: 6.0,
         notch: Some(notch),
     }
 }
@@ -1823,12 +1825,13 @@ fn draw_iphone(pm: &mut Pixmap) -> Device_ {
     let island_h = (screen.w * 0.065).clamp(14.0, 26.0);
     let notch = Bounds {
         x: screen.x + (screen.w - island_w) / 2.0,
-        y: screen.y + 8.0,
+        y: screen.y + 10.0,
         w: island_w,
         h: island_h,
     };
     Device_ {
         screen,
+        screen_radius: (outer_r - bezel).max(16.0),
         notch: Some(notch),
     }
 }
@@ -1865,6 +1868,7 @@ fn draw_ipad(pm: &mut Pixmap) -> Device_ {
     fill(pm, &cam, Rgba(0x28, 0x2a, 0x34, 255), None);
     Device_ {
         screen,
+        screen_radius: (outer_r - bezel * 0.6).max(10.0),
         notch: None,
     }
 }
@@ -1997,6 +2001,7 @@ fn draw_browser(pm: &mut Pixmap, fonts: &mut Fonts, title: &str) -> Device_ {
     };
     Device_ {
         screen,
+        screen_radius: (radius - 2.0).max(6.0),
         notch: None,
     }
 }

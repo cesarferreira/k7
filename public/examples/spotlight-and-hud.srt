@@ -1,12 +1,12 @@
 1
-00:00:00,000 --> 00:00:06,600
+00:00:00,000 --> 00:00:01,340
 Keystroke HUD + Row Spotlight
 
 2
-00:00:06,600 --> 00:00:07,900
-Spotlight the failing test
+00:00:01,340 --> 00:00:02,640
+Spotlight a single row
 
 3
-00:00:07,900 --> 00:00:09,000
-Widen spotlight across all results
+00:00:02,640 --> 00:00:03,840
+Highlight a range of rows
 

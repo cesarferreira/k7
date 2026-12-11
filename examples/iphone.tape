@@ -18,6 +18,6 @@ Enter
 Sleep 200ms
 Show
 
-Type "printf 'k7 mobile\n\n  ● SSH connected\n  ● CPU   12%%\n  ● RAM   1.4 GB\n  ● Disk  42%%\n'"
+Type "k7 themes | head -n 12"
 Enter
 Sleep 400ms

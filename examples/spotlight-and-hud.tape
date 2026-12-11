@@ -17,7 +17,7 @@ Set Watermark "k7.dev"
 Set WatermarkPosition "top-right"
 Set WatermarkOpacity 0.65
 Set Optimize on
-Set TypingSpeed 30ms
+Set TypingSpeed 45ms
 
 Hide
 Type "export PS1='\[\e[1;35m\]❯ \[\e[0m\]'; clear"
@@ -26,17 +26,17 @@ Sleep 200ms
 Show
 
 Caption "Keystroke HUD + Row Spotlight"
-Type "printf '  1  PASS  render::zoom_and_tilt       (1.2ms)\n  2  PASS  audio::synth_thock_wav      (0.8ms)\n  3  FAIL  encode::palette_overflow    (4.1ms)\n  4  PASS  compare::side_by_side       (2.3ms)\n'"
+Type "k7 backgrounds"
 Enter
-Sleep 450ms
+Sleep 600ms
 
-Caption "Spotlight the failing test"
-Highlight@350ms "row 5..5"
+Caption "Spotlight a single row"
+Highlight@350ms "row 4..4"
 Sleep 1.3s
 
-Highlight@350ms "row 3..6"
-Caption "Widen spotlight across all results"
-Sleep 1.1s
+Caption "Highlight a range of rows"
+Highlight@350ms "row 2..5"
+Sleep 1.2s
 
 Highlight@350ms "reset"
 Caption ""
