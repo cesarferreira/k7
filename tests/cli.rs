@@ -164,6 +164,30 @@ fn preview_flag_rejects_non_tty_stdout() {
 }
 
 #[test]
+fn tape_preview_reports_recording_progress_and_resolved_font() {
+    let tape = tmp("preview-progress").join("progress.tape");
+    std::fs::write(&tape, "Set FontFamily \"Missing Test Font\"\nSleep 2.2s\n").unwrap();
+    let out = bin().arg(&tape).arg("--preview").output().unwrap();
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        !out.status.success() && err.contains("interactive terminal"),
+        "{err}"
+    );
+    let recording = err.lines().next().unwrap();
+    assert!(
+        recording.contains("font ")
+            && !recording.contains("unknown")
+            && !recording.contains("Missing Test Font"),
+        "{err}"
+    );
+    let progress = err
+        .find("recording preview (")
+        .unwrap_or_else(|| panic!("{err}"));
+    let captured = err.find("captured ").expect(&err);
+    assert!(progress < captured, "{err}");
+}
+
+#[test]
 fn scroll_up_and_columns_rows() {
     let dir = tmp("scroll");
     let tape = dir.join("scroll.tape");

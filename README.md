@@ -12,7 +12,7 @@
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   </p>
 
-  <img src="public/demo.gif" width="900" alt="k7 demo: macOS frame on the sonoma wallpaper with 3D tilt, zoom, resize, and captions">
+  <img src="public/demo.gif" width="900" alt="A pixel-art cassette pulls back to reveal a MacBook, followed by a spotlight on a git diff and a 3D tilt with live terminal resize.">
 </div>
 
 ---
@@ -70,12 +70,12 @@ Sleep 2s
 ```
 
 > [!TIP]
-> The GIF above is [`examples/demo.tape`](examples/demo.tape). Re-record it with `k7 examples/demo.tape`.
+> Rebuild the header with `make header`. It joins [`examples/demo.tape`](examples/demo.tape) with the original [3D Tilt & Live Resize clip](public/examples/tilt-and-resize.gif).
 
 ## Options
 
 ```bash
-# Play live in a Kitty-graphics terminal (Ghostty, Kitty, WezTerm)
+# Record and play in a Kitty-graphics terminal (Ghostty, Kitty, WezTerm)
 k7 demo.tape --preview
 
 # Smaller GIFs (capped palette, bayer dither, optional gifsicle pass)
@@ -112,7 +112,7 @@ k7 validate *.tape
 k7 settings | themes | frames | backgrounds
 ```
 
-Inline previews scale to fit the terminal while preserving the aspect ratio. Resize the terminal to make live playback larger, even while paused.
+Tape playback with `--preview` reports elapsed time while recording and shows the font family k7 selected. Inline previews scale to fit the terminal while preserving the aspect ratio. Resize the terminal to make live playback larger, even while paused.
 
 ## Examples
 

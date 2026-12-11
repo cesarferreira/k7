@@ -25,6 +25,7 @@ pub struct Variant {
 
 pub struct Fonts {
     db: Database,
+    family_name: String,
     /// regular, bold, italic, bold-italic
     faces: [Rc<Font>; 4],
     fallbacks: HashMap<fontdb::ID, Option<Rc<Font>>>,
@@ -113,6 +114,11 @@ impl Fonts {
         let regular_id = pick(Weight::NORMAL, Style::Normal).ok_or_else(|| {
             anyhow!("no monospace font found; install one or `Set FontFamily \"/path/font.ttf\"`")
         })?;
+        let family_name = db
+            .face(regular_id)
+            .and_then(|face| face.families.first())
+            .map(|(name, _)| name.clone())
+            .context("selected font has no family name")?;
         let regular = Rc::new(load(&db, regular_id).ok_or_else(|| anyhow!("failed to load font"))?);
         let variant = |w, s| -> Rc<Font> {
             match pick(w, s)
@@ -135,6 +141,7 @@ impl Fonts {
         let advance = regular.metrics('M', size).advance_width;
         Ok(Self {
             db,
+            family_name,
             faces,
             fallbacks: HashMap::new(),
             fallback_for: HashMap::new(),
@@ -146,8 +153,8 @@ impl Fonts {
         })
     }
 
-    pub fn family_name(&self) -> String {
-        self.faces[0].name().unwrap_or("unknown").to_string()
+    pub fn family_name(&self) -> &str {
+        &self.family_name
     }
 
     /// A proportional UI font for window titles (falls back to the mono face).

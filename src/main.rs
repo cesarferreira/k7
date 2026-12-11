@@ -17,8 +17,10 @@ use anyhow::{Context, Result, anyhow, bail};
 use clap::{Parser, Subcommand};
 use render::Renderer;
 use settings::Settings;
-use std::io::Read;
+use std::io::{IsTerminal, Read};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{self, RecvTimeoutError};
+use std::time::{Duration, Instant};
 use tape::{Command, Tape};
 
 const SKILL: &str = include_str!("../skills/k7/SKILL.md");
@@ -52,7 +54,7 @@ struct Opts {
     #[arg(short, long = "set", value_name = "KEY=VALUE", global = true)]
     set: Vec<String>,
 
-    /// Fit the rendered preview to a Kitty-graphics-compatible terminal window
+    /// Show an inline preview in a Kitty-graphics terminal
     #[arg(long, global = true)]
     preview: bool,
 
@@ -408,6 +410,41 @@ fn build_settings(tape: &Tape, overrides: &[String], base: &Path) -> Result<Sett
     Ok(s)
 }
 
+fn with_preview_progress<T>(
+    enabled: bool,
+    phase: &str,
+    log: &dyn Fn(&str),
+    work: impl FnOnce(&dyn Fn(&str)) -> Result<T>,
+) -> Result<T> {
+    if !enabled {
+        return work(log);
+    }
+    let inline = std::io::stderr().is_terminal();
+    let clear = if inline { "\r\x1b[2K" } else { "" };
+    let interval = Duration::from_secs(if inline { 1 } else { 2 });
+    std::thread::scope(|scope| {
+        let (done, stop) = mpsc::channel::<()>();
+        scope.spawn(move || {
+            let start = Instant::now();
+            while let Err(RecvTimeoutError::Timeout) = stop.recv_timeout(interval) {
+                let elapsed = start.elapsed().as_secs();
+                let status = format!("{phase} ({elapsed}s elapsed)");
+                if inline {
+                    eprint!("{clear}{status}");
+                } else {
+                    eprintln!("{status}");
+                }
+            }
+            if inline {
+                eprint!("{clear}");
+            }
+        });
+        let result = work(&|message| log(&format!("{clear}{message}")));
+        drop(done);
+        result
+    })
+}
+
 fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     let (tape, base) = load(path)?;
     let mut settings = build_settings(&tape, &opts.set, &base)?;
@@ -436,7 +473,7 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     }
     let mut renderer = Renderer::new(&settings, &base)?;
     log(&format!(
-        "recording {} ({}x{} px, {}x{} cells, {} {}px)",
+        "recording {} ({}x{} px, {}x{} cells, font {} at {} px)",
         path.display(),
         renderer.layout.width,
         renderer.layout.height,
@@ -445,7 +482,10 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         renderer.font_name(),
         settings.font_size
     ));
-    let rec = runner::run(&tape, &settings, &mut renderer, log)?;
+    let progress = opts.preview && !opts.quiet;
+    let rec = with_preview_progress(progress, "recording preview", log, |log| {
+        runner::run(&tape, &settings, &mut renderer, log)
+    })?;
     log(&format!(
         "captured {} frames ({:.1}s), {} distinct",
         rec.frames.len(),
@@ -453,9 +493,15 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         rec.snapshots.len()
     ));
     if !outputs.is_empty() {
-        encode::write_outputs(&rec, &mut renderer, &outputs, &settings, &base, log)?;
+        if opts.preview {
+            log("writing requested outputs");
+        }
+        with_preview_progress(progress, "writing outputs", log, |log| {
+            encode::write_outputs(&rec, &mut renderer, &outputs, &settings, &base, log)
+        })?;
     }
     if opts.preview {
+        log("opening terminal preview (q to quit)");
         preview::play_recording(&rec, &mut renderer, &settings)?;
     }
     Ok(())

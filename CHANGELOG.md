@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [unreleased]
+
+- Show elapsed recording time before inline tape playback and report the selected font family.
+
 ## [0.3.0] - 2026-12-11
 
 ### 🚀 Features

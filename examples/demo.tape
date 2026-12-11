@@ -1,75 +1,80 @@
-# The README demo. Record with: k7 examples/demo.tape
-Output public/demo.gif
+# Record the intro. Run make header to append the original resize clip.
+Output demo-intro.gif
+Require awk
+Require git
+Require head
+Require tput
 
-Set Width 960
-Set Height 540
-Set FontSize 15
+Set Width 1120
+Set Height 600
+Set Margin 31
+Set Padding 22
+Set FontSize 22
 Set Framerate 20
+Set CursorBlink false
 Set Theme "Catppuccin Mocha"
-Set Frame "macos"
-Set Title "k7"
+Set Frame "macos-seamless"
+Set Title "k7 / demo.tape"
 Set Background "sonoma"
-Set TypingSpeed 35ms
+Set Device "macbook"
+Set Backdrop "#100e1b"
+Set Zoom "1.20 center"
 Set Easing "ease-in-out"
-Set Transition 550ms
-Set CaptionSize 16
+Set TypingSpeed 34ms
+Set Keystrokes on
+Set Optimize on
 
 Env GIT_PAGER cat
+Env GIT_CONFIG_COUNT "1"
+Env GIT_CONFIG_KEY_0 "color.diff"
+Env GIT_CONFIG_VALUE_0 "always"
 
 Hide
-Type "clear"
+Type@0ms "clear"
 Enter
 Wait
+
+# Pull back from the cassette to reveal the MacBook.
+Type@0ms "sh examples/cassette.sh"
+Enter
+Wait+Screen /from tape scripts/
+Show
+Sleep 550ms
+Tilt@650ms 5 -13 1.5
+Sleep 700ms
+Zoom@1100ms reset
+Tilt@1100ms reset
+Sleep 2.45s
+
+Hide
+Ctrl+D
+Wait
+Ctrl+L
 Show
 
-# 1. Colorful git log + subtle 3D perspective tilt
-Caption "3D perspective tilt & captions"
-Type "git log -n 5 --oneline --graph --decorate --color=always"
-Sleep 200ms
-Enter
-Wait
-Tilt@600ms 4 -7
-Sleep 1.3s
-Tilt@550ms 0 0
-Sleep 600ms
-
-# 2. Colorful diffstat + smooth zoom
-Caption "Smooth animated zoom"
-Type "clear"
-Enter
-Wait
-Type "git diff --stat --color=always HEAD~3..HEAD"
-Sleep 200ms
-Enter
-Wait
-Zoom@550ms 1.45 25% 45%
-Sleep 1.4s
-Zoom@550ms reset
-Sleep 650ms
-
-# 3. Live window resize with SIGWINCH
-Caption "Live window resize (SIGWINCH)"
-Type "clear"
-Enter
-Wait
-Resize@550ms 620 350
-Sleep 650ms
-Type `printf '\e[1;36m●\e[0m resized to \e[1;32m%sx%s\e[0m\n' $(tput cols) $(tput lines)`
-Sleep 200ms
-Enter
-Wait
-Sleep 1.2s
-Resize@550ms reset
-Sleep 650ms
-
-# 4. Color spectrum + hero finale + clean loop reset
-Caption "Truecolor, zoom, 3D tilt & resize — all in .tape"
-Type `for c in 196 202 208 214 220 190 118 48 51 39 27 93 165 201; do printf "\e[48;5;${c}m   \e[0m"; done; echo`
+# Pin the historical easing change so the diff stays the same as main advances.
+Type "git diff -U1 89ac8b2^! -- examples/demo.tape | head -n 10"
 Sleep 150ms
+Hide
 Enter
+Wait+Screen /[+]Set Transition 550ms/
 Wait
-Tilt@600ms 4 -6
-Sleep 1.8s
-Tilt@550ms 0 0
-Caption ""
+Show
+Sleep 250ms
+Highlight@300ms "row 7..10"
+Zoom@550ms 1.38 29% 69%
+Sleep 1s
+Highlight@300ms "row 9..10"
 Sleep 650ms
+Highlight@350ms reset
+Zoom@650ms reset
+Sleep 700ms
+
+# Match the empty terminal at the start of the resize clip.
+Hide
+Type@0ms `PS1='\[\e[1;35m\]❯ \[\e[0m\]'; clear`
+Enter
+Wait /❯$/
+Show
+Zoom@550ms 1.21 50% 48.5%
+Sleep 600ms

@@ -435,7 +435,7 @@ impl Renderer {
         Ok(r)
     }
 
-    pub fn font_name(&self) -> String {
+    pub fn font_name(&self) -> &str {
         self.fonts.family_name()
     }
 
