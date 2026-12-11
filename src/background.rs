@@ -117,7 +117,150 @@ pub const PRESETS: &[Preset] = &[
         waves: &[],
         glows: &[("#ffffffaa", 0.3, 0.1, 0.7)],
     },
+    Preset {
+        name: "sequoia",
+        about: "Deep emerald canopy and misty teal ridges",
+        base: ["#0c3b35", "#041615"],
+        waves: &[
+            ("#135c50", 0.32, 0.08, 1.3, 0.6, 0.18),
+            ("#1a7a68", 0.50, 0.08, 1.7, 2.3, -0.10),
+            ("#0e4f47", 0.68, 0.07, 1.2, 3.8, 0.14),
+            ("#072b28", 0.85, 0.05, 1.6, 1.1, -0.08),
+        ],
+        glows: &[
+            ("#5eead444", 0.75, 0.18, 0.55),
+            ("#14b8a633", 0.20, 0.85, 0.50),
+        ],
+    },
+    Preset {
+        name: "monterey",
+        about: "Rich magenta, plum, and royal purple ribbons",
+        base: ["#5b1266", "#160426"],
+        waves: &[
+            ("#8f1d82", 0.30, 0.10, 1.1, 0.4, 0.24),
+            ("#c0269c", 0.48, 0.09, 1.5, 2.1, 0.16),
+            ("#7e22ce", 0.66, 0.08, 1.2, 3.6, -0.14),
+            ("#3b0764", 0.84, 0.06, 1.7, 0.9, -0.18),
+        ],
+        glows: &[
+            ("#f472b655", 0.80, 0.22, 0.50),
+            ("#a855f744", 0.18, 0.78, 0.55),
+        ],
+    },
+    Preset {
+        name: "big-sur",
+        about: "Vibrant coral, cyan, and violet sweeping curves",
+        base: ["#ff6b6b", "#1e1b4b"],
+        waves: &[
+            ("#fb923c", 0.28, 0.10, 1.2, 0.5, 0.22),
+            ("#ec4899", 0.46, 0.09, 1.5, 2.0, -0.12),
+            ("#6366f1", 0.65, 0.08, 1.3, 3.5, 0.16),
+            ("#06b6d4", 0.82, 0.06, 1.7, 1.2, -0.15),
+        ],
+        glows: &[("#fef08a55", 0.25, 0.12, 0.50)],
+    },
+    Preset {
+        name: "midnight",
+        about: "Deep navy slate with electric-blue horizon glow",
+        base: ["#0f172a", "#020617"],
+        waves: &[
+            ("#1e293b", 0.55, 0.06, 1.1, 0.8, 0.10),
+            ("#0f172a", 0.78, 0.05, 1.5, 2.6, -0.08),
+        ],
+        glows: &[
+            ("#38bdf844", 0.50, 0.15, 0.65),
+            ("#6366f138", 0.85, 0.80, 0.55),
+        ],
+    },
+    Preset {
+        name: "cyberpunk",
+        about: "Pitch dark indigo with neon pink and cyan glows",
+        base: ["#09051a", "#03020a"],
+        waves: &[],
+        glows: &[
+            ("#ff2a8566", 0.20, 0.25, 0.55),
+            ("#00f0ff55", 0.82, 0.72, 0.55),
+            ("#7c3aed44", 0.55, 0.45, 0.50),
+        ],
+    },
+    Preset {
+        name: "sakura",
+        about: "Soft cherry-blossom pink waves for light demos",
+        base: ["#ffe4ec", "#f9a8d4"],
+        waves: &[
+            ("#fbcfe8", 0.36, 0.08, 1.2, 0.7, 0.15),
+            ("#f9a8d4", 0.58, 0.07, 1.5, 2.4, -0.10),
+            ("#f472b6", 0.80, 0.05, 1.3, 3.9, 0.08),
+        ],
+        glows: &[("#ffffff99", 0.30, 0.15, 0.60)],
+    },
+    Preset {
+        name: "lavender",
+        about: "Airy lilac and periwinkle pastel gradient",
+        base: ["#ede9fe", "#a5b4fc"],
+        waves: &[
+            ("#ddd6fe", 0.40, 0.07, 1.1, 0.4, 0.12),
+            ("#c4b5fd", 0.64, 0.06, 1.4, 2.2, -0.10),
+            ("#a78bfa", 0.85, 0.05, 1.6, 3.7, 0.06),
+        ],
+        glows: &[("#ffffff88", 0.70, 0.15, 0.60)],
+    },
+    Preset {
+        name: "desert",
+        about: "Terracotta dunes under a golden-hour sky",
+        base: ["#fde68a", "#9a3412"],
+        waves: &[
+            ("#fdba74", 0.38, 0.07, 1.0, 0.3, 0.16),
+            ("#ea580c", 0.58, 0.07, 1.3, 1.9, -0.12),
+            ("#c2410c", 0.76, 0.06, 1.1, 3.4, 0.10),
+            ("#7c2d12", 0.90, 0.04, 1.5, 0.8, -0.06),
+        ],
+        glows: &[("#fffbeb77", 0.78, 0.18, 0.45)],
+    },
+    Preset {
+        name: "nordic",
+        about: "Frosty Arctic slate blue with ice-blue folds",
+        base: ["#3b4252", "#1d222b"],
+        waves: &[
+            ("#434c5e", 0.35, 0.07, 1.2, 0.9, 0.14),
+            ("#4c566a", 0.55, 0.07, 1.5, 2.5, -0.10),
+            ("#2e3440", 0.76, 0.06, 1.3, 4.0, 0.08),
+        ],
+        glows: &[
+            ("#88c0d044", 0.78, 0.20, 0.55),
+            ("#81a1c133", 0.22, 0.82, 0.50),
+        ],
+    },
+    Preset {
+        name: "obsidian",
+        about: "Stealth matte black with a subtle steel sheen",
+        base: ["#18181b", "#050507"],
+        waves: &[],
+        glows: &[
+            ("#a1a1aa22", 0.50, 0.0, 0.85),
+            ("#3f3f461a", 0.85, 0.90, 0.60),
+        ],
+    },
 ];
+
+/// Format a background preset with a 24-bit ANSI gradient swatch bar.
+pub fn format_swatch_line(p: &Preset, name_width: usize) -> String {
+    let top = Rgba::parse(p.base[0]).unwrap_or(Rgba(0, 0, 0, 255));
+    let bot = Rgba::parse(p.base[1]).unwrap_or(Rgba(0, 0, 0, 255));
+    let mid = p
+        .waves
+        .first()
+        .and_then(|w| Rgba::parse(w.0).ok())
+        .or_else(|| p.glows.first().and_then(|g| Rgba::parse(g.0).ok()))
+        .unwrap_or_else(|| top.mix(bot, 0.5));
+    let stops = [top, top.mix(mid, 0.5), mid, mid.mix(bot, 0.5), bot];
+    let mut bar = String::new();
+    for c in stops {
+        bar.push_str(&format!("\x1b[38;2;{};{};{}m██", c.0, c.1, c.2));
+    }
+    bar.push_str("\x1b[0m");
+    format!("{bar}  {:<name_width$} {}", p.name, p.about)
+}
 
 impl Background {
     /// `sonoma` | `#1e1e2e` | `#ff0080 #7928ca` (gradient) | path to png/jpg.

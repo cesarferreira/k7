@@ -18,6 +18,7 @@ Set WatermarkPosition "top-right"
 Set WatermarkOpacity 0.65
 Set Optimize on
 Set TypingSpeed 45ms
+Env CLICOLOR_FORCE "1"
 
 Hide
 Type "export PS1='\[\e[1;35m\]❯ \[\e[0m\]'; clear"
@@ -26,7 +27,7 @@ Sleep 200ms
 Show
 
 Caption "Keystroke HUD + Row Spotlight"
-Type "k7 backgrounds"
+Type "k7 backgrounds | head -n 9"
 Enter
 Sleep 600ms
 

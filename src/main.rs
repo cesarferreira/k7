@@ -281,12 +281,36 @@ fn real_main() -> Result<()> {
             Ok(())
         }
         Some(Cmd::Backgrounds) => {
+            use std::io::{IsTerminal, Write};
+            let force = std::env::var_os("CLICOLOR_FORCE").is_some_and(|v| v != "0");
+            let no_color = std::env::var_os("NO_COLOR").is_some();
+            let color = force || (std::io::stdout().is_terminal() && !no_color);
+            let width = background::PRESETS
+                .iter()
+                .map(|p| p.name.len())
+                .max()
+                .unwrap_or(10)
+                + 2;
+            let mut out = std::io::stdout().lock();
             for p in background::PRESETS {
-                println!("{:<10} {}", p.name, p.about);
+                let res = if color {
+                    writeln!(out, "{}", background::format_swatch_line(p, width))
+                } else {
+                    writeln!(out, "{:<width$} {}", p.name, p.about)
+                };
+                match res {
+                    Ok(()) => {}
+                    Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => return Ok(()),
+                    Err(e) => return Err(e.into()),
+                }
             }
-            println!(
+            if let Err(e) = writeln!(
+                out,
                 "\nAlso: \"#1e1e2e\" (solid), \"#ff0080 #7928ca\" (gradient), or a path to a .png/.jpg"
-            );
+            ) && e.kind() != std::io::ErrorKind::BrokenPipe
+            {
+                return Err(e.into());
+            }
             Ok(())
         }
         Some(Cmd::Settings) => {

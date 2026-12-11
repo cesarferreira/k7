@@ -178,7 +178,7 @@ Set Frame "my-frame.toml"
 ## Backgrounds and devices
 
 ```tape
-# Built-in presets: sonoma, ventura, ocean, sunset, forest, aurora, graphite, paper
+# Built-in presets (`k7 backgrounds` lists all 18 with color swatches)
 Set Background "sonoma"
 # Solid hex color
 Set Background "#1e1e2e"
