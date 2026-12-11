@@ -2,6 +2,7 @@
 //! then cells. Everything static is drawn once into `base`.
 
 use crate::background::{Background, PRESETS};
+use crate::effects::{CaptionPosition, FrameEffects, TiltAngles, ZoomFocus};
 use crate::font::{Fonts, Variant};
 use crate::frame::{Align, Buttons, Frame, Side};
 use crate::settings::{Device, Settings};
@@ -51,6 +52,17 @@ pub struct Layout {
 pub struct Renderer {
     pub layout: Layout,
     base: Pixmap,
+    bg_layer: Pixmap,
+    screen_mask: Option<Mask>,
+    notch: Option<Bounds>,
+    frame: Frame,
+    title: String,
+    padding: f32,
+    has_margin: bool,
+    caption_position: CaptionPosition,
+    caption_size: f32,
+    caption_color: Rgba,
+    caption_bg: Rgba,
     fonts: Fonts,
     theme: Theme,
     gamma: [u8; 256],
@@ -301,36 +313,31 @@ impl Renderer {
         };
 
         let gamma = std::array::from_fn(|i| ((i as f32 / 255.0).powf(0.8) * 255.0).round() as u8);
+        let bg_layer = base.clone();
+        let notch = device.and_then(|d| d.notch);
+        let has_margin = margin > 0.0;
         let mut r = Self {
-            layout,
+            layout: layout.clone(),
             base,
+            bg_layer,
+            screen_mask,
+            notch,
+            frame,
+            title: s.title.clone(),
+            padding: pad,
+            has_margin,
+            caption_position: s.caption_position,
+            caption_size: s.caption_size,
+            caption_color: s.caption_color,
+            caption_bg: s.caption_background,
             fonts,
             theme: s.theme.clone(),
             gamma,
         };
         let mut base = std::mem::replace(&mut r.base, Pixmap::new(1, 1).expect("1x1"));
-        r.draw_window(&mut base, &frame, &s.title, margin > 0.0)?;
-        if let Some(notch) = device.and_then(|d| d.notch) {
-            let mut p = PathBuilder::new();
-            let rr = notch.h * 0.45;
-            p.move_to(notch.x, notch.y);
-            p.line_to(notch.x + notch.w, notch.y);
-            p.line_to(notch.x + notch.w, notch.y + notch.h - rr);
-            p.quad_to(
-                notch.x + notch.w,
-                notch.y + notch.h,
-                notch.x + notch.w - rr,
-                notch.y + notch.h,
-            );
-            p.line_to(notch.x + rr, notch.y + notch.h);
-            p.quad_to(notch.x, notch.y + notch.h, notch.x, notch.y + notch.h - rr);
-            p.close();
-            fill(
-                &mut base,
-                &p.finish().expect("notch"),
-                Rgba(5, 5, 6, 255),
-                None,
-            );
+        r.draw_window(&mut base, &layout, has_margin)?;
+        if let Some(notch) = r.notch {
+            draw_notch(&mut base, notch);
         }
         r.base = base;
         Ok(r)
@@ -340,19 +347,71 @@ impl Renderer {
         self.fonts.family_name()
     }
 
-    fn draw_window(
-        &mut self,
-        pm: &mut Pixmap,
-        f: &Frame,
-        title: &str,
-        has_margin: bool,
-    ) -> Result<()> {
-        let l = self.layout.clone();
+    /// Clamp a requested Resize window size to fit within the screen area.
+    pub fn clamp_window_size(&self, w: f32, h: f32) -> (f32, f32) {
+        let s = self.layout.screen;
+        let max_h = if let Some(n) = self.notch {
+            let min_y = n.y + n.h + 8.0;
+            (s.y + s.h - min_y).max(100.0)
+        } else {
+            s.h
+        };
+        (w.clamp(160.0, s.w), h.clamp(100.0, max_h))
+    }
+
+    /// Compute terminal `(cols, rows)` for a given window pixel size.
+    pub fn cells_for_window(&self, win_w: f32, win_h: f32) -> Result<(u16, u16)> {
+        let term_w = win_w - 2.0 * self.padding;
+        let term_h = win_h - self.layout.bar_height - 2.0 * self.padding;
+        let cols = (term_w / self.layout.cell_w).floor();
+        let rows = (term_h / self.layout.cell_h).floor();
+        if cols < 10.0 || rows < 2.0 {
+            bail!(
+                "resized terminal area is only {cols}x{rows} cells (minimum 10x2); increase Resize dimensions or reduce FontSize/Padding"
+            );
+        }
+        Ok((cols as u16, rows as u16))
+    }
+
+    fn layout_for_window(&self, win_w: f32, win_h: f32) -> Layout {
+        let (w, h) = self.clamp_window_size(win_w, win_h);
+        let s = self.layout.screen;
+        let top_y = self
+            .notch
+            .map(|n| (n.y + n.h + 8.0).max(s.y))
+            .unwrap_or(s.y);
+        let avail_h = (s.y + s.h - top_y).max(h);
+        let x = (s.x + (s.w - w) / 2.0).round();
+        let y = (top_y + (avail_h - h) / 2.0).round();
+        let window = Bounds { x, y, w, h };
+        let term_w = (w - 2.0 * self.padding).max(self.layout.cell_w);
+        let term_h = (h - self.layout.bar_height - 2.0 * self.padding).max(self.layout.cell_h);
+        let cols = (term_w / self.layout.cell_w).floor().max(1.0);
+        let rows = (term_h / self.layout.cell_h).floor().max(1.0);
+        let term_x = (window.x + self.padding + (term_w - cols * self.layout.cell_w) / 2.0).round();
+        let term_y = (window.y
+            + self.layout.bar_height
+            + self.padding
+            + (term_h - rows * self.layout.cell_h) / 2.0)
+            .round();
+        Layout {
+            window,
+            term_x,
+            term_y,
+            cols: cols as u16,
+            rows: rows as u16,
+            ..self.layout.clone()
+        }
+    }
+
+    fn draw_window(&mut self, pm: &mut Pixmap, l: &Layout, draw_shadow: bool) -> Result<()> {
+        let f = self.frame.clone();
+        let title = self.title.clone();
         let win = l.window;
         let body = rrect(win, l.radius);
         let col = |s: &Option<String>| s.as_deref().map(Rgba::parse).transpose();
 
-        if f.shadow && has_margin {
+        if f.shadow && draw_shadow {
             let (w, h) = (pm.width() as usize, pm.height() as usize);
             let shifted = Bounds {
                 y: win.y + f.shadow_offset_y,
@@ -536,10 +595,100 @@ impl Renderer {
         }
     }
 
-    /// Render one terminal frame.
+    /// Render one terminal frame without visual effects.
+    #[cfg(test)]
     pub fn render(&mut self, screen: &vt100::Screen, cursor_on: bool) -> Pixmap {
-        let mut pm = self.base.clone();
-        let l = self.layout.clone();
+        self.render_with_effects(screen, cursor_on, &FrameEffects::default())
+    }
+
+    /// Render one terminal frame with Zoom, 3D Tilt, Resize, and Caption effects.
+    pub fn render_with_effects(
+        &mut self,
+        screen: &vt100::Screen,
+        cursor_on: bool,
+        fx: &FrameEffects,
+    ) -> Pixmap {
+        if fx.is_identity() {
+            let mut pm = self.base.clone();
+            let l = self.layout.clone();
+            self.draw_cells(&mut pm, &l, screen, cursor_on);
+            return pm;
+        }
+
+        let active_layout = match fx.window_size {
+            Some((w, h)) => self.layout_for_window(w, h),
+            None => self.layout.clone(),
+        };
+
+        let mut pm = if !fx.tilt.is_zero() {
+            let win = active_layout.window;
+            let ow = win.w.ceil().max(1.0) as u32;
+            let oh = win.h.ceil().max(1.0) as u32;
+            let mut win_pm = Pixmap::new(ow, oh).expect("offscreen window");
+            let local = Layout {
+                width: ow,
+                height: oh,
+                screen: Bounds {
+                    x: 0.0,
+                    y: 0.0,
+                    w: win.w,
+                    h: win.h,
+                },
+                window: Bounds {
+                    x: 0.0,
+                    y: 0.0,
+                    w: win.w,
+                    h: win.h,
+                },
+                term_x: active_layout.term_x - win.x,
+                term_y: active_layout.term_y - win.y,
+                ..active_layout.clone()
+            };
+            let _ = self.draw_window(&mut win_pm, &local, false);
+            self.draw_cells(&mut win_pm, &local, screen, cursor_on);
+            let mut canvas = self.bg_layer.clone();
+            self.composite_tilted(&mut canvas, &win_pm, win, fx.tilt);
+            if let Some(notch) = self.notch {
+                draw_notch(&mut canvas, notch);
+            }
+            canvas
+        } else if fx.window_size.is_some() {
+            let mut canvas = self.bg_layer.clone();
+            let has_room = self.has_margin
+                || active_layout.window.w < active_layout.screen.w - 1.0
+                || active_layout.window.h < active_layout.screen.h - 1.0;
+            let _ = self.draw_window(&mut canvas, &active_layout, has_room);
+            self.draw_cells(&mut canvas, &active_layout, screen, cursor_on);
+            if let Some(notch) = self.notch {
+                draw_notch(&mut canvas, notch);
+            }
+            canvas
+        } else {
+            let mut canvas = self.base.clone();
+            self.draw_cells(&mut canvas, &active_layout, screen, cursor_on);
+            canvas
+        };
+
+        if (fx.zoom_scale - 1.0).abs() >= 1e-3 {
+            let p0 = resolve_focus(fx.zoom_focus_from, &active_layout, screen);
+            let p1 = resolve_focus(fx.zoom_focus_to, &active_layout, screen);
+            let t = fx.zoom_focus_t.clamp(0.0, 1.0);
+            let cx = p0.0 + (p1.0 - p0.0) * t;
+            let cy = p0.1 + (p1.1 - p0.1) * t;
+            pm = apply_zoom(&pm, fx.zoom_scale, cx, cy);
+        }
+
+        if let Some((text, alpha)) = &fx.caption
+            && !text.is_empty()
+            && *alpha > 0.005
+        {
+            self.draw_caption(&mut pm, text, *alpha);
+        }
+
+        pm
+    }
+
+    fn draw_cells(&mut self, pm: &mut Pixmap, l: &Layout, screen: &vt100::Screen, cursor_on: bool) {
         let (rows, cols) = screen.size();
         let rows = rows.get().min(l.rows);
         let cols = cols.get().min(l.cols);
@@ -583,7 +732,7 @@ impl Renderer {
                     fg = self.theme.bg;
                 }
                 if bg != self.theme.bg {
-                    fill_px(&mut pm, x0, y0, x1, y1, bg);
+                    fill_px(pm, x0, y0, x1, y1, bg);
                 }
                 if cell.has_contents() {
                     let text = cell.contents();
@@ -592,28 +741,262 @@ impl Renderer {
                         italic: cell.italic(),
                     };
                     for ch in text.chars() {
-                        if !self.draw_special(&mut pm, ch, x0, y0, x1, y1, fg) {
-                            self.draw_char(&mut pm, ch, variant, x0, y0, fg);
+                        if !self.draw_special(pm, ch, x0, y0, x1, y1, fg) {
+                            self.draw_char(pm, ch, variant, x0, y0, fg);
                         }
                     }
                 }
                 if cell.underline() {
                     let t = (self.fonts.size / 14.0).round().max(1.0) as i32;
                     let uy = y0 + l.baseline as i32 + t + 1;
-                    fill_px(&mut pm, x0, uy, x1, uy + t, fg);
+                    fill_px(pm, x0, uy, x1, uy + t, fg);
                 }
                 if is_cursor && !block {
                     let t = (self.fonts.size / 11.0).round().max(2.0) as i32;
                     match style {
                         CS::BlinkUnderline | CS::SteadyUnderline => {
-                            fill_px(&mut pm, x0, y1 - t, x1, y1, self.theme.cursor)
+                            fill_px(pm, x0, y1 - t, x1, y1, self.theme.cursor)
                         }
-                        _ => fill_px(&mut pm, x0, y0, x0 + t, y1, self.theme.cursor),
+                        _ => fill_px(pm, x0, y0, x0 + t, y1, self.theme.cursor),
                     }
                 }
             }
         }
-        pm
+    }
+
+    fn composite_tilted(&self, dst: &mut Pixmap, src: &Pixmap, win: Bounds, tilt: TiltAngles) {
+        let (dw, dh) = (dst.width() as i32, dst.height() as i32);
+        let (sw, sh) = (src.width() as f32, src.height() as f32);
+        let cx = win.x + win.w / 2.0;
+        let cy = win.y + win.h / 2.0;
+        let dist = 1.8 * (dw.max(dh) as f32);
+
+        let rx = tilt.pitch.to_radians();
+        let ry = tilt.yaw.to_radians();
+        let rz = tilt.roll.to_radians();
+        let (sx, cxr) = rx.sin_cos();
+        let (sy, cyr) = ry.sin_cos();
+        let (sz, czr) = rz.sin_cos();
+
+        let project = |lx: f32, ly: f32| -> (f32, f32) {
+            // Apply Ry(yaw), then Rx(pitch), then Rz(roll).
+            let x1 = lx * cyr;
+            let y1 = ly;
+            let z1 = -lx * sy;
+
+            let x2 = x1;
+            let y2 = y1 * cxr - z1 * sx;
+            let z2 = y1 * sx + z1 * cxr;
+
+            let x3 = x2 * czr - y2 * sz;
+            let y3 = x2 * sz + y2 * czr;
+            let z3 = z2;
+
+            let scale = dist / (dist - z3).max(dist * 0.25);
+            (cx + x3 * scale, cy + y3 * scale)
+        };
+
+        let hw = sw / 2.0;
+        let hh = sh / 2.0;
+        let dst_quad = [
+            project(-hw, -hh),
+            project(hw, -hh),
+            project(hw, hh),
+            project(-hw, hh),
+        ];
+        let src_quad = [(0.0, 0.0), (sw, 0.0), (sw, sh), (0.0, sh)];
+
+        // Draw soft perspective drop shadow at half resolution for speed.
+        if self.frame.shadow
+            && let Ok(sc) = Rgba::parse(&self.frame.shadow_color)
+        {
+            let sw2 = (dw as u32 / 2).max(1);
+            let sh2 = (dh as u32 / 2).max(1);
+            let oy = self.frame.shadow_offset_y;
+            let ox = -tilt.yaw * 0.6;
+            let mut pb = PathBuilder::new();
+            pb.move_to((dst_quad[0].0 + ox) * 0.5, (dst_quad[0].1 + oy) * 0.5);
+            for &(px, py) in &dst_quad[1..] {
+                pb.line_to((px + ox) * 0.5, (py + oy) * 0.5);
+            }
+            pb.close();
+            if let Some(path) = pb.finish() {
+                let mask = path_mask(sw2, sh2, &path);
+                let mut buf: Vec<f32> = mask.data().iter().map(|&v| v as f32 / 255.0).collect();
+                blur(
+                    &mut buf,
+                    sw2 as usize,
+                    sh2 as usize,
+                    (self.frame.shadow_blur * 0.5).max(1.0),
+                );
+                let data = dst.data_mut();
+                let sm = self.screen_mask.as_ref().map(|m| m.data());
+                for y in 0..dh {
+                    let sy_f = (y as f32 * 0.5).clamp(0.0, (sh2 - 1) as f32);
+                    let y0 = sy_f.floor() as usize;
+                    let y1 = (y0 + 1).min(sh2 as usize - 1);
+                    let fy = sy_f - y0 as f32;
+                    for x in 0..dw {
+                        let sx_f = (x as f32 * 0.5).clamp(0.0, (sw2 - 1) as f32);
+                        let x0 = sx_f.floor() as usize;
+                        let x1 = (x0 + 1).min(sw2 as usize - 1);
+                        let fx = sx_f - x0 as f32;
+                        let a00 = buf[y0 * sw2 as usize + x0];
+                        let a10 = buf[y0 * sw2 as usize + x1];
+                        let a01 = buf[y1 * sw2 as usize + x0];
+                        let a11 = buf[y1 * sw2 as usize + x1];
+                        let a = (a00 * (1.0 - fx) + a10 * fx) * (1.0 - fy)
+                            + (a01 * (1.0 - fx) + a11 * fx) * fy;
+                        if a <= 0.002 {
+                            continue;
+                        }
+                        let pi = (y * dw + x) as usize;
+                        let mask_a = sm.map(|m| m[pi] as u32).unwrap_or(255);
+                        if mask_a == 0 {
+                            continue;
+                        }
+                        let alpha = ((a * 255.0) as u32 * mask_a) / 255;
+                        blend(&mut data[pi * 4..pi * 4 + 4], sc, alpha);
+                    }
+                }
+            }
+        }
+
+        let Some(h_inv) = solve_homography(dst_quad, src_quad) else {
+            return;
+        };
+
+        let min_x = dst_quad
+            .iter()
+            .map(|p| p.0)
+            .fold(f32::INFINITY, f32::min)
+            .floor()
+            .max(0.0) as i32;
+        let max_x = dst_quad
+            .iter()
+            .map(|p| p.0)
+            .fold(f32::NEG_INFINITY, f32::max)
+            .ceil()
+            .min(dw as f32) as i32;
+        let min_y = dst_quad
+            .iter()
+            .map(|p| p.1)
+            .fold(f32::INFINITY, f32::min)
+            .floor()
+            .max(0.0) as i32;
+        let max_y = dst_quad
+            .iter()
+            .map(|p| p.1)
+            .fold(f32::NEG_INFINITY, f32::max)
+            .ceil()
+            .min(dh as f32) as i32;
+
+        let src_data = src.data();
+        let src_w = src.width() as i32;
+        let src_h = src.height() as i32;
+        let dst_data = dst.data_mut();
+        let sm = self.screen_mask.as_ref().map(|m| m.data());
+
+        for py in min_y..max_y {
+            let y = py as f32 + 0.5;
+            for px in min_x..max_x {
+                let x = px as f32 + 0.5;
+                let denom = h_inv[6] * x + h_inv[7] * y + h_inv[8];
+                if denom.abs() < 1e-6 {
+                    continue;
+                }
+                let u = (h_inv[0] * x + h_inv[1] * y + h_inv[2]) / denom - 0.5;
+                let v = (h_inv[3] * x + h_inv[4] * y + h_inv[5]) / denom - 0.5;
+                if u < -1.0 || u > sw || v < -1.0 || v > sh {
+                    continue;
+                }
+                let mut sp = sample_bilinear_premul(src_data, src_w, src_h, u, v);
+                if sp[3] <= 0.5 {
+                    continue;
+                }
+                let pi = (py * dw + px) as usize;
+                if let Some(m) = sm {
+                    let ma = m[pi] as f32 / 255.0;
+                    if ma <= 0.0 {
+                        continue;
+                    }
+                    sp[0] *= ma;
+                    sp[1] *= ma;
+                    sp[2] *= ma;
+                    sp[3] *= ma;
+                }
+                let di = pi * 4;
+                let inv = (255.0 - sp[3]) / 255.0;
+                dst_data[di] = (sp[0] + dst_data[di] as f32 * inv).clamp(0.0, 255.0) as u8;
+                dst_data[di + 1] = (sp[1] + dst_data[di + 1] as f32 * inv).clamp(0.0, 255.0) as u8;
+                dst_data[di + 2] = (sp[2] + dst_data[di + 2] as f32 * inv).clamp(0.0, 255.0) as u8;
+                dst_data[di + 3] = (sp[3] + dst_data[di + 3] as f32 * inv).clamp(0.0, 255.0) as u8;
+            }
+        }
+    }
+
+    fn draw_caption(&mut self, pm: &mut Pixmap, text: &str, alpha: f32) {
+        let alpha = alpha.clamp(0.0, 1.0);
+        let font = self.fonts.ui_font(true);
+        let size = self.caption_size;
+        let tw: f32 = text
+            .chars()
+            .map(|c| font.metrics(c, size).advance_width)
+            .sum();
+        let Some(lm) = font.horizontal_line_metrics(size) else {
+            return;
+        };
+        let text_h = lm.ascent - lm.descent;
+        let pad_x = (size * 0.95).round();
+        let pad_y = (size * 0.45).round();
+        let pill_w = (tw + 2.0 * pad_x).min(pm.width() as f32 - 32.0);
+        let pill_h = (text_h + 2.0 * pad_y).round();
+        let x = ((pm.width() as f32 - pill_w) / 2.0).round();
+        let edge_margin = (pm.height() as f32 * 0.045).clamp(18.0, 44.0).round();
+        let y = match self.caption_position {
+            CaptionPosition::Bottom => pm.height() as f32 - edge_margin - pill_h,
+            CaptionPosition::Top => edge_margin,
+        };
+        let bounds = Bounds {
+            x,
+            y,
+            w: pill_w,
+            h: pill_h,
+        };
+        let radius = (pill_h / 2.0).min(14.0);
+        let pill = rrect(bounds, radius);
+
+        let bg = self
+            .caption_bg
+            .with_alpha((self.caption_bg.3 as f32 * alpha).round() as u8);
+        fill(pm, &pill, bg, None);
+
+        let border = Rgba(255, 255, 255, (48.0 * alpha).round() as u8);
+        stroke(
+            pm,
+            &rrect(bounds.inset(0.5), (radius - 0.5).max(0.0)),
+            border,
+            1.0,
+        );
+
+        let fg = self
+            .caption_color
+            .with_alpha((self.caption_color.3 as f32 * alpha).round() as u8);
+        let baseline = y + pad_y + lm.ascent;
+        let mut pen = x + (pill_w - tw) / 2.0;
+        let glyphs: Vec<_> = text
+            .chars()
+            .map(|c| {
+                let (m, cov) = font.rasterize(c, size);
+                let gx = (pen + m.xmin as f32).round() as i32;
+                let gy = (baseline - (m.ymin + m.height as i32) as f32).round() as i32;
+                pen += m.advance_width;
+                (gx, gy, m.width, m.height, cov)
+            })
+            .collect();
+        for (gx, gy, mw, mh, cov) in glyphs {
+            self.blit(pm, gx, gy, mw, mh, &cov, fg);
+        }
     }
 
     fn draw_char(&mut self, pm: &mut Pixmap, ch: char, v: Variant, x0: i32, y0: i32, fg: Rgba) {
@@ -742,6 +1125,187 @@ impl Renderer {
         }
         true
     }
+}
+
+fn draw_notch(pm: &mut Pixmap, notch: Bounds) {
+    let mut p = PathBuilder::new();
+    let rr = notch.h * 0.45;
+    p.move_to(notch.x, notch.y);
+    p.line_to(notch.x + notch.w, notch.y);
+    p.line_to(notch.x + notch.w, notch.y + notch.h - rr);
+    p.quad_to(
+        notch.x + notch.w,
+        notch.y + notch.h,
+        notch.x + notch.w - rr,
+        notch.y + notch.h,
+    );
+    p.line_to(notch.x + rr, notch.y + notch.h);
+    p.quad_to(notch.x, notch.y + notch.h, notch.x, notch.y + notch.h - rr);
+    p.close();
+    fill(pm, &p.finish().expect("notch"), Rgba(5, 5, 6, 255), None);
+}
+
+fn resolve_focus(focus: ZoomFocus, l: &Layout, screen: &vt100::Screen) -> (f32, f32) {
+    match focus {
+        ZoomFocus::Center => (l.width as f32 / 2.0, l.height as f32 / 2.0),
+        ZoomFocus::Cursor => {
+            let (crow, ccol) = screen.cursor_position();
+            (
+                l.term_x + (ccol as f32 + 0.5) * l.cell_w,
+                l.term_y + (crow as f32 + 0.5) * l.cell_h,
+            )
+        }
+        ZoomFocus::Point(px, py) => (px * l.width as f32, py * l.height as f32),
+        ZoomFocus::Row(row) => (
+            l.width as f32 / 2.0,
+            l.term_y + (row as f32 + 0.5) * l.cell_h,
+        ),
+    }
+}
+
+/// Bilinearly resample `src` zoomed by `scale` around `(cx, cy)`.
+fn apply_zoom(src: &Pixmap, scale: f32, cx: f32, cy: f32) -> Pixmap {
+    let (w, h) = (src.width(), src.height());
+    let (wf, hf) = (w as f32, h as f32);
+    let vw = wf / scale;
+    let vh = hf / scale;
+    let mut vx = cx - vw / 2.0;
+    let mut vy = cy - vh / 2.0;
+    if scale >= 1.0 {
+        vx = vx.clamp(0.0, (wf - vw).max(0.0));
+        vy = vy.clamp(0.0, (hf - vh).max(0.0));
+    }
+    let mut out = Pixmap::new(w, h).expect("zoom pixmap");
+    let src_data = src.data();
+    let dst_data = out.data_mut();
+    let (sw, sh) = (w as i32, h as i32);
+    let inv_scale = 1.0 / scale;
+    for py in 0..sh {
+        let sy = vy + (py as f32 + 0.5) * inv_scale - 0.5;
+        for px in 0..sw {
+            let sx = vx + (px as f32 + 0.5) * inv_scale - 0.5;
+            let sp = sample_bilinear_clamped(src_data, sw, sh, sx, sy);
+            let di = ((py * sw + px) * 4) as usize;
+            dst_data[di] = sp[0];
+            dst_data[di + 1] = sp[1];
+            dst_data[di + 2] = sp[2];
+            dst_data[di + 3] = sp[3];
+        }
+    }
+    out
+}
+
+/// Bilinear sample of premultiplied RGBA; out-of-bounds pixels are transparent `(0,0,0,0)`
+/// so tilted quad edges anti-alias cleanly.
+fn sample_bilinear_premul(data: &[u8], w: i32, h: i32, u: f32, v: f32) -> [f32; 4] {
+    let x0 = u.floor() as i32;
+    let y0 = v.floor() as i32;
+    let fx = u - x0 as f32;
+    let fy = v - y0 as f32;
+    let at = |x: i32, y: i32| -> [f32; 4] {
+        if x < 0 || x >= w || y < 0 || y >= h {
+            return [0.0; 4];
+        }
+        let i = ((y * w + x) * 4) as usize;
+        [
+            data[i] as f32,
+            data[i + 1] as f32,
+            data[i + 2] as f32,
+            data[i + 3] as f32,
+        ]
+    };
+    let c00 = at(x0, y0);
+    let c10 = at(x0 + 1, y0);
+    let c01 = at(x0, y0 + 1);
+    let c11 = at(x0 + 1, y0 + 1);
+    let w00 = (1.0 - fx) * (1.0 - fy);
+    let w10 = fx * (1.0 - fy);
+    let w01 = (1.0 - fx) * fy;
+    let w11 = fx * fy;
+    [
+        c00[0] * w00 + c10[0] * w10 + c01[0] * w01 + c11[0] * w11,
+        c00[1] * w00 + c10[1] * w10 + c01[1] * w01 + c11[1] * w11,
+        c00[2] * w00 + c10[2] * w10 + c01[2] * w01 + c11[2] * w11,
+        c00[3] * w00 + c10[3] * w10 + c01[3] * w01 + c11[3] * w11,
+    ]
+}
+
+fn sample_bilinear_clamped(data: &[u8], w: i32, h: i32, u: f32, v: f32) -> [u8; 4] {
+    let u = u.clamp(0.0, (w - 1) as f32);
+    let v = v.clamp(0.0, (h - 1) as f32);
+    let x0 = u.floor() as i32;
+    let y0 = v.floor() as i32;
+    let x1 = (x0 + 1).min(w - 1);
+    let y1 = (y0 + 1).min(h - 1);
+    let fx = u - x0 as f32;
+    let fy = v - y0 as f32;
+    let w00 = (1.0 - fx) * (1.0 - fy);
+    let w10 = fx * (1.0 - fy);
+    let w01 = (1.0 - fx) * fy;
+    let w11 = fx * fy;
+    let i00 = ((y0 * w + x0) * 4) as usize;
+    let i10 = ((y0 * w + x1) * 4) as usize;
+    let i01 = ((y1 * w + x0) * 4) as usize;
+    let i11 = ((y1 * w + x1) * 4) as usize;
+    let mut out = [0u8; 4];
+    for c in 0..4 {
+        let val = data[i00 + c] as f32 * w00
+            + data[i10 + c] as f32 * w10
+            + data[i01 + c] as f32 * w01
+            + data[i11 + c] as f32 * w11;
+        out[c] = val.round().clamp(0.0, 255.0) as u8;
+    }
+    out
+}
+
+/// Solve the 3×3 perspective homography mapping `from[i] -> to[i]` (with `h[8] = 1`).
+fn solve_homography(from: [(f32, f32); 4], to: [(f32, f32); 4]) -> Option<[f32; 9]> {
+    let mut a = [[0.0f64; 9]; 8];
+    for i in 0..4 {
+        let (x, y) = (from[i].0 as f64, from[i].1 as f64);
+        let (u, v) = (to[i].0 as f64, to[i].1 as f64);
+        a[2 * i] = [x, y, 1.0, 0.0, 0.0, 0.0, -u * x, -u * y, u];
+        a[2 * i + 1] = [0.0, 0.0, 0.0, x, y, 1.0, -v * x, -v * y, v];
+    }
+    // Gaussian elimination with partial pivoting.
+    for col in 0..8 {
+        let mut pivot = col;
+        let mut max_v = a[col][col].abs();
+        for (row, r) in a.iter().enumerate().skip(col + 1) {
+            if r[col].abs() > max_v {
+                max_v = r[col].abs();
+                pivot = row;
+            }
+        }
+        if max_v < 1e-12 {
+            return None;
+        }
+        a.swap(col, pivot);
+        let div = a[col][col];
+        for v in a[col].iter_mut().skip(col) {
+            *v /= div;
+        }
+        for row in 0..8 {
+            if row == col {
+                continue;
+            }
+            let factor = a[row][col];
+            for c in col..9 {
+                a[row][c] -= factor * a[col][c];
+            }
+        }
+    }
+    Some([
+        a[0][8] as f32,
+        a[1][8] as f32,
+        a[2][8] as f32,
+        a[3][8] as f32,
+        a[4][8] as f32,
+        a[5][8] as f32,
+        a[6][8] as f32,
+        a[7][8] as f32,
+        1.0,
+    ])
 }
 
 /// Window control glyph: 0 = minimise, 1 = maximise, 2 = close. GNOME and
@@ -968,5 +1532,65 @@ mod tests {
         let r = renderer(&[("Device", "macbook"), ("Frame", "macos")]);
         assert!(r.layout.screen.x > 0.0);
         assert!(r.layout.window.x > r.layout.screen.x);
+    }
+
+    #[test]
+    fn effects_render_without_panicking_and_change_pixels() {
+        let mut r = renderer(&[("Frame", "macos"), ("Background", "#112233")]);
+        let mut p = vt100::Parser::new(
+            std::num::NonZeroU16::new(r.layout.rows).unwrap(),
+            std::num::NonZeroU16::new(r.layout.cols).unwrap(),
+            0,
+        );
+        p.process(b"> hello effects");
+
+        let plain = r.render(p.screen(), true);
+
+        let tilted = r.render_with_effects(
+            p.screen(),
+            true,
+            &FrameEffects {
+                tilt: TiltAngles {
+                    pitch: 8.0,
+                    yaw: -12.0,
+                    roll: 0.0,
+                },
+                ..Default::default()
+            },
+        );
+        assert_ne!(plain.data(), tilted.data());
+
+        let zoomed = r.render_with_effects(
+            p.screen(),
+            true,
+            &FrameEffects {
+                zoom_scale: 1.6,
+                zoom_focus_from: ZoomFocus::Cursor,
+                zoom_focus_to: ZoomFocus::Cursor,
+                zoom_focus_t: 1.0,
+                ..Default::default()
+            },
+        );
+        assert_ne!(plain.data(), zoomed.data());
+
+        let resized = r.render_with_effects(
+            p.screen(),
+            true,
+            &FrameEffects {
+                window_size: Some((400.0, 240.0)),
+                ..Default::default()
+            },
+        );
+        assert_ne!(plain.data(), resized.data());
+
+        let captioned = r.render_with_effects(
+            p.screen(),
+            true,
+            &FrameEffects {
+                caption: Some(("Caption text".into(), 1.0)),
+                ..Default::default()
+            },
+        );
+        assert_ne!(plain.data(), captioned.data());
     }
 }

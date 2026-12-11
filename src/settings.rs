@@ -1,3 +1,4 @@
+use crate::effects::{CaptionPosition, Easing, TiltAngles, ZoomSpec};
 use crate::tape::parse_duration;
 use crate::theme::{Rgba, Theme};
 use anyhow::{Result, anyhow, bail};
@@ -37,6 +38,15 @@ pub struct Settings {
     pub cursor_blink: bool,
     pub wait_timeout: Duration,
     pub wait_pattern: String,
+    pub easing: Easing,
+    pub transition: Duration,
+    pub zoom: ZoomSpec,
+    pub tilt: TiltAngles,
+    pub caption: Option<String>,
+    pub caption_position: CaptionPosition,
+    pub caption_size: f32,
+    pub caption_color: Rgba,
+    pub caption_background: Rgba,
 }
 
 impl Default for Settings {
@@ -67,6 +77,15 @@ impl Default for Settings {
             cursor_blink: true,
             wait_timeout: Duration::from_secs(15),
             wait_pattern: ">$".into(),
+            easing: Easing::EaseOut,
+            transition: Duration::from_millis(350),
+            zoom: ZoomSpec::default(),
+            tilt: TiltAngles::default(),
+            caption: None,
+            caption_position: CaptionPosition::Bottom,
+            caption_size: 22.0,
+            caption_color: Rgba(0xff, 0xff, 0xff, 255),
+            caption_background: Rgba(0x11, 0x11, 0x18, 210),
         }
     }
 }
@@ -122,6 +141,27 @@ pub const KEYS: &[(&str, &str)] = &[
     ("CursorBlink", "true | false (default true)"),
     ("WaitTimeout", "default timeout for Wait (default 15s)"),
     ("WaitPattern", "default regex for Wait (default >$)"),
+    (
+        "Easing",
+        "animation curve: linear | ease-in | ease-out | ease-in-out | spring (default ease-out)",
+    ),
+    (
+        "Transition",
+        "default duration for Zoom, Tilt, and Resize (default 350ms)",
+    ),
+    (
+        "Zoom",
+        "initial zoom, e.g. \"1.5\", \"1.6 cursor\", \"1.5 30% 40%\", \"1.5 row 10\"",
+    ),
+    ("Tilt", "initial 3D tilt in degrees: \"pitch yaw [roll]\""),
+    ("Caption", "initial on-screen caption text"),
+    ("CaptionPosition", "bottom | top (default bottom)"),
+    ("CaptionSize", "caption font size in px (default 22)"),
+    ("CaptionColor", "caption text color (default #ffffff)"),
+    (
+        "CaptionBackground",
+        "caption pill background color (default #111118d2)",
+    ),
 ];
 
 fn num<T: std::str::FromStr>(key: &str, v: &str) -> Result<T> {
@@ -190,6 +230,23 @@ impl Settings {
                 regex::Regex::new(v)?;
                 self.wait_pattern = v.into()
             }
+            "Easing" => self.easing = Easing::parse(v)?,
+            "Transition" => self.transition = parse_duration(v)?,
+            "Zoom" => self.zoom = ZoomSpec::parse(v)?,
+            "Tilt" => self.tilt = TiltAngles::parse(v)?,
+            "Caption" => {
+                self.caption = if v.is_empty() { None } else { Some(v.into()) };
+            }
+            "CaptionPosition" => self.caption_position = CaptionPosition::parse(v)?,
+            "CaptionSize" => {
+                let sz: f32 = num(key, v)?;
+                if !(8.0..=120.0).contains(&sz) {
+                    bail!("CaptionSize must be between 8 and 120");
+                }
+                self.caption_size = sz;
+            }
+            "CaptionColor" => self.caption_color = Rgba::parse(v)?,
+            "CaptionBackground" => self.caption_background = Rgba::parse(v)?,
             _ => bail!("unknown setting `{key}` (run `k7 settings`)"),
         }
         Ok(())

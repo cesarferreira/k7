@@ -57,7 +57,11 @@ Sleep 2s
 | `Copy "text"` / `Paste` | Internal clipboard. `Paste` types it. |
 | `Env KEY "value"` | Environment for the shell. |
 | `Source other.tape` | Inline another tape (its `Output` lines are ignored). |
-| `Set Key value` | Settings: run `k7 settings`. `Set TypingSpeed` can also appear mid-tape. |
+| `Zoom[@400ms] 1.6 [center\|cursor\|X% Y%\|row N]` / `Zoom reset` | Smoothly zoom the camera (non-blocking). `cursor` tracks the terminal cursor. |
+| `Tilt[@500ms] pitch yaw [roll]` / `Tilt reset` | 3D perspective tilt of the window in degrees (`-60..60`, non-blocking). |
+| `Caption[@3s] "text"` / `Caption ""` | Show an on-screen caption pill (fades in/out; optional `@duration` auto-dismisses). |
+| `Resize[@400ms] W H` / `Resize WxH` / `Resize reset` | Resize the terminal window inside the canvas and send `SIGWINCH` to the PTY. |
+| `Set Key value` | Settings: run `k7 settings`. `TypingSpeed`, `Easing`, and `Transition` can also appear mid-tape. |
 
 ## Look
 

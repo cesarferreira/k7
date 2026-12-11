@@ -1,5 +1,6 @@
 //! Tape language: a line-oriented script compatible with charmbracelet/vhs.
 
+use crate::effects::{ResizeTarget, TiltAngles, ZoomSpec};
 use anyhow::{Context, Result, anyhow, bail};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -30,6 +31,22 @@ pub enum Command {
     Screenshot(PathBuf),
     Copy(String),
     Paste,
+    Zoom {
+        spec: ZoomSpec,
+        duration: Option<Duration>,
+    },
+    Tilt {
+        angles: TiltAngles,
+        duration: Option<Duration>,
+    },
+    Caption {
+        text: String,
+        duration: Option<Duration>,
+    },
+    Resize {
+        target: ResizeTarget,
+        duration: Option<Duration>,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -393,6 +410,45 @@ impl Parser {
             "Paste" => one(Command::Paste),
             "Copy" => one(Command::Copy(self.string()?)),
             "Screenshot" => one(Command::Screenshot(PathBuf::from(self.value()?))),
+            "Zoom" => {
+                let raw = self.value()?;
+                let spec = ZoomSpec::parse(&raw)?;
+                one(Command::Zoom {
+                    spec,
+                    duration: speed,
+                })
+            }
+            "Tilt" => {
+                let raw = self.value()?;
+                let angles = TiltAngles::parse(&raw)?;
+                one(Command::Tilt {
+                    angles,
+                    duration: speed,
+                })
+            }
+            "Caption" => {
+                let text = if self.at_eol() {
+                    String::new()
+                } else {
+                    let mut t = self.string()?;
+                    while !self.at_eol() {
+                        t.push_str(&self.string()?);
+                    }
+                    t
+                };
+                one(Command::Caption {
+                    text,
+                    duration: speed,
+                })
+            }
+            "Resize" => {
+                let raw = self.value()?;
+                let target = ResizeTarget::parse(&raw)?;
+                one(Command::Resize {
+                    target,
+                    duration: speed,
+                })
+            }
             "Source" => {
                 let path = base.join(self.value()?);
                 let src = std::fs::read_to_string(&path)
@@ -595,5 +651,107 @@ Show
         assert_eq!(k.bytes(false), b"\x1b[A");
         assert_eq!(k.bytes(true), b"\x1bOA");
         assert_eq!(parse_key("Shift+Tab").unwrap().bytes(false), b"\x1b[Z");
+    }
+
+    #[test]
+    fn parses_effect_commands() {
+        let c = cmds(
+            r#"
+Zoom@400ms 1.6 cursor
+Zoom reset
+Tilt@500ms 8 -12
+Tilt 0 0
+Caption "Hello world"
+Caption@2s "Temporary"
+Caption ""
+Caption
+Resize@300ms 800 500
+Resize 900x600
+Resize reset
+"#,
+        );
+        assert_eq!(
+            c[0],
+            Command::Zoom {
+                spec: ZoomSpec {
+                    scale: 1.6,
+                    focus: crate::effects::ZoomFocus::Cursor,
+                },
+                duration: Some(Duration::from_millis(400)),
+            }
+        );
+        assert_eq!(
+            c[1],
+            Command::Zoom {
+                spec: ZoomSpec::default(),
+                duration: None,
+            }
+        );
+        assert_eq!(
+            c[2],
+            Command::Tilt {
+                angles: TiltAngles {
+                    pitch: 8.0,
+                    yaw: -12.0,
+                    roll: 0.0,
+                },
+                duration: Some(Duration::from_millis(500)),
+            }
+        );
+        assert_eq!(
+            c[4],
+            Command::Caption {
+                text: "Hello world".into(),
+                duration: None,
+            }
+        );
+        assert_eq!(
+            c[5],
+            Command::Caption {
+                text: "Temporary".into(),
+                duration: Some(Duration::from_secs(2)),
+            }
+        );
+        assert_eq!(
+            c[6],
+            Command::Caption {
+                text: String::new(),
+                duration: None,
+            }
+        );
+        assert_eq!(
+            c[7],
+            Command::Caption {
+                text: String::new(),
+                duration: None,
+            }
+        );
+        assert_eq!(
+            c[8],
+            Command::Resize {
+                target: ResizeTarget::Size {
+                    width: 800,
+                    height: 500
+                },
+                duration: Some(Duration::from_millis(300)),
+            }
+        );
+        assert_eq!(
+            c[9],
+            Command::Resize {
+                target: ResizeTarget::Size {
+                    width: 900,
+                    height: 600
+                },
+                duration: None,
+            }
+        );
+        assert_eq!(
+            c[10],
+            Command::Resize {
+                target: ResizeTarget::Reset,
+                duration: None,
+            }
+        );
     }
 }

@@ -12,7 +12,7 @@
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   </p>
 
-  <img src="public/demo.gif" width="900" alt="k7 demo: macos frame on the sonoma wallpaper">
+  <img src="public/demo.gif" width="900" alt="k7 demo: macOS frame on the sonoma wallpaper with 3D tilt, zoom, resize, and captions">
 </div>
 
 ---
@@ -126,11 +126,38 @@ k7 skill > SKILL.md             # print it
 
 Source: [`skills/k7/SKILL.md`](skills/k7/SKILL.md).
 
+## Effects: Zoom, 3D Tilt, Resize, and Captions
+
+Beyond VHS commands, `k7` adds animated compositor effects that run concurrently with typing and output (controlled by `Set Easing` and `Set Transition`):
+
+```tape
+Set Easing "ease-out"               # linear | ease-in | ease-out | ease-in-out | spring
+Set Transition 350ms                # default duration when @duration is omitted
+Set CaptionPosition "bottom"        # bottom | top
+
+Caption "Install k7"
+Type "cargo install k7"
+Enter
+
+Zoom@400ms 1.6 cursor               # zoom onto cursor, center, X% Y%, or row N
+Tilt@500ms 8 -12                    # 3D perspective pitch yaw [roll] in degrees
+Resize@400ms 800 500                # resize window + send SIGWINCH to PTY
+
+Zoom@400ms reset                    # reset zoom / tilt / window size
+Tilt@400ms reset
+Resize@400ms reset
+Caption ""                          # clear caption (or use Caption@3s "..." to auto-dismiss)
+```
+
+Static `Set Tilt`, `Set Zoom`, and `Set Caption` also work with `k7 preview`.
+
 ## Tape compatibility
 
 These VHS commands are supported: `Output`, `Require`, `Set`, `Env`, `Type`, `Sleep`, `Hide`, `Show`, `Wait[+Line|+Screen]`, `Screenshot`, `Copy`, `Paste`, `Source`, every key (`Enter`, `Ctrl+C`, `Alt+.`, `Shift+Tab`, …), and the `WindowBar`, `MarginFill`, `BorderRadius` and `LoopOffset` settings.
 
-Additions: `Frame`, `Title`, `Background`, `Device`, `Backdrop`.
+Additions:
+- Commands: `Zoom`, `Tilt`, `Caption`, `Resize`
+- Settings: `Frame`, `Title`, `Background`, `Device`, `Backdrop`, `Easing`, `Transition`, `Zoom`, `Tilt`, `Caption`, `CaptionPosition`, `CaptionSize`, `CaptionColor`, `CaptionBackground`
 
 ## Requirements
 

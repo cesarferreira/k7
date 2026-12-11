@@ -1,4 +1,5 @@
 mod background;
+mod effects;
 mod encode;
 mod font;
 mod frame;
@@ -337,7 +338,18 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         .cloned()
         .unwrap_or_else(|| PathBuf::from("preview.png"));
     encode::ensure_parent(&out)?;
-    renderer.render(p.screen(), true).save_png(&out)?;
+    let fx = effects::FrameEffects {
+        zoom_scale: settings.zoom.scale,
+        zoom_focus_from: settings.zoom.focus,
+        zoom_focus_to: settings.zoom.focus,
+        zoom_focus_t: 1.0,
+        tilt: settings.tilt,
+        window_size: None,
+        caption: settings.caption.clone().map(|t| (t, 1.0)),
+    };
+    renderer
+        .render_with_effects(p.screen(), true, &fx)
+        .save_png(&out)?;
     log(&format!("wrote {}", out.display()));
     Ok(())
 }

@@ -1,6 +1,7 @@
 //! Runs a tape against a real shell in a PTY and samples the screen at the
 //! configured framerate.
 
+use crate::effects::{Easing, ResizeTarget, Timeline};
 use crate::render::Renderer;
 use crate::settings::Settings;
 use crate::tape::{Command, Tape, WaitScope};
@@ -10,7 +11,7 @@ use portable_pty::{CommandBuilder, PtySize, native_pty_system};
 use std::io::{Read, Write};
 use std::num::NonZeroU16;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -20,6 +21,8 @@ pub struct Recording {
     pub snapshots: Vec<vt100::Screen>,
     /// For every output frame, the index into `snapshots`.
     pub frames: Vec<u32>,
+    /// Keyframed visual effects (Zoom, Tilt, Resize, Caption).
+    pub timeline: Timeline,
 }
 
 type Writer = Arc<Mutex<Box<dyn Write + Send>>>;
@@ -28,7 +31,7 @@ struct Session {
     parser: Arc<Mutex<vt100::Parser>>,
     writer: Writer,
     child: Box<dyn portable_pty::Child + Send + Sync>,
-    _master: Box<dyn portable_pty::MasterPty + Send>,
+    master: Mutex<Box<dyn portable_pty::MasterPty + Send>>,
     tmp: PathBuf,
 }
 
@@ -176,9 +179,31 @@ impl Session {
             parser,
             writer,
             child,
-            _master: pair.master,
+            master: Mutex::new(pair.master),
             tmp,
         })
+    }
+
+    fn resize(&self, cols: u16, rows: u16, pixel_width: u16, pixel_height: u16) -> Result<()> {
+        self.master
+            .lock()
+            .expect("master lock")
+            .resize(PtySize {
+                rows,
+                cols,
+                pixel_width,
+                pixel_height,
+            })
+            .map_err(|e| anyhow!("resizing pty: {e}"))?;
+        self.parser
+            .lock()
+            .expect("parser lock")
+            .screen_mut()
+            .set_size(
+                NonZeroU16::new(rows).expect("rows > 0"),
+                NonZeroU16::new(cols).expect("cols > 0"),
+            );
+        Ok(())
     }
 
     fn send(&self, bytes: &[u8]) -> Result<()> {
@@ -230,16 +255,26 @@ impl Session {
 struct Capture {
     hidden: AtomicBool,
     stop: AtomicBool,
+    frames: AtomicUsize,
 }
 
-fn capture_loop(parser: Arc<Mutex<vt100::Parser>>, state: Arc<Capture>, fps: u32) -> Recording {
+fn capture_loop(
+    parser: Arc<Mutex<vt100::Parser>>,
+    state: Arc<Capture>,
+    fps: u32,
+) -> (Vec<vt100::Screen>, Vec<u32>) {
     let dt = Duration::from_secs_f64(1.0 / fps as f64);
     let start = Instant::now();
-    let mut rec = Recording {
-        snapshots: Vec::new(),
-        frames: Vec::new(),
-    };
-    let mut last_key: Option<(String, (u16, u16), bool)> = None;
+    let mut snapshots = Vec::new();
+    let mut frames = Vec::new();
+    #[derive(PartialEq, Eq)]
+    struct SnapKey {
+        contents: String,
+        cursor: (u16, u16),
+        hide_cursor: bool,
+        size: (u16, u16),
+    }
+    let mut last_key: Option<SnapKey> = None;
     let mut tick: u32 = 0;
     while !state.stop.load(Ordering::SeqCst) {
         let target = start + dt * tick;
@@ -253,14 +288,21 @@ fn capture_loop(parser: Arc<Mutex<vt100::Parser>>, state: Arc<Capture>, fps: u32
         }
         let p = parser.lock().expect("parser lock");
         let s = p.screen();
-        let key = (s.contents_formatted(), s.cursor_position(), s.hide_cursor());
-        if last_key.as_ref() != Some(&key) || rec.snapshots.is_empty() {
-            rec.snapshots.push(s.clone());
+        let (rows, cols) = s.size();
+        let key = SnapKey {
+            contents: s.contents_formatted(),
+            cursor: s.cursor_position(),
+            hide_cursor: s.hide_cursor(),
+            size: (rows.get(), cols.get()),
+        };
+        if last_key.as_ref() != Some(&key) || snapshots.is_empty() {
+            snapshots.push(s.clone());
             last_key = Some(key);
         }
-        rec.frames.push((rec.snapshots.len() - 1) as u32);
+        frames.push((snapshots.len() - 1) as u32);
+        state.frames.store(frames.len(), Ordering::SeqCst);
     }
-    rec
+    (snapshots, frames)
 }
 
 pub fn run(
@@ -294,6 +336,7 @@ pub fn run(
     let state = Arc::new(Capture {
         hidden: AtomicBool::new(matches!(first_runtime, Some(Command::Hide))),
         stop: AtomicBool::new(false),
+        frames: AtomicUsize::new(0),
     });
     let capture = {
         let parser = session.parser.clone();
@@ -302,25 +345,50 @@ pub fn run(
         thread::spawn(move || capture_loop(parser, state, fps))
     };
 
-    let result = execute(tape, &session, &state, renderer, log);
+    let mut timeline = Timeline::new(
+        settings.framerate,
+        settings.zoom,
+        settings.tilt,
+        (renderer.layout.window.w, renderer.layout.window.h),
+        settings.caption.clone(),
+    );
+    let result = execute(
+        tape,
+        settings,
+        &session,
+        &state,
+        renderer,
+        &mut timeline,
+        log,
+    );
     // Let the last state land in at least one frame.
     thread::sleep(Duration::from_millis(1000 / settings.framerate as u64 + 5));
     state.stop.store(true, Ordering::SeqCst);
-    let rec = capture
+    let (snapshots, frames) = capture
         .join()
         .map_err(|_| anyhow!("capture thread panicked"))?;
     result?;
-    if rec.frames.is_empty() {
+    if frames.is_empty() {
         bail!("nothing was recorded (is everything inside Hide?)");
     }
-    Ok(rec)
+    Ok(Recording {
+        snapshots,
+        frames,
+        timeline,
+    })
+}
+
+fn duration_frames(d: Duration, fps: u32) -> usize {
+    (d.as_secs_f64() * fps as f64).round() as usize
 }
 
 fn execute(
     tape: &Tape,
+    settings: &Settings,
     session: &Session,
     state: &Capture,
     renderer: &mut Renderer,
+    timeline: &mut Timeline,
     log: &dyn Fn(&str),
 ) -> Result<()> {
     // Runtime settings take effect where they appear in the tape.
@@ -328,7 +396,11 @@ fn execute(
     let mut typing = defaults.typing_speed;
     let mut wait_timeout = defaults.wait_timeout;
     let mut wait_pattern = defaults.wait_pattern;
+    let mut easing = settings.easing;
+    let mut transition = settings.transition;
     let mut clipboard = String::new();
+    let fps = settings.framerate;
+    let default_win = (renderer.layout.window.w, renderer.layout.window.h);
     for (line, cmd) in &tape.commands {
         let at = |e: anyhow::Error| e.context(format!("line {line}"));
         match cmd {
@@ -337,6 +409,8 @@ fn execute(
                 "TypingSpeed" => typing = crate::tape::parse_duration(v)?,
                 "WaitTimeout" => wait_timeout = crate::tape::parse_duration(v)?,
                 "WaitPattern" => wait_pattern = v.clone(),
+                "Easing" => easing = Easing::parse(v)?,
+                "Transition" => transition = crate::tape::parse_duration(v)?,
                 _ => {}
             },
             Command::Type { text, speed } => type_text(session, text, speed.unwrap_or(typing))?,
@@ -351,6 +425,36 @@ fn execute(
             Command::Sleep(d) => thread::sleep(*d),
             Command::Hide => state.hidden.store(true, Ordering::SeqCst),
             Command::Show => state.hidden.store(false, Ordering::SeqCst),
+            Command::Zoom { spec, duration } => {
+                let frame = state.frames.load(Ordering::SeqCst);
+                let df = duration_frames(duration.unwrap_or(transition), fps);
+                timeline.push_zoom(frame, df, *spec, easing);
+            }
+            Command::Tilt { angles, duration } => {
+                let frame = state.frames.load(Ordering::SeqCst);
+                let df = duration_frames(duration.unwrap_or(transition), fps);
+                timeline.push_tilt(frame, df, *angles, easing);
+            }
+            Command::Caption { text, duration } => {
+                let frame = state.frames.load(Ordering::SeqCst);
+                let df = duration.map(|d| duration_frames(d, fps));
+                timeline.push_caption(frame, text.clone(), df);
+            }
+            Command::Resize { target, duration } => {
+                let frame = state.frames.load(Ordering::SeqCst);
+                let (tw, th) = match target {
+                    ResizeTarget::Reset => default_win,
+                    ResizeTarget::Size { width, height } => {
+                        renderer.clamp_window_size(*width as f32, *height as f32)
+                    }
+                };
+                let (cols, rows) = renderer.cells_for_window(tw, th).map_err(&at)?;
+                session
+                    .resize(cols, rows, tw.round() as u16, th.round() as u16)
+                    .map_err(&at)?;
+                let df = duration_frames(duration.unwrap_or(transition), fps);
+                timeline.push_resize(frame, df, (tw, th), easing);
+            }
             Command::Wait {
                 scope,
                 timeout,
@@ -384,8 +488,10 @@ fn execute(
                 }
             }
             Command::Screenshot(path) => {
+                let frame = state.frames.load(Ordering::SeqCst);
+                let fx = timeline.evaluate(frame);
                 let screen = session.parser.lock().expect("parser lock").screen().clone();
-                let pm = renderer.render(&screen, true);
+                let pm = renderer.render_with_effects(&screen, true, &fx);
                 crate::encode::ensure_parent(path)?;
                 pm.save_png(path)
                     .with_context(|| format!("writing {}", path.display()))?;

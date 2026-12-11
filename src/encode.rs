@@ -174,11 +174,12 @@ pub fn write_outputs(
     }
 
     if !procs.is_empty() || !frame_dirs.is_empty() {
-        let mut last: Option<((u32, bool), Vec<u8>, tiny_skia::Pixmap)> = None;
+        let mut last: Option<((u32, bool, _), Vec<u8>, tiny_skia::Pixmap)> = None;
         for (n, &fi) in order.iter().enumerate() {
-            let key = (rec.frames[fi], cursor_on(fi, s));
-            if last.as_ref().map(|l| l.0) != Some(key) {
-                let pm = renderer.render(&rec.snapshots[key.0 as usize], key.1);
+            let fx = rec.timeline.evaluate(fi);
+            let key = (rec.frames[fi], cursor_on(fi, s), fx.cache_key());
+            if last.as_ref().map(|l| &l.0) != Some(&key) {
+                let pm = renderer.render_with_effects(&rec.snapshots[key.0 as usize], key.1, &fx);
                 last = Some((key, rgba(&pm), pm));
             }
             let (_, raw, pm) = last.as_ref().expect("just rendered");
@@ -220,9 +221,11 @@ pub fn write_outputs(
         match kind_of(out)? {
             Kind::Png => {
                 ensure_parent(out)?;
-                let last = *rec.frames.last().expect("non-empty");
+                let last_idx = rec.frames.len().saturating_sub(1);
+                let last = rec.frames[last_idx];
+                let fx = rec.timeline.evaluate(last_idx);
                 renderer
-                    .render(&rec.snapshots[last as usize], true)
+                    .render_with_effects(&rec.snapshots[last as usize], true, &fx)
                     .save_png(out)?;
                 log(&format!("wrote {}", out.display()));
             }
@@ -275,6 +278,13 @@ mod tests {
         let rec = Recording {
             snapshots: vec![p.screen().clone()],
             frames: vec![0; 10],
+            timeline: crate::effects::Timeline::new(
+                50,
+                crate::effects::ZoomSpec::default(),
+                crate::effects::TiltAngles::default(),
+                (1200.0, 600.0),
+                None,
+            ),
         };
         let mut s = Settings::default();
         s.apply("LoopOffset", "30%").unwrap();

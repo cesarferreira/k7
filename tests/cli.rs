@@ -106,3 +106,51 @@ fn custom_frame_toml_roundtrips_through_cli() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+#[test]
+fn effects_zoom_tilt_caption_and_live_resize() {
+    let dir = tmp("effects");
+    let tape = dir.join("fx.tape");
+    std::fs::write(
+        &tape,
+        format!(
+            "Output {0}/fx.txt\nOutput {0}/fx.png\n\
+             Set Width 1000\nSet Height 600\nSet Frame macos\nSet Background ocean\n\
+             Set Easing spring\nSet Transition 150ms\n\
+             Hide\nType \"clear\"\nEnter\nWait\nShow\n\
+             Caption \"Before resize\"\n\
+             Type \"echo before=$(tput cols)x$(tput lines)\"\nEnter\nWait\n\
+             Resize@100ms 640 360\n\
+             Sleep 120ms\n\
+             Type \"echo after=$(tput cols)x$(tput lines)\"\nEnter\nWait\n\
+             Zoom@100ms 1.4 cursor\n\
+             Tilt@100ms 6 -10\n\
+             Caption@1s \"After resize\"\n\
+             Sleep 150ms\n",
+            dir.display()
+        ),
+    )
+    .unwrap();
+    let out = bin().arg(&tape).arg("-q").output().unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let txt = std::fs::read_to_string(dir.join("fx.txt")).unwrap();
+    assert!(txt.contains("before="), "{txt}");
+    assert!(txt.contains("after="), "{txt}");
+    // Verify the PTY actually changed dimensions after Resize.
+    let before = txt
+        .lines()
+        .find_map(|l| l.strip_prefix("before="))
+        .unwrap()
+        .trim();
+    let after = txt
+        .lines()
+        .find_map(|l| l.strip_prefix("after="))
+        .unwrap()
+        .trim();
+    assert_ne!(before, after, "expected Resize to change PTY dimensions");
+    assert!(std::fs::metadata(dir.join("fx.png")).unwrap().len() > 1000);
+}
