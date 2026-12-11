@@ -70,7 +70,7 @@ Sleep 2s
 ```
 
 > [!TIP]
-> Rebuild the header with `make header`. It joins [`examples/demo.tape`](examples/demo.tape) with the original [3D Tilt & Live Resize clip](public/examples/tilt-and-resize.gif).
+> The full header is recorded from [`examples/demo.tape`](examples/demo.tape). Run `k7 examples/demo.tape --preview` to play it in the terminal or `make header` to regenerate the GIF.
 
 ## Options
 

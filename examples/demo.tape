@@ -1,5 +1,5 @@
-# Record the intro. Run make header to append the original resize clip.
-Output demo-intro.gif
+# Record the README header with k7 examples/demo.tape.
+Output public/demo.gif
 Require awk
 Require git
 Require head
@@ -70,11 +70,33 @@ Highlight@350ms reset
 Zoom@650ms reset
 Sleep 700ms
 
-# Match the empty terminal at the start of the resize clip.
+# The 3D tilt and live resize scene from tilt-and-resize.tape.
 Hide
-Type@0ms `PS1='\[\e[1;35m\]❯ \[\e[0m\]'; clear`
+Type@0ms `export PS1='\[\e[1;35m\]❯ \[\e[0m\]'`
+Enter
+Type@0ms `k7_info() { printf '\e[1;35m◆ k7\e[0m  terminal recorder\n\e[90m──────────────────────────────\e[0m\n\e[32m●\e[0m 3D perspective tilt\n\e[36m●\e[0m Live PTY window resize\n\e[33m●\e[0m Zero GPU required\n'; }`
+Enter
+Type@0ms "clear"
 Enter
 Wait /❯$/
 Show
-Zoom@550ms 1.21 50% 48.5%
-Sleep 600ms
+
+Sleep 300ms
+Type@40ms "k7_info"
+Hide
+Enter
+Wait+Screen /Live PTY window resize/
+Wait /❯$/
+Show
+Sleep 500ms
+
+Tilt@600ms -10 6
+Sleep 900ms
+
+# Scale the example's window size for the header's larger terminal font.
+Resize@600ms 625 330
+Sleep 1.1s
+
+Resize@600ms reset
+Tilt@600ms 0 0
+Sleep 900ms
