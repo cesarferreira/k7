@@ -231,10 +231,32 @@ fn real_main() -> Result<()> {
             quiet: opts.quiet,
         }),
         Some(Cmd::Themes { action: None }) => {
-            theme::names().for_each(|n| println!("{n}"));
-            println!(
+            use std::io::{IsTerminal, Write};
+            let force = std::env::var_os("CLICOLOR_FORCE").is_some_and(|v| v != "0");
+            let no_color = std::env::var_os("NO_COLOR").is_some();
+            let color = force || (std::io::stdout().is_terminal() && !no_color);
+            let width = theme::names().map(str::len).max().unwrap_or(18);
+            let mut out = std::io::stdout().lock();
+            for n in theme::names() {
+                let res = if color {
+                    let t = theme::Theme::parse(n)?;
+                    writeln!(out, "{}", theme::format_swatch_line(&t, width))
+                } else {
+                    writeln!(out, "{n}")
+                };
+                match res {
+                    Ok(()) => {}
+                    Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => return Ok(()),
+                    Err(e) => return Err(e.into()),
+                }
+            }
+            if let Err(e) = writeln!(
+                out,
                 "\nAlso: `Set Theme \"auto\"` (live terminal colors), `k7 themes detect` (export as JSON), or a JSON object"
-            );
+            ) && e.kind() != std::io::ErrorKind::BrokenPipe
+            {
+                return Err(e.into());
+            }
             Ok(())
         }
         Some(Cmd::Themes { action: Some(a) }) if a.eq_ignore_ascii_case("detect") => {

@@ -10,6 +10,8 @@ Set Background "paper"
 Set Title "Catppuccin Latte"
 Set TypingSpeed 40ms
 
+Env CLICOLOR_FORCE "1"
+
 Hide
 Type "export PS1='\[\e[1;34m\]❯ \[\e[0m\]'; clear"
 Enter

@@ -226,6 +226,22 @@ pub fn names() -> impl Iterator<Item = &'static str> {
     THEMES.iter().map(|t| t.0)
 }
 
+/// Format a theme as a 24-bit ANSI color swatch line showing its own background,
+/// foreground, and 6 signature ANSI accent colors.
+pub fn format_swatch_line(t: &Theme, name_width: usize) -> String {
+    let Rgba(br, bg, bb, _) = t.bg;
+    let Rgba(fr, fg, fb, _) = t.fg;
+    let mut s = format!(
+        "\x1b[48;2;{br};{bg};{bb};38;2;{fr};{fg};{fb}m {:<name_width$} ",
+        t.name
+    );
+    for c in &t.ansi[1..=6] {
+        s.push_str(&format!("\x1b[38;2;{};{};{}m● ", c.0, c.1, c.2));
+    }
+    s.push_str("\x1b[0m");
+    s
+}
+
 fn norm(s: &str) -> String {
     s.chars()
         .filter(|c| c.is_ascii_alphanumeric())
@@ -655,5 +671,15 @@ mod tests {
     fn auto_theme_falls_back_cleanly_without_tty() {
         let t = Theme::parse("auto").expect("auto theme");
         assert!(!t.name.is_empty());
+    }
+
+    #[test]
+    fn swatch_line_includes_theme_bg_fg_and_accents() {
+        let t = Theme::parse("Catppuccin Mocha").unwrap();
+        let line = format_swatch_line(&t, 18);
+        assert!(line.contains("Catppuccin Mocha"));
+        assert!(line.contains(&format!("48;2;{};{};{}", t.bg.0, t.bg.1, t.bg.2)));
+        assert!(line.contains(&format!("38;2;{};{};{}", t.fg.0, t.fg.1, t.fg.2)));
+        assert!(line.ends_with("\x1b[0m"));
     }
 }

@@ -18,6 +18,6 @@ Enter
 Sleep 200ms
 Show
 
-Type "k7 themes | head -n 12"
+Type "k7 themes"
 Enter
 Sleep 400ms
