@@ -1,6 +1,6 @@
 //! Tape language: a line-oriented script compatible with charmbracelet/vhs.
 
-use crate::effects::{ResizeTarget, TiltAngles, ZoomSpec};
+use crate::effects::{HighlightSpec, ResizeTarget, TiltAngles, ZoomSpec};
 use anyhow::{Context, Result, anyhow, bail};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -53,6 +53,10 @@ pub enum Command {
     },
     Resize {
         target: ResizeTarget,
+        duration: Option<Duration>,
+    },
+    Highlight {
+        spec: HighlightSpec,
         duration: Option<Duration>,
     },
 }
@@ -122,6 +126,40 @@ impl KeyName {
 }
 
 impl Key {
+    /// Human-friendly keycap label for the Keystroke HUD overlay.
+    pub fn hud_label(&self) -> String {
+        let mut parts = Vec::new();
+        if self.ctrl {
+            parts.push("Ctrl".to_string());
+        }
+        if self.alt {
+            parts.push("Alt".to_string());
+        }
+        if self.shift {
+            parts.push("Shift".to_string());
+        }
+        let base = match self.name {
+            KeyName::Char(c) => c.to_ascii_uppercase().to_string(),
+            KeyName::Enter => "↵ Enter".into(),
+            KeyName::Backspace => "⌫".into(),
+            KeyName::Tab => "⇥ Tab".into(),
+            KeyName::Space => "Space".into(),
+            KeyName::Escape => "Esc".into(),
+            KeyName::Up => "↑".into(),
+            KeyName::Down => "↓".into(),
+            KeyName::Left => "←".into(),
+            KeyName::Right => "→".into(),
+            KeyName::PageUp => "PgUp".into(),
+            KeyName::PageDown => "PgDn".into(),
+            KeyName::Home => "Home".into(),
+            KeyName::End => "End".into(),
+            KeyName::Delete => "Del".into(),
+            KeyName::Insert => "Ins".into(),
+        };
+        parts.push(base);
+        parts.join("+")
+    }
+
     /// Bytes to send to the PTY. `app_cursor` = DECCKM application cursor mode.
     pub fn bytes(&self, app_cursor: bool) -> Vec<u8> {
         let csi = |c: char| {
@@ -468,6 +506,14 @@ impl Parser {
                 let target = ResizeTarget::parse(&raw)?;
                 one(Command::Resize {
                     target,
+                    duration: speed,
+                })
+            }
+            "Highlight" | "Spotlight" => {
+                let raw = self.value()?;
+                let spec = HighlightSpec::parse(&raw)?;
+                one(Command::Highlight {
+                    spec,
                     duration: speed,
                 })
             }

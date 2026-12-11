@@ -1,4 +1,6 @@
-use crate::effects::{CaptionPosition, Easing, TiltAngles, ZoomSpec};
+use crate::effects::{
+    CaptionPosition, CornerPosition, Easing, HighlightSpec, TiltAngles, ZoomSpec,
+};
 use crate::tape::parse_duration;
 use crate::theme::{Rgba, Theme};
 use anyhow::{Result, anyhow, bail};
@@ -8,6 +10,23 @@ use std::time::Duration;
 pub enum Device {
     None,
     Macbook,
+    Iphone,
+    Ipad,
+    Browser,
+}
+
+impl Device {
+    pub const ALL: &'static [&'static str] = &["none", "macbook", "iphone", "ipad", "browser"];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Macbook => "macbook",
+            Self::Iphone => "iphone",
+            Self::Ipad => "ipad",
+            Self::Browser => "browser",
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -51,6 +70,14 @@ pub struct Settings {
     pub caption_size: f32,
     pub caption_color: Rgba,
     pub caption_background: Rgba,
+    pub highlight: HighlightSpec,
+    pub keystrokes: bool,
+    pub keystrokes_position: CornerPosition,
+    pub watermark: Option<String>,
+    pub watermark_position: CornerPosition,
+    pub watermark_opacity: f32,
+    pub sound: Option<String>,
+    pub optimize: bool,
 }
 
 impl Default for Settings {
@@ -94,6 +121,14 @@ impl Default for Settings {
             caption_size: 22.0,
             caption_color: Rgba(0xff, 0xff, 0xff, 255),
             caption_background: Rgba(0x11, 0x11, 0x18, 210),
+            highlight: HighlightSpec::None,
+            keystrokes: false,
+            keystrokes_position: CornerPosition::BottomRight,
+            watermark: None,
+            watermark_position: CornerPosition::BottomRight,
+            watermark_opacity: 0.65,
+            sound: None,
+            optimize: false,
         }
     }
 }
@@ -139,7 +174,7 @@ pub const KEYS: &[(&str, &str)] = &[
         "preset name, #hex, \"#a #b\" gradient, or image path",
     ),
     ("MarginFill", "alias of Background (VHS compatibility)"),
-    ("Device", "none | macbook"),
+    ("Device", "none | macbook | iphone | ipad | browser"),
     (
         "Backdrop",
         "color around the device, or transparent (PNG only) (default #f2f2f7)",
@@ -181,7 +216,41 @@ pub const KEYS: &[(&str, &str)] = &[
         "CaptionBackground",
         "caption pill background color (default #111118d2)",
     ),
+    (
+        "Highlight",
+        "initial spotlight row range, e.g. \"row 4..8\" or \"reset\"",
+    ),
+    (
+        "Keystrokes",
+        "show floating keycap HUD on keypresses: true | false (default false)",
+    ),
+    (
+        "KeystrokesPosition",
+        "bottom-right | bottom-left | top-right | top-left (default bottom-right)",
+    ),
+    ("Watermark", "subtle corner text or PNG logo path"),
+    (
+        "WatermarkPosition",
+        "bottom-right | bottom-left | top-right | top-left (default bottom-right)",
+    ),
+    ("WatermarkOpacity", "0.0..=1.0 (default 0.65)"),
+    (
+        "Sound",
+        "typing audio for MP4/WebM: mechanical | thock | soft | /path/to/click.wav",
+    ),
+    (
+        "Optimize",
+        "aggressive GIF compression (diff palette + mpdecimate): true | false",
+    ),
 ];
+
+fn parse_bool(key: &str, v: &str) -> Result<bool> {
+    match v.trim().to_ascii_lowercase().as_str() {
+        "true" | "on" | "yes" | "1" => Ok(true),
+        "false" | "off" | "no" | "0" => Ok(false),
+        _ => bail!("{key} expects true|false|on|off, got `{v}`"),
+    }
+}
 
 fn num<T: std::str::FromStr>(key: &str, v: &str) -> Result<T> {
     v.trim()
@@ -242,7 +311,10 @@ impl Settings {
                 self.device = match v.to_ascii_lowercase().as_str() {
                     "none" => Device::None,
                     "macbook" | "laptop" => Device::Macbook,
-                    _ => bail!("unknown Device `{v}` (none | macbook)"),
+                    "iphone" | "phone" => Device::Iphone,
+                    "ipad" | "tablet" => Device::Ipad,
+                    "browser" | "web" => Device::Browser,
+                    _ => bail!("unknown Device `{v}` (none | macbook | iphone | ipad | browser)"),
                 }
             }
             "Backdrop" => self.backdrop = Rgba::parse(v)?,
@@ -298,6 +370,31 @@ impl Settings {
             }
             "CaptionColor" => self.caption_color = Rgba::parse(v)?,
             "CaptionBackground" => self.caption_background = Rgba::parse(v)?,
+            "Highlight" => self.highlight = HighlightSpec::parse(v)?,
+            "Keystrokes" => self.keystrokes = parse_bool(key, v)?,
+            "KeystrokesPosition" => self.keystrokes_position = CornerPosition::parse(v)?,
+            "Watermark" => {
+                self.watermark = if v.is_empty() { None } else { Some(v.into()) };
+            }
+            "WatermarkPosition" => self.watermark_position = CornerPosition::parse(v)?,
+            "WatermarkOpacity" => {
+                let op: f32 = num(key, v)?;
+                if !(0.0..=1.0).contains(&op) {
+                    bail!("WatermarkOpacity must be between 0.0 and 1.0");
+                }
+                self.watermark_opacity = op;
+            }
+            "Sound" => {
+                self.sound = if v.is_empty()
+                    || v.eq_ignore_ascii_case("none")
+                    || v.eq_ignore_ascii_case("off")
+                {
+                    None
+                } else {
+                    Some(v.into())
+                };
+            }
+            "Optimize" => self.optimize = parse_bool(key, v)?,
             _ => bail!("unknown setting `{key}` (run `k7 settings`)"),
         }
         Ok(())

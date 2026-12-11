@@ -17,11 +17,19 @@ pub enum Kind {
     Png,
     Frames,
     Text,
+    Srt,
+    Vtt,
+    Chapters,
 }
 
 pub fn kind_of(path: &Path) -> Result<Kind> {
-    if path.to_string_lossy().ends_with('/') {
+    let s = path.to_string_lossy();
+    if s.ends_with('/') {
         return Ok(Kind::Frames);
+    }
+    let lower = s.to_ascii_lowercase();
+    if lower.ends_with(".chapters.txt") {
+        return Ok(Kind::Chapters);
     }
     let ext = path
         .extension()
@@ -34,9 +42,12 @@ pub fn kind_of(path: &Path) -> Result<Kind> {
         "webm" => Kind::Webm,
         "png" => Kind::Png,
         "txt" | "ascii" => Kind::Text,
+        "srt" => Kind::Srt,
+        "vtt" => Kind::Vtt,
+        "chapters" => Kind::Chapters,
         "" => Kind::Frames,
         _ => bail!(
-            "unsupported output `{}` (gif, mp4, webm, png, txt, or a directory/)",
+            "unsupported output `{}` (gif, mp4, webm, png, txt, srt, vtt, chapters, or a directory/)",
             path.display()
         ),
     })
@@ -64,7 +75,14 @@ fn cursor_on(frame: usize, s: &Settings) -> bool {
     !s.cursor_blink || (frame as u64 * 1000 / s.framerate as u64 / 500).is_multiple_of(2)
 }
 
-fn ffmpeg(kind: Kind, path: &Path, s: &Settings, w: u32, h: u32) -> Result<Child> {
+fn ffmpeg(
+    kind: Kind,
+    path: &Path,
+    s: &Settings,
+    w: u32,
+    h: u32,
+    audio_wav: Option<&Path>,
+) -> Result<Child> {
     let bin = which::which("ffmpeg")
         .map_err(|_| anyhow!("ffmpeg not found; install it to write {}", path.display()))?;
     let in_rate = format!("{}", s.framerate as f32 * s.playback_speed);
@@ -80,17 +98,27 @@ fn ffmpeg(kind: Kind, path: &Path, s: &Settings, w: u32, h: u32) -> Result<Child
         "rgba",
     ])
     .args(["-s", &format!("{w}x{h}"), "-framerate", &in_rate, "-i", "-"]);
+    let has_audio = matches!(kind, Kind::Mp4 | Kind::Webm) && audio_wav.is_some();
+    if let (true, Some(wav)) = (has_audio, audio_wav) {
+        cmd.arg("-i").arg(wav);
+    }
     match kind {
         Kind::Gif => {
-            let fps = s.framerate.min(50);
-            cmd.args([
-                "-filter_complex",
-                &format!(
+            let fps = if s.optimize {
+                s.framerate.min(20)
+            } else {
+                s.framerate.min(50)
+            };
+            let filter = if s.optimize {
+                format!(
+                    "[0:v]fps={fps},split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle"
+                )
+            } else {
+                format!(
                     "[0:v]fps={fps},split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle"
-                ),
-                "-loop",
-                "0",
-            ]);
+                )
+            };
+            cmd.args(["-filter_complex", &filter, "-loop", "0"]);
         }
         Kind::Mp4 => {
             cmd.args([
@@ -111,6 +139,9 @@ fn ffmpeg(kind: Kind, path: &Path, s: &Settings, w: u32, h: u32) -> Result<Child
                 "-r",
             ])
             .arg(s.framerate.to_string());
+            if has_audio {
+                cmd.args(["-c:a", "aac", "-b:a", "128k", "-shortest"]);
+            }
         }
         Kind::Webm => {
             cmd.args([
@@ -125,6 +156,9 @@ fn ffmpeg(kind: Kind, path: &Path, s: &Settings, w: u32, h: u32) -> Result<Child
             ])
             .args(["-row-mt", "1", "-deadline", "good", "-cpu-used", "4", "-r"])
             .arg(s.framerate.to_string());
+            if has_audio {
+                cmd.args(["-c:a", "libopus", "-b:a", "96k", "-shortest"]);
+            }
         }
         _ => unreachable!("not an ffmpeg output"),
     }
@@ -153,23 +187,51 @@ pub fn write_outputs(
     renderer: &mut Renderer,
     outputs: &[PathBuf],
     s: &Settings,
+    base_dir: &Path,
     log: &dyn Fn(&str),
 ) -> Result<()> {
     let order = frame_order(rec, s);
     let (w, h) = (renderer.layout.width, renderer.layout.height);
-    let mut procs: Vec<(PathBuf, Child)> = Vec::new();
+
+    // Synthesize typing audio once if Sound is enabled and MP4/WebM is requested.
+    let needs_audio = s.sound.is_some()
+        && outputs
+            .iter()
+            .filter_map(|p| kind_of(p).ok())
+            .any(|k| matches!(k, Kind::Mp4 | Kind::Webm));
+    let temp_wav = if let (true, Some(spec)) = (needs_audio, s.sound.as_deref()) {
+        let wav = std::env::temp_dir().join(format!("k7-sound-{}.wav", std::process::id()));
+        crate::audio::render_wav(
+            spec,
+            base_dir,
+            &rec.keystroke_frames,
+            rec.frames.len(),
+            s.framerate,
+            s.playback_speed,
+            &wav,
+        )?;
+        Some(wav)
+    } else {
+        None
+    };
+
+    let mut procs: Vec<(PathBuf, Kind, Child)> = Vec::new();
     let mut frame_dirs = Vec::new();
     for out in outputs {
         match kind_of(out)? {
             k @ (Kind::Gif | Kind::Mp4 | Kind::Webm) => {
                 ensure_parent(out)?;
-                procs.push((out.clone(), ffmpeg(k, out, s, w, h)?));
+                procs.push((
+                    out.clone(),
+                    k,
+                    ffmpeg(k, out, s, w, h, temp_wav.as_deref())?,
+                ));
             }
             Kind::Frames => {
                 std::fs::create_dir_all(out)?;
                 frame_dirs.push(out.clone());
             }
-            Kind::Png | Kind::Text => {}
+            Kind::Png | Kind::Text | Kind::Srt | Kind::Vtt | Kind::Chapters => {}
         }
     }
 
@@ -183,7 +245,7 @@ pub fn write_outputs(
                 last = Some((key, rgba(&pm), pm));
             }
             let (_, raw, pm) = last.as_ref().expect("just rendered");
-            for (path, child) in &mut procs {
+            for (path, _, child) in &mut procs {
                 let stdin = child.stdin.as_mut().expect("piped stdin");
                 if let Err(e) = stdin.write_all(raw) {
                     return Err(anyhow!(
@@ -197,17 +259,26 @@ pub fn write_outputs(
             }
         }
     }
-    for (path, mut child) in procs {
+    for (path, kind, mut child) in procs {
         drop(child.stdin.take());
         let out = child.wait_with_output()?;
         if !out.status.success() {
+            if let Some(wav) = &temp_wav {
+                let _ = std::fs::remove_file(wav);
+            }
             bail!(
                 "ffmpeg failed for {}: {}",
                 path.display(),
                 String::from_utf8_lossy(&out.stderr).trim()
             );
         }
+        if kind == Kind::Gif && s.optimize {
+            optimize_gif_with_gifsicle(&path);
+        }
         log(&format!("wrote {}", path.display()));
+    }
+    if let Some(wav) = &temp_wav {
+        let _ = std::fs::remove_file(wav);
     }
     for dir in &frame_dirs {
         log(&format!(
@@ -234,10 +305,93 @@ pub fn write_outputs(
                 std::fs::write(out, transcript(rec))?;
                 log(&format!("wrote {}", out.display()));
             }
+            Kind::Srt => {
+                ensure_parent(out)?;
+                let spans = rec
+                    .timeline
+                    .caption_spans(rec.frames.len(), s.playback_speed);
+                std::fs::write(out, format_srt(&spans))?;
+                log(&format!("wrote {}", out.display()));
+            }
+            Kind::Vtt => {
+                ensure_parent(out)?;
+                let spans = rec
+                    .timeline
+                    .caption_spans(rec.frames.len(), s.playback_speed);
+                std::fs::write(out, format_vtt(&spans))?;
+                log(&format!("wrote {}", out.display()));
+            }
+            Kind::Chapters => {
+                ensure_parent(out)?;
+                let spans = rec
+                    .timeline
+                    .caption_spans(rec.frames.len(), s.playback_speed);
+                std::fs::write(out, format_chapters(&spans))?;
+                log(&format!("wrote {}", out.display()));
+            }
             _ => {}
         }
     }
     Ok(())
+}
+
+fn optimize_gif_with_gifsicle(path: &Path) {
+    if let Ok(bin) = which::which("gifsicle") {
+        let _ = Command::new(bin)
+            .args(["-b", "-O3", "--lossy=30"])
+            .arg(path)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+}
+
+fn format_timestamp(secs: f64, sep: char) -> String {
+    let total_ms = (secs.max(0.0) * 1000.0).round() as u64;
+    let ms = total_ms % 1000;
+    let total_s = total_ms / 1000;
+    let s = total_s % 60;
+    let m = (total_s / 60) % 60;
+    let h = total_s / 3600;
+    format!("{h:02}:{m:02}:{s:02}{sep}{ms:03}")
+}
+
+pub fn format_srt(spans: &[(f64, f64, String)]) -> String {
+    let mut out = String::new();
+    for (i, (start, end, text)) in spans.iter().enumerate() {
+        out.push_str(&format!(
+            "{}\n{} --> {}\n{}\n\n",
+            i + 1,
+            format_timestamp(*start, ','),
+            format_timestamp(*end, ','),
+            text
+        ));
+    }
+    out
+}
+
+pub fn format_vtt(spans: &[(f64, f64, String)]) -> String {
+    let mut out = String::from("WEBVTT\n\n");
+    for (start, end, text) in spans {
+        out.push_str(&format!(
+            "{} --> {}\n{}\n\n",
+            format_timestamp(*start, '.'),
+            format_timestamp(*end, '.'),
+            text
+        ));
+    }
+    out
+}
+
+pub fn format_chapters(spans: &[(f64, f64, String)]) -> String {
+    let mut out = String::new();
+    for (start, _, text) in spans {
+        let total_s = start.max(0.0).floor() as u64;
+        let s = total_s % 60;
+        let m = total_s / 60;
+        out.push_str(&format!("{m:02}:{s:02} {text}\n"));
+    }
+    out
 }
 
 /// Each distinct screen once, separated by a rule. Handy for golden tests.
@@ -284,7 +438,9 @@ mod tests {
                 crate::effects::TiltAngles::default(),
                 (1200.0, 600.0),
                 None,
+                crate::effects::HighlightSpec::None,
             ),
+            keystroke_frames: Vec::new(),
         };
         let mut s = Settings::default();
         s.apply("LoopOffset", "30%").unwrap();

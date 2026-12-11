@@ -1,4 +1,6 @@
+mod audio;
 mod background;
+mod compare;
 mod effects;
 mod encode;
 mod font;
@@ -54,6 +56,10 @@ struct Opts {
     #[arg(long, global = true)]
     preview: bool,
 
+    /// Aggressively optimize GIF size (smaller palette + optional gifsicle pass)
+    #[arg(long, global = true)]
+    optimize: bool,
+
     /// Only print errors
     #[arg(short, long, global = true)]
     quiet: bool,
@@ -78,6 +84,29 @@ enum Cmd {
     Preview {
         /// Take settings from this tape
         tape: Option<PathBuf>,
+        /// Interactive live studio: cycle themes, frames, backgrounds, devices, tilt & zoom in the terminal
+        #[arg(short, long)]
+        interactive: bool,
+    },
+    /// Interactive live studio (alias for `k7 preview --interactive`)
+    Studio {
+        /// Take initial settings from this tape
+        tape: Option<PathBuf>,
+    },
+    /// Watch a tape file and re-record automatically whenever it changes
+    Watch {
+        /// Tape file to watch
+        tape: PathBuf,
+    },
+    /// Record two tapes and compose them side by side into a single GIF/MP4/WebM/PNG
+    Compare {
+        /// Left-hand tape file
+        left: PathBuf,
+        /// Right-hand tape file
+        right: PathBuf,
+        /// Gap in pixels between the two recordings (default 24)
+        #[arg(long, default_value_t = 24)]
+        gap: u32,
     },
     /// List built-in themes, or pass `detect` to export your terminal's live palette
     Themes {
@@ -167,7 +196,40 @@ fn real_main() -> Result<()> {
             }
             Ok(())
         }
-        Some(Cmd::Preview { tape }) => preview(tape.as_deref(), opts, &log),
+        Some(Cmd::Preview { tape, interactive }) => {
+            if interactive {
+                let (t, base) = match tape.as_deref() {
+                    Some(p) => load(p)?,
+                    None => (Tape { commands: vec![] }, PathBuf::from(".")),
+                };
+                let settings = build_settings(&t, &opts.set, &base)?;
+                preview::interactive(settings, &base, PREVIEW)
+            } else {
+                preview(tape.as_deref(), opts, &log)
+            }
+        }
+        Some(Cmd::Studio { tape }) => {
+            let (t, base) = match tape.as_deref() {
+                Some(p) => load(p)?,
+                None => (Tape { commands: vec![] }, PathBuf::from(".")),
+            };
+            let settings = build_settings(&t, &opts.set, &base)?;
+            preview::interactive(settings, &base, PREVIEW)
+        }
+        Some(Cmd::Watch { tape }) => watch(&tape, opts, &log),
+        Some(Cmd::Compare { left, right, gap }) => compare::run(compare::CompareOpts {
+            left,
+            right,
+            output: opts
+                .output
+                .first()
+                .cloned()
+                .or_else(|| (!opts.preview).then(|| PathBuf::from("compare.gif"))),
+            gap,
+            optimize: opts.optimize,
+            preview: opts.preview,
+            quiet: opts.quiet,
+        }),
         Some(Cmd::Themes { action: None }) => {
             theme::names().for_each(|n| println!("{n}"));
             println!(
@@ -302,7 +364,10 @@ fn build_settings(tape: &Tape, overrides: &[String], base: &Path) -> Result<Sett
 
 fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     let (tape, base) = load(path)?;
-    let settings = build_settings(&tape, &opts.set, &base)?;
+    let mut settings = build_settings(&tape, &opts.set, &base)?;
+    if opts.optimize {
+        settings.optimize = true;
+    }
     let mut outputs = opts.output.clone();
     if outputs.is_empty() && !opts.preview {
         outputs = tape
@@ -342,12 +407,38 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         rec.snapshots.len()
     ));
     if !outputs.is_empty() {
-        encode::write_outputs(&rec, &mut renderer, &outputs, &settings, log)?;
+        encode::write_outputs(&rec, &mut renderer, &outputs, &settings, &base, log)?;
     }
     if opts.preview {
         preview::play_recording(&rec, &mut renderer, &settings)?;
     }
     Ok(())
+}
+
+fn watch(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
+    if !path.exists() {
+        bail!("{} does not exist", path.display());
+    }
+    let mtime = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+    let mut last = mtime(path);
+    log(&format!("watching {} (Ctrl+C to stop)...", path.display()));
+    if let Err(e) = record(path, opts, log) {
+        eprintln!("error: {e:#}");
+    }
+    loop {
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        let cur = mtime(path);
+        if cur != last {
+            last = cur;
+            log(&format!(
+                "\nchange detected in {}, re-recording...",
+                path.display()
+            ));
+            if let Err(e) = record(path, opts, log) {
+                eprintln!("error: {e:#}");
+            }
+        }
+    }
 }
 
 const PREVIEW: &str = "\x1b[1;34m>\x1b[0m echo \"hello from k7\"\r\nhello from k7\r\n\
@@ -377,6 +468,11 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         tilt: settings.tilt,
         window_size: None,
         caption: settings.caption.clone().map(|t| (t, 1.0)),
+        highlight: match settings.highlight {
+            effects::HighlightSpec::None => None,
+            effects::HighlightSpec::Rows { start, end } => Some((start as f32, end as f32, 1.0)),
+        },
+        keystrokes: Vec::new(),
     };
     let pix = renderer.render_with_effects(p.screen(), true, &fx);
     if opts.preview {

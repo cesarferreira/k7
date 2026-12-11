@@ -21,8 +21,10 @@ pub struct Recording {
     pub snapshots: Vec<vt100::Screen>,
     /// For every output frame, the index into `snapshots`.
     pub frames: Vec<u32>,
-    /// Keyframed visual effects (Zoom, Tilt, Resize, Caption).
+    /// Keyframed visual effects (Zoom, Tilt, Resize, Caption, Highlight, Keystrokes).
     pub timeline: Timeline,
+    /// Keystroke events `(frame_index, is_heavy_key)` captured while visible (for typing audio).
+    pub keystroke_frames: Vec<(usize, bool)>,
 }
 
 type Writer = Arc<Mutex<Box<dyn Write + Send>>>;
@@ -380,7 +382,9 @@ pub fn run(
         settings.tilt,
         (renderer.layout.window.w, renderer.layout.window.h),
         settings.caption.clone(),
+        settings.highlight,
     );
+    let mut keystroke_frames: Vec<(usize, bool)> = Vec::new();
     let result = execute(
         tape,
         settings,
@@ -388,6 +392,7 @@ pub fn run(
         &state,
         renderer,
         &mut timeline,
+        &mut keystroke_frames,
         log,
     );
     // Let the last state land in at least one frame.
@@ -404,6 +409,7 @@ pub fn run(
         snapshots,
         frames,
         timeline,
+        keystroke_frames,
     })
 }
 
@@ -411,6 +417,7 @@ fn duration_frames(d: Duration, fps: u32) -> usize {
     (d.as_secs_f64() * fps as f64).round() as usize
 }
 
+#[allow(clippy::too_many_arguments)]
 fn execute(
     tape: &Tape,
     settings: &Settings,
@@ -418,6 +425,7 @@ fn execute(
     state: &Capture,
     renderer: &mut Renderer,
     timeline: &mut Timeline,
+    keystroke_frames: &mut Vec<(usize, bool)>,
     log: &dyn Fn(&str),
 ) -> Result<()> {
     // Runtime settings take effect where they appear in the tape.
@@ -442,11 +450,28 @@ fn execute(
                 "Transition" => transition = crate::tape::parse_duration(v)?,
                 _ => {}
             },
-            Command::Type { text, speed } => type_text(session, text, speed.unwrap_or(typing))?,
-            Command::Paste => type_text(session, &clipboard, typing)?,
+            Command::Type { text, speed } => type_text(
+                session,
+                state,
+                text,
+                speed.unwrap_or(typing),
+                keystroke_frames,
+            )?,
+            Command::Paste => type_text(session, state, &clipboard, typing, keystroke_frames)?,
             Command::Copy(s) => clipboard = s.clone(),
             Command::Key { key, speed, count } => {
+                let is_heavy = matches!(
+                    key.name,
+                    crate::tape::KeyName::Enter | crate::tape::KeyName::Space
+                );
                 for _ in 0..*count {
+                    if !state.hidden.load(Ordering::SeqCst) {
+                        let frame = state.frames.load(Ordering::SeqCst);
+                        keystroke_frames.push((frame, is_heavy));
+                        if settings.keystrokes {
+                            timeline.push_keystroke(frame, key.hud_label());
+                        }
+                    }
                     session.send(&key.bytes(session.app_cursor()))?;
                     thread::sleep(speed.unwrap_or(Duration::from_millis(100)));
                 }
@@ -496,6 +521,11 @@ fn execute(
                 let df = duration_frames(duration.unwrap_or(transition), fps);
                 timeline.push_resize(frame, df, (tw, th), easing);
             }
+            Command::Highlight { spec, duration } => {
+                let frame = state.frames.load(Ordering::SeqCst);
+                let df = duration_frames(duration.unwrap_or(transition), fps);
+                timeline.push_highlight(frame, df, *spec, easing);
+            }
             Command::Wait {
                 scope,
                 timeout,
@@ -543,8 +573,18 @@ fn execute(
     Ok(())
 }
 
-fn type_text(session: &Session, text: &str, speed: Duration) -> Result<()> {
+fn type_text(
+    session: &Session,
+    state: &Capture,
+    text: &str,
+    speed: Duration,
+    keystroke_frames: &mut Vec<(usize, bool)>,
+) -> Result<()> {
     for ch in text.chars() {
+        if !state.hidden.load(Ordering::SeqCst) {
+            let frame = state.frames.load(Ordering::SeqCst);
+            keystroke_frames.push((frame, ch == ' ' || ch == '\n' || ch == '\r'));
+        }
         let ch = if ch == '\n' { '\r' } else { ch };
         let mut b = [0u8; 4];
         session.send(ch.encode_utf8(&mut b).as_bytes())?;

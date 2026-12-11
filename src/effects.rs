@@ -264,6 +264,89 @@ struct Tween<T> {
     easing: Easing,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CornerPosition {
+    #[default]
+    BottomRight,
+    BottomLeft,
+    TopRight,
+    TopLeft,
+}
+
+impl CornerPosition {
+    pub fn parse(s: &str) -> Result<Self> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "bottom-right" | "bottomright" | "br" => Ok(Self::BottomRight),
+            "bottom-left" | "bottomleft" | "bl" => Ok(Self::BottomLeft),
+            "top-right" | "topright" | "tr" => Ok(Self::TopRight),
+            "top-left" | "topleft" | "tl" => Ok(Self::TopLeft),
+            other => bail!(
+                "unknown corner position `{other}` (bottom-right | bottom-left | top-right | top-left)"
+            ),
+        }
+    }
+}
+
+/// Spotlight/highlight target rows (0-based inclusive range).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum HighlightSpec {
+    #[default]
+    None,
+    Rows {
+        start: u16,
+        end: u16,
+    },
+}
+
+impl HighlightSpec {
+    /// Parse `"row 4..8"`, `"rows 4..=8"`, `"row 3"`, `"4..8"`, `"4-8"`, or `"reset"`.
+    pub fn parse(s: &str) -> Result<Self> {
+        let trimmed = s.trim();
+        if trimmed.is_empty()
+            || trimmed.eq_ignore_ascii_case("reset")
+            || trimmed.eq_ignore_ascii_case("none")
+            || trimmed.eq_ignore_ascii_case("off")
+        {
+            return Ok(Self::None);
+        }
+        let body = trimmed
+            .strip_prefix("rows ")
+            .or_else(|| trimmed.strip_prefix("row "))
+            .or_else(|| trimmed.strip_prefix("lines "))
+            .or_else(|| trimmed.strip_prefix("line "))
+            .unwrap_or(trimmed)
+            .trim();
+        let (a, b) = if let Some((l, r)) = body.split_once("..=") {
+            (l.trim(), r.trim())
+        } else if let Some((l, r)) = body.split_once("..") {
+            (l.trim(), r.trim())
+        } else if let Some((l, r)) = body.split_once('-') {
+            (l.trim(), r.trim())
+        } else {
+            (body, body)
+        };
+        let start: u16 = a
+            .parse()
+            .map_err(|_| anyhow!("invalid Highlight row `{a}`"))?;
+        let end: u16 = b
+            .parse()
+            .map_err(|_| anyhow!("invalid Highlight row `{b}`"))?;
+        let (lo, hi) = if start <= end {
+            (start, end)
+        } else {
+            (end, start)
+        };
+        Ok(Self::Rows { start: lo, end: hi })
+    }
+}
+
+#[derive(Debug, Clone)]
+struct KeystrokeEntry {
+    start_frame: usize,
+    end_frame: usize,
+    label: String,
+}
+
 #[derive(Debug, Clone)]
 struct CaptionEntry {
     start_frame: usize,
@@ -282,7 +365,10 @@ pub struct Timeline {
     tilt_tweens: Vec<Tween<TiltAngles>>,
     size_initial: (f32, f32),
     size_tweens: Vec<Tween<(f32, f32)>>,
+    highlight_initial: HighlightSpec,
+    highlight_tweens: Vec<Tween<HighlightSpec>>,
     captions: Vec<CaptionEntry>,
+    keystrokes: Vec<KeystrokeEntry>,
 }
 
 /// Resolved effect parameters for a single output frame.
@@ -297,6 +383,10 @@ pub struct FrameEffects {
     pub window_size: Option<(f32, f32)>,
     /// Active caption text and opacity `0.0..=1.0`.
     pub caption: Option<(String, f32)>,
+    /// Active row spotlight: `(start_row, end_row, dim_alpha)`.
+    pub highlight: Option<(f32, f32, f32)>,
+    /// Recent keycap badges `(label, opacity)` to show in the keystroke HUD.
+    pub keystrokes: Vec<(String, f32)>,
 }
 
 impl Default for FrameEffects {
@@ -309,6 +399,8 @@ impl Default for FrameEffects {
             tilt: TiltAngles::default(),
             window_size: None,
             caption: None,
+            highlight: None,
+            keystrokes: Vec::new(),
         }
     }
 }
@@ -322,6 +414,8 @@ pub struct EffectsCacheKey {
     roll: i32,
     window_size: Option<(i32, i32)>,
     caption: Option<(String, u8)>,
+    highlight: Option<(i32, i32, u8)>,
+    keystrokes: Vec<(String, u8)>,
 }
 
 impl FrameEffects {
@@ -330,6 +424,8 @@ impl FrameEffects {
             && self.tilt.is_zero()
             && self.window_size.is_none()
             && self.caption.is_none()
+            && self.highlight.is_none()
+            && self.keystrokes.is_empty()
     }
 
     /// Quantized cache key for frame deduplication in the encoder.
@@ -348,6 +444,14 @@ impl FrameEffects {
                 .caption
                 .as_ref()
                 .map(|(t, a)| (t.clone(), (a * 255.0).round() as u8)),
+            highlight: self
+                .highlight
+                .map(|(s, e, a)| (q(s), q(e), (a * 255.0).round() as u8)),
+            keystrokes: self
+                .keystrokes
+                .iter()
+                .map(|(l, a)| (l.clone(), (a * 255.0).round() as u8))
+                .collect(),
         }
     }
 }
@@ -359,6 +463,7 @@ impl Timeline {
         tilt_initial: TiltAngles,
         size_initial: (f32, f32),
         caption_initial: Option<String>,
+        highlight_initial: HighlightSpec,
     ) -> Self {
         let mut captions = Vec::new();
         if let Some(text) = caption_initial
@@ -378,7 +483,10 @@ impl Timeline {
             tilt_tweens: Vec::new(),
             size_initial,
             size_tweens: Vec::new(),
+            highlight_initial,
+            highlight_tweens: Vec::new(),
             captions,
+            keystrokes: Vec::new(),
         }
     }
 
@@ -465,6 +573,59 @@ impl Timeline {
             to,
             easing,
         });
+    }
+
+    pub fn push_highlight(
+        &mut self,
+        frame: usize,
+        duration_frames: usize,
+        to: HighlightSpec,
+        easing: Easing,
+    ) {
+        let from = self
+            .highlight_tweens
+            .last()
+            .map(|tw| tw.to)
+            .unwrap_or(self.highlight_initial);
+        self.highlight_tweens.push(Tween {
+            start_frame: frame,
+            end_frame: frame + duration_frames,
+            from,
+            to,
+            easing,
+        });
+    }
+
+    pub fn push_keystroke(&mut self, frame: usize, label: String) {
+        let hold = ((self.fps as f32) * 1.1).round().max(1.0) as usize;
+        self.keystrokes.push(KeystrokeEntry {
+            start_frame: frame,
+            end_frame: frame + hold,
+            label,
+        });
+    }
+
+    /// Return `(start_secs, end_secs, text)` spans for all captions (used for SRT/VTT/chapters).
+    pub fn caption_spans(
+        &self,
+        total_frames: usize,
+        playback_speed: f32,
+    ) -> Vec<(f64, f64, String)> {
+        let rate = (self.fps as f64) * (playback_speed.max(0.01) as f64);
+        self.captions
+            .iter()
+            .filter_map(|c| {
+                let end_f = c.end_frame.unwrap_or(total_frames).min(total_frames);
+                if end_f <= c.start_frame {
+                    return None;
+                }
+                Some((
+                    c.start_frame as f64 / rate,
+                    end_f as f64 / rate,
+                    c.text.clone(),
+                ))
+            })
+            .collect()
     }
 
     pub fn push_caption(&mut self, frame: usize, text: String, duration_frames: Option<usize>) {
@@ -557,6 +718,64 @@ impl Timeline {
             }
         }
 
+        // Row spotlight / highlight
+        let highlight = if let Some(tw) = active_tween(&self.highlight_tweens, frame) {
+            let t = tween_progress(frame, tw.start_frame, tw.end_frame, tw.easing);
+            match (tw.from, tw.to) {
+                (HighlightSpec::None, HighlightSpec::None) => None,
+                (HighlightSpec::None, HighlightSpec::Rows { start, end }) => {
+                    if t > 0.005 {
+                        Some((start as f32, end as f32, t))
+                    } else {
+                        None
+                    }
+                }
+                (HighlightSpec::Rows { start, end }, HighlightSpec::None) => {
+                    let a = 1.0 - t;
+                    if a > 0.005 {
+                        Some((start as f32, end as f32, a))
+                    } else {
+                        None
+                    }
+                }
+                (
+                    HighlightSpec::Rows { start: s0, end: e0 },
+                    HighlightSpec::Rows { start: s1, end: e1 },
+                ) => Some((
+                    lerp(s0 as f32, s1 as f32, t),
+                    lerp(e0 as f32, e1 as f32, t),
+                    1.0,
+                )),
+            }
+        } else {
+            match self.highlight_initial {
+                HighlightSpec::None => None,
+                HighlightSpec::Rows { start, end } => Some((start as f32, end as f32, 1.0)),
+            }
+        };
+
+        // Keystroke HUD badges (keep up to 4 most recent active keycaps)
+        let key_fade = ((self.fps as f32) * 0.25).round().max(1.0) as usize;
+        let mut keystrokes: Vec<(String, f32)> = self
+            .keystrokes
+            .iter()
+            .filter(|k| frame >= k.start_frame && frame < k.end_frame + key_fade)
+            .map(|k| {
+                let alpha = if frame < k.end_frame {
+                    1.0
+                } else {
+                    1.0 - ((frame - k.end_frame) as f32 / key_fade as f32)
+                };
+                (
+                    k.label.clone(),
+                    Easing::EaseOut.apply(alpha.clamp(0.0, 1.0)),
+                )
+            })
+            .collect();
+        if keystrokes.len() > 4 {
+            keystrokes.drain(0..(keystrokes.len() - 4));
+        }
+
         FrameEffects {
             zoom_scale,
             zoom_focus_from,
@@ -565,6 +784,8 @@ impl Timeline {
             tilt,
             window_size,
             caption,
+            highlight,
+            keystrokes,
         }
     }
 }
@@ -666,6 +887,7 @@ mod tests {
             TiltAngles::default(),
             (1000.0, 600.0),
             None,
+            HighlightSpec::None,
         );
         tl.push_zoom(
             10,
@@ -701,5 +923,44 @@ mod tests {
         assert!((end.tilt.pitch - 10.0).abs() < 1e-3);
         // After caption expires + fade out
         assert!(tl.evaluate(60).caption.is_none());
+
+        // Caption spans export
+        let spans = tl.caption_spans(100, 1.0);
+        assert_eq!(spans.len(), 1);
+        assert!((spans[0].0 - 0.2).abs() < 1e-3);
+        assert!((spans[0].1 - 0.8).abs() < 1e-3);
+    }
+
+    #[test]
+    fn parses_highlight_and_keystrokes() {
+        assert_eq!(
+            HighlightSpec::parse("row 4..8").unwrap(),
+            HighlightSpec::Rows { start: 4, end: 8 }
+        );
+        assert_eq!(
+            HighlightSpec::parse("row 3").unwrap(),
+            HighlightSpec::Rows { start: 3, end: 3 }
+        );
+        assert_eq!(HighlightSpec::parse("reset").unwrap(), HighlightSpec::None);
+
+        let mut tl = Timeline::new(
+            20,
+            ZoomSpec::default(),
+            TiltAngles::default(),
+            (800.0, 400.0),
+            None,
+            HighlightSpec::None,
+        );
+        tl.push_highlight(
+            5,
+            10,
+            HighlightSpec::Rows { start: 2, end: 5 },
+            Easing::Linear,
+        );
+        tl.push_keystroke(5, "Ctrl+R".into());
+        let fx = tl.evaluate(10);
+        assert!(fx.highlight.is_some());
+        assert_eq!(fx.keystrokes.len(), 1);
+        assert_eq!(fx.keystrokes[0].0, "Ctrl+R");
     }
 }

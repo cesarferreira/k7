@@ -196,3 +196,111 @@ fn scroll_up_and_columns_rows() {
     // early lines should reappear in the captured transcript.
     assert!(txt.contains("\n1\n") || txt.starts_with("1\n"), "{txt}");
 }
+
+#[test]
+fn spotlight_hud_watermark_subtitles_and_devices() {
+    let dir = tmp("hud-subs");
+    let tape = dir.join("hud.tape");
+    std::fs::write(
+        &tape,
+        format!(
+            "Output {0}/out.png\n\
+             Output {0}/out.srt\n\
+             Output {0}/out.vtt\n\
+             Output {0}/out.chapters\n\
+             Set Width 640\n\
+             Set Height 360\n\
+             Set Framerate 20\n\
+             Set TypingSpeed 5ms\n\
+             Set Keystrokes on\n\
+             Set Watermark \"k7.dev\"\n\
+             Set WatermarkOpacity 0.5\n\
+             Caption \"Intro\"\n\
+             Type \"echo hi\"\n\
+             Enter\n\
+             Wait\n\
+             Highlight@100ms \"row 1..2\"\n\
+             Caption \"Spotlight\"\n\
+             Sleep 150ms\n",
+            dir.display()
+        ),
+    )
+    .unwrap();
+    let out = bin().arg(&tape).arg("-q").output().unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(std::fs::metadata(dir.join("out.png")).unwrap().len() > 1000);
+    let srt = std::fs::read_to_string(dir.join("out.srt")).unwrap();
+    assert!(srt.contains("Intro") && srt.contains("Spotlight"), "{srt}");
+    let vtt = std::fs::read_to_string(dir.join("out.vtt")).unwrap();
+    assert!(
+        vtt.starts_with("WEBVTT") && vtt.contains("Spotlight"),
+        "{vtt}"
+    );
+    let ch = std::fs::read_to_string(dir.join("out.chapters")).unwrap();
+    assert!(
+        ch.contains("00:00 Intro") && ch.contains("Spotlight"),
+        "{ch}"
+    );
+
+    for (dev, extra) in [
+        (
+            "iphone",
+            vec![
+                "--set",
+                "Width=440",
+                "--set",
+                "Height=820",
+                "--set",
+                "FontSize=14",
+            ],
+        ),
+        ("ipad", vec![]),
+        ("browser", vec![]),
+    ] {
+        let png = dir.join(format!("{dev}.png"));
+        let res = bin()
+            .args(["preview", "--set", &format!("Device={dev}")])
+            .args(&extra)
+            .args(["-o"])
+            .arg(&png)
+            .arg("-q")
+            .output()
+            .unwrap();
+        assert!(
+            res.status.success(),
+            "{dev}: {}",
+            String::from_utf8_lossy(&res.stderr)
+        );
+        assert!(std::fs::metadata(&png).unwrap().len() > 1000);
+    }
+}
+
+#[test]
+fn compare_composes_two_tapes_to_png() {
+    let dir = tmp("compare");
+    let left = dir.join("left.tape");
+    let right = dir.join("right.tape");
+    let out_png = dir.join("side.png");
+    let body = "Set Width 320\nSet Height 240\nSet Framerate 15\nSet TypingSpeed 5ms\nType \"echo ok\"\nEnter\nWait\nSleep 100ms\n";
+    std::fs::write(&left, body).unwrap();
+    std::fs::write(&right, body).unwrap();
+    let res = bin()
+        .args(["compare"])
+        .arg(&left)
+        .arg(&right)
+        .args(["-o"])
+        .arg(&out_png)
+        .arg("-q")
+        .output()
+        .unwrap();
+    assert!(
+        res.status.success(),
+        "{}",
+        String::from_utf8_lossy(&res.stderr)
+    );
+    assert!(std::fs::metadata(&out_png).unwrap().len() > 1000);
+}

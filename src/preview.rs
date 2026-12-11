@@ -1,17 +1,244 @@
 //! Live terminal preview using the Kitty Graphics Protocol (Ghostty, Kitty,
 //! WezTerm, Konsole, Rio, etc.).
 
-use crate::effects::EffectsCacheKey;
+use crate::background;
+use crate::effects::{EffectsCacheKey, FrameEffects};
 use crate::encode::frame_order;
+use crate::frame;
 use crate::render::Renderer;
 use crate::runner::Recording;
-use crate::settings::Settings;
+use crate::settings::{Device, Settings};
+use crate::theme;
 use anyhow::{Context, Result, bail};
 use std::io::{IsTerminal, Write};
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 const CHUNK_SIZE: usize = 4096;
 const IMAGE_ID: u32 = 1;
+
+/// Interactive live studio (`k7 preview --interactive` / `k7 studio`).
+/// Cycle themes, frames, backgrounds, devices, tilt, and zoom live via Kitty
+/// Graphics Protocol; press `w` to print the `Set ...` block and exit.
+pub fn interactive(mut settings: Settings, base_dir: &Path, sample: &str) -> Result<()> {
+    let mut out = std::io::stdout().lock();
+    if !out.is_terminal() {
+        bail!("interactive preview requires an interactive terminal (stdout is not a TTY)");
+    }
+
+    let themes: Vec<&'static str> = theme::names().collect();
+    let frames: Vec<&'static str> = frame::BUILTIN.iter().map(|(n, _)| *n).collect();
+    let mut bgs: Vec<Option<&'static str>> = vec![None];
+    bgs.extend(background::PRESETS.iter().map(|p| Some(p.name)));
+    let devices = Device::ALL;
+
+    let mut theme_idx = 0usize;
+    let mut frame_idx = frames
+        .iter()
+        .position(|f| f.eq_ignore_ascii_case(&settings.frame))
+        .unwrap_or(0);
+    let mut bg_idx = settings
+        .background
+        .as_deref()
+        .and_then(|b| {
+            bgs.iter()
+                .position(|x| x.is_some_and(|n| n.eq_ignore_ascii_case(b)))
+        })
+        .unwrap_or(0);
+    let mut dev_idx = devices
+        .iter()
+        .position(|d| *d == settings.device.name())
+        .unwrap_or(0);
+
+    let _guard = TerminalGuard::enter(&mut out)?;
+    let mut dirty = true;
+    let mut export_settings = false;
+    let mut last_term = terminal_size();
+
+    loop {
+        let term = terminal_size();
+        if term != last_term {
+            last_term = term;
+            dirty = true;
+        }
+        if dirty {
+            if let Ok(mut renderer) = Renderer::new(&settings, base_dir) {
+                let l = &renderer.layout;
+                let mut p = vt100::Parser::new(
+                    std::num::NonZeroU16::new(l.rows).expect("rows"),
+                    std::num::NonZeroU16::new(l.cols).expect("cols"),
+                    0,
+                );
+                p.process(sample.as_bytes());
+                let fx = FrameEffects {
+                    zoom_scale: settings.zoom.scale,
+                    zoom_focus_from: settings.zoom.focus,
+                    zoom_focus_to: settings.zoom.focus,
+                    zoom_focus_t: 1.0,
+                    tilt: settings.tilt,
+                    window_size: None,
+                    caption: settings.caption.clone().map(|t| (t, 1.0)),
+                    highlight: match settings.highlight {
+                        crate::effects::HighlightSpec::None => None,
+                        crate::effects::HighlightSpec::Rows { start, end } => {
+                            Some((start as f32, end as f32, 1.0))
+                        }
+                    },
+                    keystrokes: Vec::new(),
+                };
+                let pix = renderer.render_with_effects(p.screen(), true, &fx);
+                let png = pix.encode_png()?;
+                let (cols, rows) = fit_cells(renderer.layout.width, renderer.layout.height, term);
+                write!(out, "\x1b[2J\x1b[H")?;
+                write_kitty_png(&mut out, &png, IMAGE_ID, cols, rows, true)?;
+                let status_row = term.rows.max(1);
+                let bg_label = bgs[bg_idx].unwrap_or("none");
+                write!(
+                    out,
+                    "\x1b[{status_row};1H\x1b[2K\x1b[2m [t] theme:{}  [f] frame:{}  [b] bg:{}  [d] device:{}  [p/y] tilt:{:.0},{:.0}  [z] zoom:{:.2}x  [r] reset  [w] export  [q] quit\x1b[0m",
+                    themes[theme_idx],
+                    frames[frame_idx],
+                    bg_label,
+                    devices[dev_idx],
+                    settings.tilt.pitch,
+                    settings.tilt.yaw,
+                    settings.zoom.scale,
+                )?;
+                out.flush()?;
+            }
+            dirty = false;
+        }
+
+        if let Some(byte) = poll_raw_byte(Duration::from_millis(40)) {
+            match byte {
+                b'q' | b'Q' | 0x03 | 0x1b => break,
+                b'w' | b'W' => {
+                    export_settings = true;
+                    break;
+                }
+                b't' => {
+                    theme_idx = (theme_idx + 1) % themes.len();
+                    let _ = settings.apply("Theme", themes[theme_idx]);
+                    dirty = true;
+                }
+                b'T' => {
+                    theme_idx = (theme_idx + themes.len() - 1) % themes.len();
+                    let _ = settings.apply("Theme", themes[theme_idx]);
+                    dirty = true;
+                }
+                b'f' => {
+                    frame_idx = (frame_idx + 1) % frames.len();
+                    settings.frame = frames[frame_idx].into();
+                    dirty = true;
+                }
+                b'F' => {
+                    frame_idx = (frame_idx + frames.len() - 1) % frames.len();
+                    settings.frame = frames[frame_idx].into();
+                    dirty = true;
+                }
+                b'b' => {
+                    bg_idx = (bg_idx + 1) % bgs.len();
+                    settings.background = bgs[bg_idx].map(String::from);
+                    dirty = true;
+                }
+                b'B' => {
+                    bg_idx = (bg_idx + bgs.len() - 1) % bgs.len();
+                    settings.background = bgs[bg_idx].map(String::from);
+                    dirty = true;
+                }
+                b'd' => {
+                    dev_idx = (dev_idx + 1) % devices.len();
+                    let _ = settings.apply("Device", devices[dev_idx]);
+                    dirty = true;
+                }
+                b'D' => {
+                    dev_idx = (dev_idx + devices.len() - 1) % devices.len();
+                    let _ = settings.apply("Device", devices[dev_idx]);
+                    dirty = true;
+                }
+                b'p' => {
+                    settings.tilt.pitch = (settings.tilt.pitch + 2.0).min(16.0);
+                    dirty = true;
+                }
+                b'P' => {
+                    settings.tilt.pitch = (settings.tilt.pitch - 2.0).max(-16.0);
+                    dirty = true;
+                }
+                b'y' => {
+                    settings.tilt.yaw = (settings.tilt.yaw + 3.0).min(21.0);
+                    dirty = true;
+                }
+                b'Y' => {
+                    settings.tilt.yaw = (settings.tilt.yaw - 3.0).max(-21.0);
+                    dirty = true;
+                }
+                b'z' => {
+                    settings.zoom.scale = (settings.zoom.scale + 0.15).min(2.2);
+                    dirty = true;
+                }
+                b'Z' => {
+                    settings.zoom.scale = (settings.zoom.scale - 0.15).max(1.0);
+                    dirty = true;
+                }
+                b'r' | b'R' => {
+                    settings.tilt = crate::effects::TiltAngles::default();
+                    settings.zoom = crate::effects::ZoomSpec::default();
+                    dirty = true;
+                }
+                _ => {}
+            }
+        }
+    }
+
+    drop(_guard);
+    drop(out);
+
+    if export_settings {
+        println!("Set Theme \"{}\"", themes[theme_idx]);
+        if frames[frame_idx] != "none" {
+            println!("Set Frame \"{}\"", frames[frame_idx]);
+        }
+        if let Some(bg) = bgs[bg_idx] {
+            println!("Set Background \"{bg}\"");
+        }
+        if devices[dev_idx] != "none" {
+            println!("Set Device \"{}\"", devices[dev_idx]);
+        }
+        if !settings.tilt.is_zero() {
+            println!(
+                "Set Tilt \"{:.0} {:.0}\"",
+                settings.tilt.pitch, settings.tilt.yaw
+            );
+        }
+        if (settings.zoom.scale - 1.0).abs() > 0.01 {
+            println!("Set Zoom \"{:.2}\"", settings.zoom.scale);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn poll_raw_byte(timeout: Duration) -> Option<u8> {
+    let mut pfd = libc::pollfd {
+        fd: libc::STDIN_FILENO,
+        events: libc::POLLIN,
+        revents: 0,
+    };
+    let ms = timeout.as_millis().min(i32::MAX as u128) as libc::c_int;
+    let ready = unsafe { libc::poll(&mut pfd, 1, ms) };
+    if ready <= 0 || (pfd.revents & libc::POLLIN) == 0 {
+        return None;
+    }
+    let mut b = 0u8;
+    let n = unsafe { libc::read(libc::STDIN_FILENO, (&mut b as *mut u8).cast(), 1) };
+    if n == 1 { Some(b) } else { None }
+}
+
+#[cfg(not(unix))]
+fn poll_raw_byte(timeout: Duration) -> Option<u8> {
+    std::thread::sleep(timeout);
+    None
+}
 
 /// Render a single static PNG frame inline in a Kitty-compatible terminal.
 pub fn show_still(png: &[u8], img_w: u32, img_h: u32) -> Result<()> {

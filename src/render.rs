@@ -2,12 +2,12 @@
 //! then cells. Everything static is drawn once into `base`.
 
 use crate::background::{Background, PRESETS};
-use crate::effects::{CaptionPosition, FrameEffects, TiltAngles, ZoomFocus};
+use crate::effects::{CaptionPosition, CornerPosition, FrameEffects, TiltAngles, ZoomFocus};
 use crate::font::{Fonts, Variant};
 use crate::frame::{Align, Buttons, Frame, Side};
 use crate::settings::{Device, Settings};
 use crate::theme::{Rgba, Theme};
-use anyhow::{Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use std::path::Path;
 use tiny_skia::{FillRule, Mask, Paint, PathBuilder, Pixmap, PixmapPaint, Rect, Stroke, Transform};
 
@@ -49,6 +49,11 @@ pub struct Layout {
     pub rows: u16,
 }
 
+enum Watermark {
+    Text(String),
+    Image(Pixmap),
+}
+
 pub struct Renderer {
     pub layout: Layout,
     base: Pixmap,
@@ -63,6 +68,10 @@ pub struct Renderer {
     caption_size: f32,
     caption_color: Rgba,
     caption_bg: Rgba,
+    keystrokes_position: CornerPosition,
+    watermark: Option<Watermark>,
+    watermark_position: CornerPosition,
+    watermark_opacity: f32,
     fonts: Fonts,
     theme: Theme,
     gamma: [u8; 256],
@@ -209,10 +218,12 @@ impl Renderer {
         }
         let background = match (&s.background, s.device) {
             (Some(b), _) => Some(Background::parse(b, base_dir)?),
-            (None, Device::Macbook) => Some(Background::Preset(&PRESETS[0])),
+            (None, Device::Macbook | Device::Iphone | Device::Ipad | Device::Browser) => {
+                Some(Background::Preset(&PRESETS[0]))
+            }
             (None, Device::None) => None,
         };
-        let fonts = Fonts::new(&s.font_family, s.font_size)?;
+        let mut fonts = Fonts::new(&s.font_family, s.font_size)?;
         let cell_w = (fonts.advance + s.letter_spacing).max(1.0);
         let text_h = fonts.ascent - fonts.descent;
         let cell_h = (text_h * s.line_height).round().max(1.0);
@@ -248,6 +259,18 @@ impl Renderer {
             Device::Macbook => {
                 base.fill(s.backdrop.skia());
                 Some(draw_macbook(&mut base))
+            }
+            Device::Iphone => {
+                base.fill(s.backdrop.skia());
+                Some(draw_iphone(&mut base))
+            }
+            Device::Ipad => {
+                base.fill(s.backdrop.skia());
+                Some(draw_ipad(&mut base))
+            }
+            Device::Browser => {
+                base.fill(s.backdrop.skia());
+                Some(draw_browser(&mut base, &mut fonts, &s.title))
             }
             Device::None => None,
         };
@@ -339,6 +362,47 @@ impl Renderer {
         let bg_layer = base.clone();
         let notch = device.and_then(|d| d.notch);
         let has_margin = margin > 0.0;
+        let watermark = match &s.watermark {
+            None => None,
+            Some(wm) => {
+                let candidate = base_dir.join(wm);
+                if candidate.is_file() {
+                    let img = image::open(&candidate)
+                        .with_context(|| format!("loading watermark {}", candidate.display()))?
+                        .into_rgba8();
+                    let (iw, ih) = img.dimensions();
+                    let max_dim = (w.min(h) as f32 * 0.14).max(24.0);
+                    let scale = (max_dim / iw.max(ih) as f32).min(1.0);
+                    let tw = (iw as f32 * scale).round().max(1.0) as u32;
+                    let th = (ih as f32 * scale).round().max(1.0) as u32;
+                    let resized = image::imageops::resize(
+                        &img,
+                        tw,
+                        th,
+                        image::imageops::FilterType::Lanczos3,
+                    );
+                    let mut pm = Pixmap::new(tw, th).ok_or_else(|| anyhow!("watermark size"))?;
+                    for (dst, src) in pm
+                        .data_mut()
+                        .as_chunks_mut::<4>()
+                        .0
+                        .iter_mut()
+                        .zip(resized.pixels())
+                    {
+                        let a = (src[3] as f32 * s.watermark_opacity).round() as u8;
+                        let af = a as f32 / 255.0;
+                        dst[0] = (src[0] as f32 * af).round() as u8;
+                        dst[1] = (src[1] as f32 * af).round() as u8;
+                        dst[2] = (src[2] as f32 * af).round() as u8;
+                        dst[3] = a;
+                    }
+                    Some(Watermark::Image(pm))
+                } else {
+                    Some(Watermark::Text(wm.clone()))
+                }
+            }
+        };
+
         let mut r = Self {
             layout: layout.clone(),
             base,
@@ -353,6 +417,10 @@ impl Renderer {
             caption_size: s.caption_size,
             caption_color: s.caption_color,
             caption_bg: s.caption_background,
+            keystrokes_position: s.keystrokes_position,
+            watermark,
+            watermark_position: s.watermark_position,
+            watermark_opacity: s.watermark_opacity,
             fonts,
             theme: s.theme.clone(),
             gamma,
@@ -631,6 +699,7 @@ impl Renderer {
             let mut pm = self.base.clone();
             let l = self.layout.clone();
             self.draw_cells(&mut pm, &l, screen, cursor_on);
+            self.draw_watermark(&mut pm);
             return pm;
         }
 
@@ -665,6 +734,9 @@ impl Renderer {
             };
             let _ = self.draw_window(&mut win_pm, &local, false);
             self.draw_cells(&mut win_pm, &local, screen, cursor_on);
+            if let Some((sr, er, alpha)) = fx.highlight {
+                self.draw_highlight(&mut win_pm, &local, sr, er, alpha);
+            }
             let mut canvas = self.bg_layer.clone();
             self.composite_tilted(&mut canvas, &win_pm, win, fx.tilt);
             if let Some(notch) = self.notch {
@@ -678,6 +750,9 @@ impl Renderer {
                 || active_layout.window.h < active_layout.screen.h - 1.0;
             let _ = self.draw_window(&mut canvas, &active_layout, has_room);
             self.draw_cells(&mut canvas, &active_layout, screen, cursor_on);
+            if let Some((sr, er, alpha)) = fx.highlight {
+                self.draw_highlight(&mut canvas, &active_layout, sr, er, alpha);
+            }
             if let Some(notch) = self.notch {
                 draw_notch(&mut canvas, notch);
             }
@@ -685,6 +760,9 @@ impl Renderer {
         } else {
             let mut canvas = self.base.clone();
             self.draw_cells(&mut canvas, &active_layout, screen, cursor_on);
+            if let Some((sr, er, alpha)) = fx.highlight {
+                self.draw_highlight(&mut canvas, &active_layout, sr, er, alpha);
+            }
             canvas
         };
 
@@ -703,6 +781,12 @@ impl Renderer {
         {
             self.draw_caption(&mut pm, text, *alpha);
         }
+
+        if !fx.keystrokes.is_empty() {
+            self.draw_keystrokes(&mut pm, &fx.keystrokes);
+        }
+
+        self.draw_watermark(&mut pm);
 
         pm
     }
@@ -1018,6 +1102,229 @@ impl Renderer {
         }
     }
 
+    /// Dim rows outside `[start_row..=end_row]` and add a crisp left accent bar.
+    fn draw_highlight(
+        &self,
+        pm: &mut Pixmap,
+        l: &Layout,
+        start_row: f32,
+        end_row: f32,
+        alpha: f32,
+    ) {
+        let alpha = alpha.clamp(0.0, 1.0);
+        if alpha <= 0.005 {
+            return;
+        }
+        let body_x = l.window.x;
+        let body_y = l.window.y + l.bar_height;
+        let body_w = l.window.w;
+        let body_h = (l.window.h - l.bar_height).max(0.0);
+        let focus_y0 = (l.term_y + start_row * l.cell_h - 3.0).max(body_y);
+        let focus_y1 = (l.term_y + (end_row + 1.0) * l.cell_h + 3.0).min(body_y + body_h);
+        let dim = Rgba(0, 0, 0, (145.0 * alpha).round() as u8);
+        let mask = (l.radius > 0.0)
+            .then(|| path_mask(pm.width(), pm.height(), &rrect(l.window, l.radius)));
+
+        if focus_y0 > body_y {
+            let top = Bounds {
+                x: body_x,
+                y: body_y,
+                w: body_w,
+                h: focus_y0 - body_y,
+            };
+            fill(pm, &rrect(top, 0.0), dim, mask.as_ref());
+        }
+        if focus_y1 < body_y + body_h {
+            let bot = Bounds {
+                x: body_x,
+                y: focus_y1,
+                w: body_w,
+                h: (body_y + body_h) - focus_y1,
+            };
+            fill(pm, &rrect(bot, 0.0), dim, mask.as_ref());
+        }
+        if focus_y1 > focus_y0 {
+            let accent = self.theme.cursor.with_alpha((220.0 * alpha).round() as u8);
+            let bar = Bounds {
+                x: (l.term_x - 10.0).max(body_x + 4.0),
+                y: focus_y0 + 2.0,
+                w: 3.5,
+                h: (focus_y1 - focus_y0 - 4.0).max(2.0),
+            };
+            fill(pm, &rrect(bar, 1.75), accent, mask.as_ref());
+        }
+    }
+
+    /// Draw floating keycap badges for recent keypresses.
+    fn draw_keystrokes(&mut self, pm: &mut Pixmap, keys: &[(String, f32)]) {
+        let font = self.fonts.ui_font(true);
+        let size = 16.0_f32;
+        let Some(lm) = font.horizontal_line_metrics(size) else {
+            return;
+        };
+        let text_h = lm.ascent - lm.descent;
+        let pad_x = 12.0_f32;
+        let pad_y = 7.0_f32;
+        let gap = 8.0_f32;
+        let pill_h = (text_h + 2.0 * pad_y).round();
+
+        let widths: Vec<f32> = keys
+            .iter()
+            .map(|(label, _)| {
+                let tw: f32 = label
+                    .chars()
+                    .map(|c| font.metrics(c, size).advance_width)
+                    .sum();
+                (tw + 2.0 * pad_x).max(pill_h).round()
+            })
+            .collect();
+        let total_w: f32 = widths.iter().sum::<f32>() + gap * (keys.len().saturating_sub(1) as f32);
+        let margin = 20.0_f32;
+        let mut x = match self.keystrokes_position {
+            CornerPosition::BottomRight | CornerPosition::TopRight => {
+                (pm.width() as f32 - margin - total_w).max(margin)
+            }
+            CornerPosition::BottomLeft | CornerPosition::TopLeft => margin,
+        };
+        let y = match self.keystrokes_position {
+            CornerPosition::BottomRight | CornerPosition::BottomLeft => {
+                (pm.height() as f32 - margin - pill_h).max(margin)
+            }
+            CornerPosition::TopRight | CornerPosition::TopLeft => margin,
+        };
+
+        for ((label, alpha), pw) in keys.iter().zip(widths) {
+            let alpha = alpha.clamp(0.0, 1.0);
+            if alpha <= 0.005 {
+                x += pw + gap;
+                continue;
+            }
+            let b = Bounds {
+                x,
+                y,
+                w: pw,
+                h: pill_h,
+            };
+            let shadow = Bounds { y: y + 2.0, ..b };
+            fill(
+                pm,
+                &rrect(shadow, 8.0),
+                Rgba(0, 0, 0, (90.0 * alpha).round() as u8),
+                None,
+            );
+            fill(
+                pm,
+                &rrect(b, 8.0),
+                Rgba(0x18, 0x1a, 0x24, (225.0 * alpha).round() as u8),
+                None,
+            );
+            stroke(
+                pm,
+                &rrect(b.inset(0.5), 7.5),
+                Rgba(255, 255, 255, (75.0 * alpha).round() as u8),
+                1.0,
+            );
+            let tw: f32 = label
+                .chars()
+                .map(|c| font.metrics(c, size).advance_width)
+                .sum();
+            let baseline = y + pad_y + lm.ascent;
+            let mut pen = x + (pw - tw) / 2.0;
+            let fg = Rgba(0xf4, 0xf6, 0xfc, (255.0 * alpha).round() as u8);
+            let glyphs: Vec<_> = label
+                .chars()
+                .map(|c| {
+                    let (m, cov) = font.rasterize(c, size);
+                    let gx = (pen + m.xmin as f32).round() as i32;
+                    let gy = (baseline - (m.ymin + m.height as i32) as f32).round() as i32;
+                    pen += m.advance_width;
+                    (gx, gy, m.width, m.height, cov)
+                })
+                .collect();
+            for (gx, gy, mw, mh, cov) in glyphs {
+                self.blit(pm, gx, gy, mw, mh, &cov, fg);
+            }
+            x += pw + gap;
+        }
+    }
+
+    /// Draw a subtle corner watermark (text or PNG image).
+    fn draw_watermark(&mut self, pm: &mut Pixmap) {
+        let Some(wm) = &self.watermark else {
+            return;
+        };
+        let margin = 18.0_f32;
+        match wm {
+            Watermark::Image(img) => {
+                let (iw, ih) = (img.width() as f32, img.height() as f32);
+                let x = match self.watermark_position {
+                    CornerPosition::BottomRight | CornerPosition::TopRight => {
+                        pm.width() as f32 - margin - iw
+                    }
+                    CornerPosition::BottomLeft | CornerPosition::TopLeft => margin,
+                };
+                let y = match self.watermark_position {
+                    CornerPosition::BottomRight | CornerPosition::BottomLeft => {
+                        pm.height() as f32 - margin - ih
+                    }
+                    CornerPosition::TopRight | CornerPosition::TopLeft => margin,
+                };
+                pm.draw_pixmap(
+                    x.round() as i32,
+                    y.round() as i32,
+                    img.as_ref(),
+                    &PixmapPaint::default(),
+                    Transform::identity(),
+                    None,
+                );
+            }
+            Watermark::Text(text) => {
+                let text = text.clone();
+                let font = self.fonts.ui_font(true);
+                let size = 14.0_f32;
+                let Some(lm) = font.horizontal_line_metrics(size) else {
+                    return;
+                };
+                let tw: f32 = text
+                    .chars()
+                    .map(|c| font.metrics(c, size).advance_width)
+                    .sum();
+                let th = lm.ascent - lm.descent;
+                let x = match self.watermark_position {
+                    CornerPosition::BottomRight | CornerPosition::TopRight => {
+                        pm.width() as f32 - margin - tw
+                    }
+                    CornerPosition::BottomLeft | CornerPosition::TopLeft => margin,
+                };
+                let y = match self.watermark_position {
+                    CornerPosition::BottomRight | CornerPosition::BottomLeft => {
+                        pm.height() as f32 - margin - th
+                    }
+                    CornerPosition::TopRight | CornerPosition::TopLeft => margin,
+                };
+                let alpha = (255.0 * self.watermark_opacity).round() as u8;
+                let shadow = Rgba(0, 0, 0, (alpha as f32 * 0.55).round() as u8);
+                let fg = Rgba(255, 255, 255, alpha);
+                let baseline = y + lm.ascent;
+                let mut pen = x;
+                let glyphs: Vec<_> = text
+                    .chars()
+                    .map(|c| {
+                        let (m, cov) = font.rasterize(c, size);
+                        let gx = (pen + m.xmin as f32).round() as i32;
+                        let gy = (baseline - (m.ymin + m.height as i32) as f32).round() as i32;
+                        pen += m.advance_width;
+                        (gx, gy, m.width, m.height, cov)
+                    })
+                    .collect();
+                for (gx, gy, mw, mh, cov) in glyphs {
+                    self.blit(pm, gx + 1, gy + 1, mw, mh, &cov, shadow);
+                    self.blit(pm, gx, gy, mw, mh, &cov, fg);
+                }
+            }
+        }
+    }
+
     fn draw_char(&mut self, pm: &mut Pixmap, ch: char, v: Variant, x0: i32, y0: i32, fg: Rgba) {
         let g = self.fonts.glyph(ch, v);
         if g.width == 0 {
@@ -1147,6 +1454,16 @@ impl Renderer {
 }
 
 fn draw_notch(pm: &mut Pixmap, notch: Bounds) {
+    // Floating pill (iPhone Dynamic Island) vs top-attached MacBook notch.
+    if notch.y > 40.0 && notch.w < 140.0 && notch.h >= 12.0 {
+        fill(
+            pm,
+            &rrect(notch, notch.h / 2.0),
+            Rgba(0x0b, 0x0b, 0x0d, 255),
+            None,
+        );
+        return;
+    }
     let mut p = PathBuilder::new();
     let rr = notch.h * 0.45;
     p.move_to(notch.x, notch.y);
@@ -1475,6 +1792,212 @@ fn draw_macbook(pm: &mut Pixmap) -> Device_ {
     Device_ {
         screen,
         notch: Some(notch),
+    }
+}
+
+/// Draw an iPhone titanium frame with Dynamic Island; returns the screen area.
+fn draw_iphone(pm: &mut Pixmap) -> Device_ {
+    let (w, h) = (pm.width() as f32, pm.height() as f32);
+    let pad_y = (h * 0.03).max(12.0);
+    let body_h = h - 2.0 * pad_y;
+    let body_w = (body_h * 0.49).min(w - 24.0);
+    let body = Bounds {
+        x: ((w - body_w) / 2.0).round(),
+        y: pad_y.round(),
+        w: body_w.round(),
+        h: body_h.round(),
+    };
+    let outer_r = (body.w * 0.14).clamp(24.0, 56.0);
+    // Outer titanium rim
+    fill(pm, &rrect(body, outer_r), Rgba(0x7c, 0x7e, 0x85, 255), None);
+    let inner = body.inset(3.0);
+    fill(
+        pm,
+        &rrect(inner, (outer_r - 3.0).max(8.0)),
+        Rgba(0x0b, 0x0b, 0x0e, 255),
+        None,
+    );
+    let bezel = (body.w * 0.042).clamp(8.0, 18.0);
+    let screen = body.inset(bezel);
+    let island_w = (screen.w * 0.28).clamp(54.0, 120.0);
+    let island_h = (screen.w * 0.065).clamp(14.0, 26.0);
+    let notch = Bounds {
+        x: screen.x + (screen.w - island_w) / 2.0,
+        y: screen.y + 8.0,
+        w: island_w,
+        h: island_h,
+    };
+    Device_ {
+        screen,
+        notch: Some(notch),
+    }
+}
+
+/// Draw an iPad Pro bezel frame; returns the screen area.
+fn draw_ipad(pm: &mut Pixmap) -> Device_ {
+    let (w, h) = (pm.width() as f32, pm.height() as f32);
+    let pad = (w.min(h) * 0.035).clamp(12.0, 32.0);
+    let body = Bounds {
+        x: pad.round(),
+        y: pad.round(),
+        w: (w - 2.0 * pad).round(),
+        h: (h - 2.0 * pad).round(),
+    };
+    let outer_r = (body.w.min(body.h) * 0.045).clamp(16.0, 34.0);
+    // Brushed aluminum rim + black bezel
+    fill(pm, &rrect(body, outer_r), Rgba(0x9a, 0x9c, 0xa3, 255), None);
+    let glass = body.inset(3.0);
+    fill(
+        pm,
+        &rrect(glass, (outer_r - 3.0).max(8.0)),
+        Rgba(0x0d, 0x0d, 0x10, 255),
+        None,
+    );
+    let bezel = (body.w.min(body.h) * 0.045).clamp(14.0, 28.0);
+    let screen = body.inset(bezel);
+    // Subtle front camera dot centered in top bezel
+    let cam = PathBuilder::from_circle(
+        body.x + body.w / 2.0,
+        body.y + bezel / 2.0,
+        (bezel * 0.16).clamp(2.5, 4.5),
+    )
+    .expect("cam");
+    fill(pm, &cam, Rgba(0x28, 0x2a, 0x34, 255), None);
+    Device_ {
+        screen,
+        notch: None,
+    }
+}
+
+/// Draw a modern browser window shell (traffic lights + omnibox); returns the viewport area.
+fn draw_browser(pm: &mut Pixmap, fonts: &mut Fonts, title: &str) -> Device_ {
+    let (w, h) = (pm.width() as f32, pm.height() as f32);
+    let pad = (w.min(h) * 0.035).clamp(12.0, 32.0);
+    let body = Bounds {
+        x: pad.round(),
+        y: pad.round(),
+        w: (w - 2.0 * pad).round(),
+        h: (h - 2.0 * pad).round(),
+    };
+    let radius = 14.0;
+    let bar_h = 44.0_f32;
+    // Drop shadow
+    let shadow = Bounds {
+        x: body.x,
+        y: body.y + 8.0,
+        w: body.w,
+        h: body.h,
+    };
+    fill(pm, &rrect(shadow, radius), Rgba(0, 0, 0, 55), None);
+    // Browser chrome background
+    fill(pm, &rrect(body, radius), Rgba(0x1f, 0x22, 0x2c, 255), None);
+    stroke(
+        pm,
+        &rrect(body.inset(0.5), radius - 0.5),
+        Rgba(255, 255, 255, 28),
+        1.0,
+    );
+
+    // Traffic lights
+    let cy = body.y + bar_h / 2.0;
+    let colors = [
+        Rgba(0xff, 0x5f, 0x57, 255),
+        Rgba(0xfe, 0xbc, 0x2e, 255),
+        Rgba(0x28, 0xc8, 0x40, 255),
+    ];
+    for (i, c) in colors.iter().enumerate() {
+        let cx = body.x + 20.0 + i as f32 * 20.0;
+        let circle = PathBuilder::from_circle(cx, cy, 6.0).expect("dot");
+        fill(pm, &circle, *c, None);
+    }
+
+    // URL omnibox pill
+    let omni_w = (body.w * 0.46).clamp(180.0, 480.0);
+    let omni_h = 26.0_f32;
+    let omni = Bounds {
+        x: body.x + (body.w - omni_w) / 2.0,
+        y: body.y + (bar_h - omni_h) / 2.0,
+        w: omni_w,
+        h: omni_h,
+    };
+    fill(pm, &rrect(omni, 7.0), Rgba(0x14, 0x16, 0x1e, 255), None);
+    stroke(
+        pm,
+        &rrect(omni.inset(0.5), 6.5),
+        Rgba(255, 255, 255, 20),
+        1.0,
+    );
+
+    // URL text inside omnibox
+    let url = if title.is_empty() {
+        "localhost:3000"
+    } else {
+        title
+    };
+    let font = fonts.ui_font(false);
+    let size = 12.5_f32;
+    if let Some(lm) = font.horizontal_line_metrics(size) {
+        let tw: f32 = url
+            .chars()
+            .map(|c| font.metrics(c, size).advance_width)
+            .sum();
+        let baseline = cy + (lm.ascent + lm.descent) / 2.0;
+        let mut pen = omni.x + ((omni.w - tw) / 2.0).max(10.0);
+        let fg = Rgba(0xc2, 0xc8, 0xd8, 220);
+        let (pw, ph) = (pm.width() as i32, pm.height() as i32);
+        let data = pm.data_mut();
+        for c in url.chars() {
+            let (m, cov) = font.rasterize(c, size);
+            let gx = (pen + m.xmin as f32).round() as i32;
+            let gy = (baseline - (m.ymin + m.height as i32) as f32).round() as i32;
+            for r in 0..m.height as i32 {
+                let py = gy + r;
+                if py < 0 || py >= ph {
+                    continue;
+                }
+                for col in 0..m.width as i32 {
+                    let px = gx + col;
+                    if px < 0 || px >= pw {
+                        continue;
+                    }
+                    let a = (cov[r as usize * m.width + col as usize] as u32 * fg.3 as u32) / 255;
+                    if a == 0 {
+                        continue;
+                    }
+                    let idx = (py as usize * pw as usize + px as usize) * 4;
+                    let inv = 255 - a;
+                    data[idx] = ((fg.0 as u32 * a + data[idx] as u32 * inv) / 255) as u8;
+                    data[idx + 1] = ((fg.1 as u32 * a + data[idx + 1] as u32 * inv) / 255) as u8;
+                    data[idx + 2] = ((fg.2 as u32 * a + data[idx + 2] as u32 * inv) / 255) as u8;
+                    data[idx + 3] = (a + (data[idx + 3] as u32 * inv) / 255).min(255) as u8;
+                }
+            }
+            pen += m.advance_width;
+        }
+    }
+
+    // Divider line
+    fill_bounds(
+        pm,
+        Bounds {
+            x: body.x,
+            y: body.y + bar_h,
+            w: body.w,
+            h: 1.0,
+        },
+        Rgba(255, 255, 255, 22),
+        None,
+    );
+
+    let screen = Bounds {
+        x: body.x + 1.0,
+        y: body.y + bar_h + 1.0,
+        w: body.w - 2.0,
+        h: body.h - bar_h - 2.0,
+    };
+    Device_ {
+        screen,
+        notch: None,
     }
 }
 

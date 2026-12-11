@@ -17,7 +17,7 @@
 
 ---
 
-`k7` (say it in French: *ka-sept*, cassette) is a Rust take on [charmbracelet/vhs](https://github.com/charmbracelet/vhs). It reads the same `.tape` language, but renders natively, with no browser and no ttyd: a real shell runs in a PTY, a VT emulator tracks the screen, and frames are rasterized in Rust. It adds window frames, wallpapers, a MacBook device, and an agent skill.
+`k7` (say it in French: *ka-sept*, cassette) is a Rust take on [charmbracelet/vhs](https://github.com/charmbracelet/vhs). It reads the same `.tape` language, but renders natively, with no browser and no ttyd: a real shell runs in a PTY, a VT emulator tracks the screen, and frames are rasterized in Rust. It adds window frames, wallpapers, MacBook/iPad/iPhone/Browser mockups, compositor effects (zoom, 3D tilt, spotlight, keystroke HUD, watermarks), procedural typing audio, SRT/VTT/chapters export, side-by-side comparison, watch mode, and an interactive studio.
 
 ## Install
 
@@ -70,8 +70,12 @@ Sleep 2s
 
 ```bash
 k7 demo.tape --preview                   # play live in a Kitty-graphics terminal (Ghostty, Kitty, WezTerm)
+k7 demo.tape --optimize                  # smaller GIFs (capped palette, bayer dither, optional gifsicle pass)
+k7 watch demo.tape                       # re-record automatically whenever demo.tape changes
+k7 studio [demo.tape]                    # interactive live studio (cycle themes, frames, devices, tilt & zoom)
+k7 compare a.tape b.tape -o diff.gif     # record two tapes in parallel and compose side by side
 k7 record > demo.tape                    # record an interactive shell session (`--shell zsh`, `-o demo.tape`)
-k7 demo.tape -o demo.mp4                 # override outputs (.gif .mp4 .webm .png .txt dir/)
+k7 demo.tape -o demo.mp4                 # override outputs (.gif .mp4 .webm .png .txt .srt .vtt .chapters dir/)
 k7 demo.tape --set Frame=gnome --set Background=ocean   # override any Set
 k7 - < demo.tape                         # read the tape from stdin
 k7 preview --set Device=macbook          # still of the look in <1s, no shell (add --preview to show inline)
@@ -101,9 +105,23 @@ Every example below is a self-contained `.tape` in [`examples/`](examples/) — 
 
 <img src="public/examples/scrollback.gif" width="720" alt="ScrollUp and ScrollDown example">
 
-### [MacBook Device Frame](examples/macbook.tape) — `Set Device "macbook"` static PNG
+### [Spotlight, Keystroke HUD & Watermark](examples/spotlight-and-hud.tape) — row dimming, live keycap badges, corner watermark & `.srt` export
 
-<img src="public/examples/macbook.png" width="720" alt="MacBook device bezel example">
+<img src="public/examples/spotlight-and-hud.gif" width="720" alt="Row spotlight, keystroke HUD, and watermark example">
+
+### [Side-by-Side Comparison](examples/compare-left.tape) — `k7 compare` dark vs. light themes
+
+<img src="public/examples/compare.gif" width="720" alt="k7 compare side-by-side recording example">
+
+### [Device Mockups](examples/macbook.tape) — `macbook`, `browser`, `ipad`, and `iphone`
+
+| [MacBook](examples/macbook.tape) | [Browser](examples/browser.tape) |
+|---|---|
+| <img src="public/examples/macbook.png" width="420" alt="MacBook device bezel example"> | <img src="public/examples/browser.png" width="420" alt="Browser window mockup example"> |
+
+| [iPad Pro](examples/ipad.tape) | [iPhone](examples/iphone.tape) |
+|---|---|
+| <img src="public/examples/ipad.png" width="420" alt="iPad Pro device bezel example"> | <img src="public/examples/iphone.png" width="240" alt="iPhone Dynamic Island mockup example"> |
 
 ## Frames
 
@@ -135,7 +153,7 @@ Set Background "sonoma"            # sonoma ventura ocean sunset forest aurora g
 Set Background "#1e1e2e"           # solid
 Set Background "#ff0080 #7928ca"   # gradient
 Set Background "wallpaper.jpg"     # image, cover-fit
-Set Device "macbook"               # draw a MacBook around it
+Set Device "macbook"               # none | macbook | ipad | iphone | browser
 Set Backdrop "#ffffff"             # color around the device
 ```
 
@@ -175,18 +193,39 @@ Resize@400ms 800 500                # resize window + send SIGWINCH to PTY
 Zoom@400ms reset                    # reset zoom / tilt / window size
 Tilt@400ms reset
 Resize@400ms reset
+Highlight@350ms "row 3..5"          # dim everything except rows 3..5 (alias: Spotlight)
+Highlight@350ms reset
 Caption ""                          # clear caption (or use Caption@3s "..." to auto-dismiss)
 ```
 
-Static `Set Tilt`, `Set Zoom`, and `Set Caption` also work with `k7 preview`.
+Static `Set Tilt`, `Set Zoom`, `Set Highlight`, and `Set Caption` also work with `k7 preview`.
+
+## Keystroke HUD, Watermarks, Typing Audio & Subtitles
+
+```tape
+Output demo.mp4
+Output demo.srt                     # SubRip subtitles from Caption commands
+Output demo.vtt                     # WebVTT subtitles
+Output demo.chapters                # YouTube-ready MM:SS chapter markers
+
+Set Keystrokes on                   # live keycap HUD for special keys & chords
+Set KeystrokesPosition "bottom-right"
+Set Watermark "k7.dev"              # text label or PNG/JPG image path
+Set WatermarkPosition "top-right"
+Set WatermarkOpacity 0.6
+Set Sound "thock"                   # procedural typing clicks (mechanical | thock | soft | custom.wav) muxed into MP4/WebM
+Set Optimize on                     # smaller GIFs (20fps cap, 128-color palette, optional gifsicle pass)
+```
 
 ## Tape compatibility
 
 These VHS commands are supported: `Output`, `Require`, `Set`, `Env`, `Type`, `Sleep`, `Hide`, `Show`, `Wait[+Line|+Screen]`, `ScrollUp`, `ScrollDown`, `Screenshot`, `Copy`, `Paste`, `Source`, every key (`Enter`, `Ctrl+C`, `Alt+.`, `Shift+Tab`, …), and the `Columns`, `Rows`, `WindowBar`, `MarginFill`, `BorderRadius` and `LoopOffset` settings, plus `k7 record`.
 
 Additions:
-- Commands: `Zoom`, `Tilt`, `Caption`, `Resize`
-- Settings: `Frame`, `Title`, `Background`, `Device`, `Backdrop`, `Easing`, `Transition`, `Zoom`, `Tilt`, `Caption`, `CaptionPosition`, `CaptionSize`, `CaptionColor`, `CaptionBackground`
+- Commands: `Zoom`, `Tilt`, `Caption`, `Resize`, `Highlight` (`Spotlight`)
+- Settings: `Frame`, `Title`, `Background`, `Device`, `Backdrop`, `Easing`, `Transition`, `Zoom`, `Tilt`, `Caption`, `CaptionPosition`, `CaptionSize`, `CaptionColor`, `CaptionBackground`, `Highlight`, `Keystrokes`, `KeystrokesPosition`, `Watermark`, `WatermarkPosition`, `WatermarkOpacity`, `Sound`, `Optimize`
+- Subcommands: `k7 watch`, `k7 compare`, `k7 studio` (`k7 preview --interactive`)
+- Outputs: `.srt`, `.vtt`, `.chapters` / `.chapters.txt`
 
 ## Requirements
 

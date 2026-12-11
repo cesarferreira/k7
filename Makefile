@@ -59,6 +59,11 @@ gifs: install
 	k7 examples/tilt-and-resize.tape
 	k7 examples/scrollback.tape
 	k7 examples/macbook.tape
+	k7 examples/spotlight-and-hud.tape
+	k7 examples/browser.tape
+	k7 examples/ipad.tape
+	k7 examples/iphone.tape
+	k7 compare examples/compare-left.tape examples/compare-right.tape -o public/examples/compare.gif --optimize
 
 # Bump version, regenerate CHANGELOG.md, tag, publish, and push (requires cargo-release + git-cliff)
 release:

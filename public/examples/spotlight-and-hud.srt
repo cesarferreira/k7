@@ -1,0 +1,12 @@
+1
+00:00:00,000 --> 00:00:06,600
+Keystroke HUD + Row Spotlight
+
+2
+00:00:06,600 --> 00:00:07,900
+Spotlight the failing test
+
+3
+00:00:07,900 --> 00:00:09,000
+Widen spotlight across all results
+
