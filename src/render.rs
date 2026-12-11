@@ -213,7 +213,32 @@ impl Renderer {
             (None, Device::None) => None,
         };
         let fonts = Fonts::new(&s.font_family, s.font_size)?;
-        let (w, h) = (s.width, s.height);
+        let cell_w = (fonts.advance + s.letter_spacing).max(1.0);
+        let text_h = fonts.ascent - fonts.descent;
+        let cell_h = (text_h * s.line_height).round().max(1.0);
+        let bar_h = frame.bar_height as f32;
+        let pad = s.padding as f32;
+        let decorated =
+            background.is_some() || s.device != Device::None || frame.radius > 0.0 || frame.shadow;
+
+        // When Columns or Rows are specified, derive the pixel dimensions from
+        // the font metrics, padding, window bar, and margin.
+        let est_margin = s
+            .margin
+            .map(|m| m as f32)
+            .unwrap_or(if decorated { 48.0 } else { 0.0 });
+        let even = |px: f32| {
+            let v = px.ceil() as u32;
+            v + (v % 2)
+        };
+        let w = match s.columns {
+            Some(c) => even(c as f32 * cell_w + 2.0 * pad + 2.0 * est_margin),
+            None => s.width,
+        };
+        let h = match s.rows {
+            Some(r) => even(r as f32 * cell_h + bar_h + 2.0 * pad + 2.0 * est_margin),
+            None => s.height,
+        };
         if w < 100 || h < 60 {
             bail!("output too small ({w}x{h})");
         }
@@ -262,10 +287,12 @@ impl Renderer {
             screen_mask.as_ref(),
         );
 
-        let decorated =
-            background.is_some() || device.is_some() || frame.radius > 0.0 || frame.shadow;
         let margin = s.margin.map(|m| m as f32).unwrap_or(if decorated {
-            (screen.w.min(screen.h) * 0.08).round().max(24.0)
+            if s.columns.is_some() || s.rows.is_some() {
+                est_margin
+            } else {
+                (screen.w.min(screen.h) * 0.08).round().max(24.0)
+            }
         } else {
             0.0
         });
@@ -278,12 +305,7 @@ impl Renderer {
                 window.y = min_y;
             }
         }
-        let bar_h = frame.bar_height as f32;
         let radius = frame.radius;
-        let pad = s.padding as f32;
-        let cell_w = (fonts.advance + s.letter_spacing).max(1.0);
-        let text_h = fonts.ascent - fonts.descent;
-        let cell_h = (text_h * s.line_height).round().max(1.0);
         let term_w = window.w - 2.0 * pad;
         let term_h = window.h - bar_h - 2.0 * pad;
         let cols = (term_w / cell_w).floor();
@@ -1606,5 +1628,19 @@ mod tests {
             assert_eq!(l.term_x - l.window.x, base_dx);
             assert_eq!(l.term_y - l.window.y, base_dy);
         }
+    }
+
+    #[test]
+    fn columns_and_rows_derive_exact_grid() {
+        let r = renderer(&[
+            ("Frame", "macos"),
+            ("Background", "#112233"),
+            ("Columns", "80"),
+            ("Rows", "24"),
+        ]);
+        assert_eq!(r.layout.cols, 80);
+        assert_eq!(r.layout.rows, 24);
+        assert_eq!(r.layout.width % 2, 0);
+        assert_eq!(r.layout.height % 2, 0);
     }
 }

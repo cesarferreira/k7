@@ -162,3 +162,37 @@ fn preview_flag_rejects_non_tty_stdout() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("interactive terminal"), "{err}");
 }
+
+#[test]
+fn scroll_up_and_columns_rows() {
+    let dir = tmp("scroll");
+    let tape = dir.join("scroll.tape");
+    std::fs::write(
+        &tape,
+        format!(
+            "Output {0}/out.txt\n\
+             Set Columns 50\n\
+             Set Rows 10\n\
+             Set Framerate 20\n\
+             Set TypingSpeed 5ms\n\
+             Hide\n\
+             Type \"seq 1 40\"\nEnter\nWait\n\
+             Show\n\
+             Sleep 100ms\n\
+             ScrollUp@10ms 35\n\
+             Sleep 100ms\n",
+            dir.display()
+        ),
+    )
+    .unwrap();
+    let out = bin().arg(&tape).arg("-q").output().unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let txt = std::fs::read_to_string(dir.join("out.txt")).unwrap();
+    // After scrolling up 35 lines from a 40-line output in a 10-row terminal,
+    // early lines should reappear in the captured transcript.
+    assert!(txt.contains("\n1\n") || txt.starts_with("1\n"), "{txt}");
+}

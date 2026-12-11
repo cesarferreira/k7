@@ -11,7 +11,7 @@ description: Record terminal demos as GIF, MP4, WebM or PNG from a scripted `.ta
 
 1. **Plan the take.** Write down what the viewer must see, in order: commands, the output that proves each one worked, and the final screen. Keep it to one idea and 5 to 20 seconds. You're done with this step when every beat maps to a command whose output you know, because you ran each command yourself.
 2. **Pick the look as a tracer.** Run `k7 preview --set Frame=… --set Background=… --set Theme=… -o look.png` (add `--set Device=macbook` for a laptop shot) and open the PNG. It renders sample output in under a second without starting a shell, so iterate here until the frame, colours and size look right. Use `k7 frames`, `k7 backgrounds`, `k7 themes` and `k7 settings` for the options. Done when the PNG looks like the target.
-3. **Write the tape.** Start from `k7 new demo` or the skeleton below. Put every `Set` at the top. Wrap setup (cd, env, `clear`) in `Hide`/`Show`. After each command, pace with `Wait` (it waits for the prompt) rather than a guessed `Sleep`, then add a short `Sleep` so viewers can read the output.
+3. **Write the tape.** Start from `k7 new demo`, capture an interactive session with `k7 record > demo.tape` (or `k7 record -o demo.tape`), or use the skeleton below. Put every `Set` at the top. Wrap setup (cd, env, `clear`) in `Hide`/`Show`. After each command, pace with `Wait` (it waits for the prompt) rather than a guessed `Sleep`, then add a short `Sleep` so viewers can read the output.
 4. **Validate.** Run `k7 validate demo.tape`. Done when it prints `ok`.
 5. **Record and inspect.** Run `k7 demo.tape` (or `k7 demo.tape --preview` to play it live in a Kitty-graphics terminal like Ghostty, Kitty, or WezTerm with `Space` pause, `←`/`→` step, `r` restart, `q` quit). Also add an `Output demo.png` (the last frame) or `Screenshot x.png` mid-tape, and **open the PNGs** to check them. A `.txt` output dumps every distinct screen as text, which is useful for asserting on content. Done when the last frame shows the intended end state with no typos, stray prompts, cut-off lines or errors.
 6. **Hand off.** Report the output paths, the duration (printed as `captured N frames (X s)`) and the tape path, so the user can re-record later.
@@ -22,7 +22,7 @@ description: Record terminal demos as GIF, MP4, WebM or PNG from a scripted `.ta
 Output demo.gif            # .gif .mp4 .webm .png .txt or frames/ ; repeat for several outputs
 Require git                # fail early if a program is missing
 
-Set Width 1200             # whole output canvas in px (window + margin + device)
+Set Width 1200             # whole output canvas in px (or use `Set Columns 80` / `Set Rows 24`)
 Set Height 640
 Set FontSize 22
 Set Theme "Catppuccin Mocha"   # or "auto" for live terminal colors (`k7 themes detect` exports as JSON)
@@ -53,6 +53,7 @@ Sleep 2s
 | `Sleep 500ms` / `Sleep 2` | Pause. A bare number means seconds. |
 | `Wait` / `Wait+Screen@10s /regex/` | Block until the cursor line (or the whole screen) matches. Times out with the screen in the error message. |
 | `Hide` / `Show` | Stop or resume capturing frames. The shell keeps running. |
+| `ScrollUp[@50ms] [N]` / `ScrollDown[@50ms] [N]` | Scroll through terminal scrollback history (10,000-line buffer). |
 | `Screenshot path.png` | Save the current frame. |
 | `Copy "text"` / `Paste` | Internal clipboard. `Paste` types it. |
 | `Env KEY "value"` | Environment for the shell. |

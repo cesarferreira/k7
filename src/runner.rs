@@ -162,7 +162,7 @@ impl Session {
         let parser = Arc::new(Mutex::new(vt100::Parser::new(
             NonZeroU16::new(rows).expect("rows > 0"),
             NonZeroU16::new(cols).expect("cols > 0"),
-            0,
+            10_000,
         )));
         let writer: Writer = Arc::new(Mutex::new(
             pair.master.take_writer().map_err(|e| anyhow!("{e}"))?,
@@ -198,6 +198,17 @@ impl Session {
             master: Mutex::new(pair.master),
             tmp,
         })
+    }
+
+    fn scroll_by(&self, delta: isize) {
+        let mut p = self.parser.lock().expect("parser lock");
+        let cur = p.screen().scrollback();
+        let next = if delta >= 0 {
+            cur.saturating_add(delta as usize)
+        } else {
+            cur.saturating_sub(delta.unsigned_abs())
+        };
+        p.screen_mut().set_scrollback(next);
     }
 
     fn resize(&self, cols: u16, rows: u16, pixel_width: u16, pixel_height: u16) -> Result<()> {
@@ -289,6 +300,7 @@ fn capture_loop(
         cursor: (u16, u16),
         hide_cursor: bool,
         size: (u16, u16),
+        scrollback: usize,
     }
     let mut last_key: Option<SnapKey> = None;
     let mut tick: u32 = 0;
@@ -310,6 +322,7 @@ fn capture_loop(
             cursor: s.cursor_position(),
             hide_cursor: s.hide_cursor(),
             size: (rows.get(), cols.get()),
+            scrollback: s.scrollback(),
         };
         if last_key.as_ref() != Some(&key) || snapshots.is_empty() {
             snapshots.push(s.clone());
@@ -435,6 +448,18 @@ fn execute(
             Command::Key { key, speed, count } => {
                 for _ in 0..*count {
                     session.send(&key.bytes(session.app_cursor()))?;
+                    thread::sleep(speed.unwrap_or(Duration::from_millis(100)));
+                }
+            }
+            Command::ScrollUp { speed, count } => {
+                for _ in 0..*count {
+                    session.scroll_by(1);
+                    thread::sleep(speed.unwrap_or(Duration::from_millis(100)));
+                }
+            }
+            Command::ScrollDown { speed, count } => {
+                for _ in 0..*count {
+                    session.scroll_by(-1);
                     thread::sleep(speed.unwrap_or(Duration::from_millis(100)));
                 }
             }

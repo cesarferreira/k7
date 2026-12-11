@@ -19,6 +19,10 @@ pub struct Settings {
     pub playback_speed: f32,
     pub width: u32,
     pub height: u32,
+    pub width_set: bool,
+    pub height_set: bool,
+    pub columns: Option<u16>,
+    pub rows: Option<u16>,
     pub letter_spacing: f32,
     pub line_height: f32,
     pub typing_speed: Duration,
@@ -59,6 +63,10 @@ impl Default for Settings {
             playback_speed: 1.0,
             width: 1200,
             height: 600,
+            width_set: false,
+            height_set: false,
+            columns: None,
+            rows: None,
             letter_spacing: 0.0,
             line_height: 1.2,
             typing_speed: Duration::from_millis(50),
@@ -104,6 +112,14 @@ pub const KEYS: &[(&str, &str)] = &[
     ("LetterSpacing", "extra px between cells (default 0)"),
     ("Width", "output width in px (default 1200)"),
     ("Height", "output height in px (default 600)"),
+    (
+        "Columns",
+        "terminal width in character cells (alternative to Width)",
+    ),
+    (
+        "Rows",
+        "terminal height in character cells (alternative to Height)",
+    ),
     ("Padding", "px between window edge and text (default 40)"),
     (
         "Margin",
@@ -182,8 +198,40 @@ impl Settings {
             "FontSize" => self.font_size = num(key, v)?,
             "LineHeight" => self.line_height = num(key, v)?,
             "LetterSpacing" => self.letter_spacing = num(key, v)?,
-            "Width" => self.width = num(key, v)?,
-            "Height" => self.height = num(key, v)?,
+            "Width" => {
+                if self.columns.is_some() {
+                    bail!("cannot combine Set Width and Set Columns");
+                }
+                self.width = num(key, v)?;
+                self.width_set = true;
+            }
+            "Height" => {
+                if self.rows.is_some() {
+                    bail!("cannot combine Set Height and Set Rows");
+                }
+                self.height = num(key, v)?;
+                self.height_set = true;
+            }
+            "Columns" => {
+                if self.width_set {
+                    bail!("cannot combine Set Columns and Set Width");
+                }
+                let c: u16 = num(key, v)?;
+                if c < 10 {
+                    bail!("Columns must be at least 10");
+                }
+                self.columns = Some(c);
+            }
+            "Rows" => {
+                if self.height_set {
+                    bail!("cannot combine Set Rows and Set Height");
+                }
+                let r: u16 = num(key, v)?;
+                if r < 2 {
+                    bail!("Rows must be at least 2");
+                }
+                self.rows = Some(r);
+            }
             "Padding" => self.padding = num(key, v)?,
             "Margin" => self.margin = Some(num(key, v)?),
             "Theme" => self.theme = Theme::parse(v)?,
@@ -276,5 +324,21 @@ mod tests {
         assert_eq!(s.frame, "macos");
         assert!(s.apply("Nope", "1").is_err());
         assert!(s.apply("Device", "toaster").is_err());
+    }
+
+    #[test]
+    fn columns_and_rows_conflict_with_width_and_height() {
+        let mut s = Settings::default();
+        s.apply("Columns", "80").unwrap();
+        s.apply("Rows", "24").unwrap();
+        assert_eq!(s.columns, Some(80));
+        assert_eq!(s.rows, Some(24));
+        assert!(s.apply("Width", "800").is_err());
+        assert!(s.apply("Height", "400").is_err());
+
+        let mut s2 = Settings::default();
+        s2.apply("Width", "800").unwrap();
+        assert!(s2.apply("Columns", "80").is_err());
+        s2.apply("Rows", "24").unwrap(); // Width + Rows is allowed
     }
 }

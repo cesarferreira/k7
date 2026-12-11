@@ -20,6 +20,14 @@ pub enum Command {
         speed: Option<Duration>,
         count: usize,
     },
+    ScrollUp {
+        speed: Option<Duration>,
+        count: usize,
+    },
+    ScrollDown {
+        speed: Option<Duration>,
+        count: usize,
+    },
     Sleep(Duration),
     Hide,
     Show,
@@ -405,6 +413,20 @@ impl Parser {
                 let d = self.word();
                 one(Command::Sleep(parse_duration(&d)?))
             }
+            "ScrollUp" | "ScrollDown" => {
+                let count = if self.at_eol() {
+                    1
+                } else {
+                    let w = self.word();
+                    w.parse::<usize>()
+                        .map_err(|_| anyhow!("expected repeat count, got `{w}`"))?
+                };
+                if head == "ScrollUp" {
+                    one(Command::ScrollUp { speed, count })
+                } else {
+                    one(Command::ScrollDown { speed, count })
+                }
+            }
             "Hide" => one(Command::Hide),
             "Show" => one(Command::Show),
             "Paste" => one(Command::Paste),
@@ -751,6 +773,33 @@ Resize reset
             Command::Resize {
                 target: ResizeTarget::Reset,
                 duration: None,
+            }
+        );
+    }
+
+    #[test]
+    fn parses_scroll_commands() {
+        let t = Tape::parse("ScrollUp\nScrollUp 10\nScrollDown@50ms 4\n").unwrap();
+        let c: Vec<_> = t.commands.into_iter().map(|(_, c)| c).collect();
+        assert_eq!(
+            c[0],
+            Command::ScrollUp {
+                speed: None,
+                count: 1
+            }
+        );
+        assert_eq!(
+            c[1],
+            Command::ScrollUp {
+                speed: None,
+                count: 10
+            }
+        );
+        assert_eq!(
+            c[2],
+            Command::ScrollDown {
+                speed: Some(Duration::from_millis(50)),
+                count: 4
             }
         );
     }

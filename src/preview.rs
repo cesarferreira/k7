@@ -67,7 +67,7 @@ pub fn play_recording(rec: &Recording, renderer: &mut Renderer, s: &Settings) ->
             write!(out, "\x1b[2J")?;
             last_sent = None;
         }
-        let (cols, rows) = fit_cells(s.width, s.height, term);
+        let (cols, rows) = fit_cells(renderer.layout.width, renderer.layout.height, term);
         let i = order[pos];
         let snap_idx = rec.frames[i];
         let blink =

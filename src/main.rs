@@ -4,6 +4,7 @@ mod encode;
 mod font;
 mod frame;
 mod preview;
+mod record;
 mod render;
 mod runner;
 mod settings;
@@ -62,6 +63,12 @@ struct Opts {
 enum Cmd {
     /// Create a starter tape file
     New { name: PathBuf },
+    /// Record an interactive terminal session into a `.tape` file (stdout or `-o file.tape`)
+    Record {
+        /// Shell to run (defaults to $SHELL or bash)
+        #[arg(long)]
+        shell: Option<String>,
+    },
     /// Parse tapes and report errors without running them
     Validate {
         #[arg(required = true)]
@@ -137,6 +144,11 @@ fn real_main() -> Result<()> {
             ));
             Ok(())
         }
+        Some(Cmd::Record { shell }) => record::run(
+            shell.as_deref(),
+            opts.output.first().map(PathBuf::as_path),
+            &log,
+        ),
         Some(Cmd::Validate { tapes }) => {
             let mut failed = 0;
             for t in &tapes {
@@ -315,8 +327,8 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     log(&format!(
         "recording {} ({}x{} px, {}x{} cells, {} {}px)",
         path.display(),
-        settings.width,
-        settings.height,
+        renderer.layout.width,
+        renderer.layout.height,
         renderer.layout.cols,
         renderer.layout.rows,
         renderer.font_name(),
@@ -374,7 +386,7 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
             log(&format!("wrote {}", out.display()));
         }
         let png = pix.encode_png()?;
-        preview::show_still(&png, settings.width, settings.height)?;
+        preview::show_still(&png, renderer.layout.width, renderer.layout.height)?;
         return Ok(());
     }
     let out = opts

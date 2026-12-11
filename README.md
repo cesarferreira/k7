@@ -36,8 +36,9 @@ k7 --help
 ## Quick start
 
 ```bash
-k7 new demo        # writes demo.tape
-k7 demo.tape       # records demo.gif
+k7 new demo            # writes demo.tape
+k7 record > demo.tape  # record an interactive shell session into a tape (or `-o demo.tape`)
+k7 demo.tape           # records demo.gif
 ```
 
 ```tape
@@ -69,6 +70,7 @@ Sleep 2s
 
 ```bash
 k7 demo.tape --preview                   # play live in a Kitty-graphics terminal (Ghostty, Kitty, WezTerm)
+k7 record > demo.tape                    # record an interactive shell session (`--shell zsh`, `-o demo.tape`)
 k7 demo.tape -o demo.mp4                 # override outputs (.gif .mp4 .webm .png .txt dir/)
 k7 demo.tape --set Frame=gnome --set Background=ocean   # override any Set
 k7 - < demo.tape                         # read the tape from stdin
@@ -78,6 +80,30 @@ k7 settings | themes | frames | backgrounds   # list options
 ```
 
 Inline previews scale to fit the terminal while preserving the aspect ratio. Resize the terminal to make live playback larger, even while paused.
+
+## Examples
+
+Every example below is a self-contained `.tape` in [`examples/`](examples/) — click any title to view the tape or re-record it with `k7 examples/<name>.tape`.
+
+### [Quickstart](examples/quickstart.tape) — cell-based `Columns` / `Rows` sizing & Catppuccin Mocha
+
+<img src="public/examples/quickstart.gif" width="720" alt="Quickstart example with Set Columns, Set Rows, and Catppuccin Mocha">
+
+### [Zoom & Captions](examples/zoom-and-caption.tape) — focus pull with subtitle overlay
+
+<img src="public/examples/zoom-and-caption.gif" width="720" alt="Zoom and Caption example">
+
+### [3D Tilt & Live Resize](examples/tilt-and-resize.tape) — perspective tilt and live PTY reflow
+
+<img src="public/examples/tilt-and-resize.gif" width="720" alt="3D Tilt and Live Resize example">
+
+### [Scrollback](examples/scrollback.tape) — smooth `ScrollUp` / `ScrollDown` through history
+
+<img src="public/examples/scrollback.gif" width="720" alt="ScrollUp and ScrollDown example">
+
+### [MacBook Device Frame](examples/macbook.tape) — `Set Device "macbook"` static PNG
+
+<img src="public/examples/macbook.png" width="720" alt="MacBook device bezel example">
 
 ## Frames
 
@@ -156,7 +182,7 @@ Static `Set Tilt`, `Set Zoom`, and `Set Caption` also work with `k7 preview`.
 
 ## Tape compatibility
 
-These VHS commands are supported: `Output`, `Require`, `Set`, `Env`, `Type`, `Sleep`, `Hide`, `Show`, `Wait[+Line|+Screen]`, `Screenshot`, `Copy`, `Paste`, `Source`, every key (`Enter`, `Ctrl+C`, `Alt+.`, `Shift+Tab`, …), and the `WindowBar`, `MarginFill`, `BorderRadius` and `LoopOffset` settings.
+These VHS commands are supported: `Output`, `Require`, `Set`, `Env`, `Type`, `Sleep`, `Hide`, `Show`, `Wait[+Line|+Screen]`, `ScrollUp`, `ScrollDown`, `Screenshot`, `Copy`, `Paste`, `Source`, every key (`Enter`, `Ctrl+C`, `Alt+.`, `Shift+Tab`, …), and the `Columns`, `Rows`, `WindowBar`, `MarginFill`, `BorderRadius` and `LoopOffset` settings, plus `k7 record`.
 
 Additions:
 - Commands: `Zoom`, `Tilt`, `Caption`, `Resize`
