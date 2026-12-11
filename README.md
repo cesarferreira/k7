@@ -77,6 +77,8 @@ k7 validate *.tape                       # parse-check without running
 k7 settings | themes | frames | backgrounds   # list options
 ```
 
+Inline previews scale to fit the terminal while preserving the aspect ratio. Resize the terminal to make live playback larger, even while paused.
+
 ## Frames
 
 | Frame | Look |

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- Scale `--preview` to fit the terminal and refit live playback when the window is resized.
+
 ## [0.1.0] - 2026-12-11
 
 ### 🚀 Features

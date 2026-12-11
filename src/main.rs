@@ -49,7 +49,7 @@ struct Opts {
     #[arg(short, long = "set", value_name = "KEY=VALUE", global = true)]
     set: Vec<String>,
 
-    /// Preview the rendered tape directly in a Kitty-graphics-compatible terminal
+    /// Fit the rendered preview to a Kitty-graphics-compatible terminal window
     #[arg(long, global = true)]
     preview: bool,
 

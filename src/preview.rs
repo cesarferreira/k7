@@ -20,7 +20,7 @@ pub fn show_still(png: &[u8], img_w: u32, img_h: u32) -> Result<()> {
         bail!("--preview requires an interactive terminal (stdout is not a TTY)");
     }
     let term = terminal_size();
-    let (cols, rows) = fit_cells(img_w, img_h, term, 0);
+    let (cols, rows) = fit_cells(img_w, img_h, term);
     write_kitty_png(&mut out, png, IMAGE_ID, cols, rows, false)?;
     // Move past the image placement so the next shell prompt lands below it.
     write!(out, "\r\n")?;
@@ -56,12 +56,18 @@ pub fn play_recording(rec: &Recording, renderer: &mut Renderer, s: &Settings) ->
     let mut pos: usize = 0;
     let mut paused = false;
     let mut last_sent: Option<usize> = None;
+    let mut term = terminal_size();
     let mut last_tick = Instant::now();
     let total_secs = total as f32 / (s.framerate as f32 * s.playback_speed);
 
     loop {
-        let term = terminal_size();
-        let (cols, rows) = fit_cells(s.width, s.height, term, 2);
+        let size = terminal_size();
+        if size != term {
+            term = size;
+            write!(out, "\x1b[2J")?;
+            last_sent = None;
+        }
+        let (cols, rows) = fit_cells(s.width, s.height, term);
         let i = order[pos];
         let snap_idx = rec.frames[i];
         let blink =
@@ -89,15 +95,20 @@ pub fn play_recording(rec: &Recording, renderer: &mut Renderer, s: &Settings) ->
             last_sent = Some(src_idx);
         }
 
-        // Draw compact status line below the image.
-        let status_row = rows.saturating_add(2).min(term.rows);
-        let cur_secs = (pos + 1) as f32 / (s.framerate as f32 * s.playback_speed);
-        let state = if paused { "PAUSED " } else { "PLAYING" };
-        write!(
-            out,
-            "\x1b[{status_row};1H\x1b[2K\x1b[2mk7 preview · {state} · {cur_secs:>4.1}s / {total_secs:.1}s ({}/{total}) · [space] pause  [←/→] step  [r] restart  [q] quit\x1b[0m",
-            pos + 1
-        )?;
+        if rows < term.rows {
+            let status_row = rows + 1;
+            let width = usize::from(term.cols.saturating_sub(1));
+            let cur_secs = (pos + 1) as f32 / (s.framerate as f32 * s.playback_speed);
+            let state = if paused { "PAUSED " } else { "PLAYING" };
+            let status = format!(
+                "k7 preview | {state} | {cur_secs:>4.1}s / {total_secs:.1}s ({}/{total}) | [Space] pause [h/l] step [r] restart [q] quit",
+                pos + 1
+            );
+            write!(
+                out,
+                "\x1b[{status_row};1H\x1b[2K\x1b[2m{status:.width$}\x1b[0m"
+            )?;
+        }
         out.flush()?;
 
         // Wait until next frame or user keypress.
@@ -180,7 +191,7 @@ pub fn write_kitty_png<W: Write>(
     Ok(())
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct TermSize {
     cols: u16,
     rows: u16,
@@ -188,9 +199,9 @@ struct TermSize {
     ypixel: u16,
 }
 
-fn fit_cells(img_w: u32, img_h: u32, term: TermSize, reserve_rows: u16) -> (u16, u16) {
+fn fit_cells(img_w: u32, img_h: u32, term: TermSize) -> (u16, u16) {
     let max_cols = term.cols.max(1) as f64;
-    let max_rows = term.rows.saturating_sub(reserve_rows).max(1) as f64;
+    let max_rows = term.rows.saturating_sub(1).max(1) as f64;
 
     // Derive cell pixel dimensions when reported, otherwise assume 1:2 cell aspect.
     let (cell_w, cell_h) = if term.xpixel > 0 && term.ypixel > 0 && term.cols > 0 && term.rows > 0 {
@@ -204,9 +215,7 @@ fn fit_cells(img_w: u32, img_h: u32, term: TermSize, reserve_rows: u16) -> (u16,
 
     let avail_w = max_cols * cell_w;
     let avail_h = max_rows * cell_h;
-    let scale = (avail_w / img_w.max(1) as f64)
-        .min(avail_h / img_h.max(1) as f64)
-        .min(1.0);
+    let scale = (avail_w / img_w.max(1) as f64).min(avail_h / img_h.max(1) as f64);
     let cols = ((img_w as f64 * scale) / cell_w)
         .round()
         .clamp(1.0, max_cols) as u16;
@@ -423,17 +432,16 @@ mod tests {
     }
 
     #[test]
-    fn fit_cells_preserves_aspect_and_bounds() {
+    fn fit_cells_fills_the_available_area_at_any_source_size() {
         let term = TermSize {
             cols: 120,
             rows: 40,
             xpixel: 1200,
             ypixel: 800,
         };
-        let (c, r) = fit_cells(1040, 640, term, 2);
-        assert!(c <= 120);
-        assert!(r <= 38);
-        assert!(c > 0 && r > 0);
+        assert_eq!(fit_cells(400, 200, term), (120, 30));
+        assert_eq!(fit_cells(2400, 1200, term), (120, 30));
+        assert_eq!(fit_cells(200, 400, term), (39, 39));
     }
 
     #[test]
