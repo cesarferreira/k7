@@ -328,3 +328,120 @@ fn compare_composes_two_tapes_to_png() {
     );
     assert!(std::fs::metadata(&out_png).unwrap().len() > 1000);
 }
+
+#[test]
+fn svg_cast_native_gif_and_check_workflow() {
+    let dir = tmp("v04_outputs");
+    let tape = dir.join("demo.tape");
+    let gif = dir.join("demo.gif");
+    let svg = dir.join("demo.svg");
+    let cast = dir.join("demo.cast");
+    let txt = dir.join("demo.txt");
+    let from_cast = dir.join("from_cast.png");
+
+    std::fs::write(
+        &tape,
+        format!(
+            r#"
+Output "{}"
+Output "{}"
+Output "{}"
+Output "{}"
+Set Shell "bash"
+Set Width 480
+Set Height 240
+Set Framerate 15
+Set TypingSpeed 5ms
+Set HumanTyping on
+Set SmoothCursor on
+Set WindowOpacity 0.9
+Set BackdropBlur 8
+Set Frame "macos"
+Set Background "Sonoma"
+TitleCard@200ms "k7 v0.4" "smoke test"
+Type "echo v04_ok"
+Enter
+Wait
+Sleep 150ms
+"#,
+            gif.display(),
+            svg.display(),
+            cast.display(),
+            txt.display()
+        ),
+    )
+    .unwrap();
+
+    // Force pure-Rust GIF encoder (no ffmpeg needed for GIF)
+    let res = bin()
+        .env("K7_NATIVE_GIF", "1")
+        .arg(&tape)
+        .arg("-q")
+        .output()
+        .unwrap();
+    assert!(
+        res.status.success(),
+        "record failed: {}",
+        String::from_utf8_lossy(&res.stderr)
+    );
+
+    let gif_bytes = std::fs::read(&gif).unwrap();
+    assert!(gif_bytes.starts_with(b"GIF89a"), "expected GIF89a header");
+    let svg_str = std::fs::read_to_string(&svg).unwrap();
+    assert!(svg_str.starts_with("<svg ") && svg_str.contains("v04_ok"));
+    let cast_str = std::fs::read_to_string(&cast).unwrap();
+    assert!(cast_str.contains("\"version\":2"));
+
+    // Re-render .cast directly into a PNG
+    let res = bin()
+        .arg(&cast)
+        .args(["-o"])
+        .arg(&from_cast)
+        .arg("-q")
+        .output()
+        .unwrap();
+    assert!(
+        res.status.success(),
+        "cast render failed: {}",
+        String::from_utf8_lossy(&res.stderr)
+    );
+    assert!(std::fs::metadata(&from_cast).unwrap().len() > 1000);
+
+    // `k7 check` should fail if a committed text output is stale, and pass after --update
+    let check_tape = dir.join("check.tape");
+    let check_txt = dir.join("check.txt");
+    std::fs::write(
+        &check_tape,
+        format!(
+            "Output \"{}\"\nSet Shell \"bash\"\nSet Width 360\nSet Height 180\nSet Framerate 15\nSet TypingSpeed 5ms\nHide\nType \"export PS1='$ '\" \nEnter\nSleep 100ms\nType \"clear\"\nEnter\nSleep 100ms\nShow\nType \"echo stable_check\"\nEnter\nSleep 150ms\n",
+            check_txt.display()
+        ),
+    )
+    .unwrap();
+    std::fs::write(&check_txt, "stale content\n").unwrap();
+
+    let fail = bin()
+        .args(["check"])
+        .arg(&check_tape)
+        .arg("-q")
+        .output()
+        .unwrap();
+    assert!(!fail.status.success(), "expected stale check to fail");
+
+    let upd = bin()
+        .args(["check", "--update"])
+        .arg(&check_tape)
+        .arg("-q")
+        .output()
+        .unwrap();
+    assert!(
+        upd.status.success(),
+        "update failed: {}",
+        String::from_utf8_lossy(&upd.stderr)
+    );
+    assert!(
+        std::fs::read_to_string(&check_txt)
+            .unwrap()
+            .contains("stable_check")
+    );
+}

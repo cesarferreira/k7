@@ -21,10 +21,15 @@
 
 ## Install
 
-Requires [Rust](https://rustup.rs) **1.100+** and `~/.cargo/bin` on your `PATH`.
-
 ```bash
+# Cargo
 cargo install k7
+
+# Prebuilt binaries via cargo-binstall (Linux, macOS arm64/x64, Windows)
+cargo binstall k7
+
+# GitHub Action (in CI workflows)
+# uses: cesarferreira/k7@v0.4.0
 ```
 
 Verify:
@@ -84,8 +89,14 @@ k7 demo.tape --optimize
 # Re-record automatically whenever demo.tape changes
 k7 watch demo.tape
 
-# Interactive live studio (cycle themes, frames, devices, tilt & zoom)
-k7 studio [demo.tape]
+# Interactive live studio (pass a .tape or .cast to scrub timeline & drop keyframes)
+k7 studio [demo.tape|session.cast]
+
+# Render an asciinema v2 .cast recording directly into GIF/MP4/SVG/PNG
+k7 session.cast -o demo.gif
+
+# CI freshness check (re-record and verify committed outputs; --update refreshes)
+k7 check demo.tape
 
 # Record two tapes in parallel and compose side by side
 k7 compare a.tape b.tape -o diff.gif
@@ -93,8 +104,8 @@ k7 compare a.tape b.tape -o diff.gif
 # Record an interactive shell session (`--shell zsh`, `-o demo.tape`)
 k7 record > demo.tape
 
-# Override outputs (.gif .mp4 .webm .png .txt .srt .vtt .chapters dir/)
-k7 demo.tape -o demo.mp4
+# Override outputs (.gif .mp4 .webm .svg .cast .png .txt .srt .vtt .chapters dir/)
+k7 demo.tape -o demo.svg
 
 # Override any Set from the command line
 k7 demo.tape --set Frame=gnome --set Background=ocean
@@ -322,14 +333,14 @@ Set Optimize on
 These VHS commands are supported: `Output`, `Require`, `Set`, `Env`, `Type`, `Sleep`, `Hide`, `Show`, `Wait[+Line|+Screen]`, `ScrollUp`, `ScrollDown`, `Screenshot`, `Copy`, `Paste`, `Source`, every key (`Enter`, `Ctrl+C`, `Alt+.`, `Shift+Tab`, …), and the `Columns`, `Rows`, `WindowBar`, `MarginFill`, `BorderRadius` and `LoopOffset` settings, plus `k7 record`.
 
 Additions:
-- Commands: `Zoom`, `Tilt`, `Caption`, `Resize`, `Highlight` (`Spotlight`)
-- Settings: `Frame`, `Title`, `Background`, `Device`, `Backdrop`, `Easing`, `Transition`, `Zoom`, `Tilt`, `Caption`, `CaptionPosition`, `CaptionSize`, `CaptionColor`, `CaptionBackground`, `Highlight`, `Keystrokes`, `KeystrokesPosition`, `Watermark`, `WatermarkPosition`, `WatermarkOpacity`, `Sound`, `Optimize`
-- Subcommands: `k7 watch`, `k7 compare`, `k7 studio` (`k7 preview --interactive`)
-- Outputs: `.srt`, `.vtt`, `.chapters` / `.chapters.txt`
+- Commands: `Zoom`, `Tilt`, `Caption`, `Resize`, `Highlight` (`Spotlight`), `TitleCard`, `OutroCard`
+- Settings: `Frame`, `Title`, `Background`, `Device`, `Backdrop`, `Easing`, `Transition`, `Zoom`, `Tilt`, `Caption`, `CaptionPosition`, `CaptionSize`, `CaptionColor`, `CaptionBackground`, `Highlight`, `Keystrokes`, `KeystrokesPosition`, `Watermark`, `WatermarkPosition`, `WatermarkOpacity`, `Sound`, `Optimize`, `WindowOpacity`, `BackdropBlur`, `AnimatedBackground`, `HumanTyping`, `SmoothCursor`, `AutoZoom`, `Ligatures`
+- Subcommands: `k7 watch`, `k7 compare`, `k7 studio` (timeline scrubber + keyframe editor), `k7 check`
+- Formats & rendering: animated `.svg`, asciinema v2 `.cast` import & export, pure-Rust GIF fallback (no `ffmpeg` required for GIF/SVG/PNG), `rayon` parallel frame rendering, color emoji & OpenType ligatures, `.srt`, `.vtt`, `.chapters`
 
 ## Requirements
 
-- `ffmpeg` on `PATH` for GIF, MP4 and WebM. PNG, `.txt` and frame directories don't need it.
+- `ffmpeg` on `PATH` for MP4 and WebM (and recommended for optimised GIFs; GIF automatically falls back to a built-in pure-Rust encoder when `ffmpeg` is absent). SVG, PNG, `.cast`, `.txt` and frame directories never need `ffmpeg`.
 - A monospace font. The default is JetBrains Mono, falling back to any installed monospace font. Pin one with `Set FontFamily "/path/Font.ttf"`.
 - `bash`, `zsh`, `fish` or `sh`. Each starts without your rc files and with a `> ` prompt.
 

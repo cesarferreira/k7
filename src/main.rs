@@ -1,27 +1,16 @@
-mod audio;
-mod background;
-mod compare;
-mod effects;
-mod encode;
-mod font;
-mod frame;
-mod preview;
-mod record;
-mod render;
-mod runner;
-mod settings;
-mod tape;
-mod theme;
-
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{Parser, Subcommand};
-use render::Renderer;
-use settings::Settings;
+use k7::{
+    background, build_settings, cast, compare, effects, encode, frame, preview, record,
+    render::Renderer,
+    runner, settings,
+    tape::{Command, Tape},
+    theme,
+};
 use std::io::{IsTerminal, Read};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
-use tape::{Command, Tape};
 
 const SKILL: &str = include_str!("../skills/k7/SKILL.md");
 
@@ -81,6 +70,14 @@ enum Cmd {
     Validate {
         #[arg(required = true)]
         tapes: Vec<PathBuf>,
+    },
+    /// Run tapes in CI/check mode to verify commands & Waits succeed (optionally updating outputs)
+    Check {
+        #[arg(required = true)]
+        tapes: Vec<PathBuf>,
+        /// Also write declared Output files when checks pass
+        #[arg(long)]
+        update: bool,
     },
     /// Render a still of the look (frame, background, theme, device) with sample output; no shell is run
     Preview {
@@ -198,6 +195,22 @@ fn real_main() -> Result<()> {
             }
             Ok(())
         }
+        Some(Cmd::Check { tapes, update }) => {
+            let mut failed = 0;
+            for t in &tapes {
+                match check_tape(t, update, opts, &log) {
+                    Ok(()) => log(&format!("pass {}", t.display())),
+                    Err(e) => {
+                        failed += 1;
+                        eprintln!("FAIL {}: {e:#}", t.display());
+                    }
+                }
+            }
+            if failed > 0 {
+                bail!("{failed} tape(s) failed check");
+            }
+            Ok(())
+        }
         Some(Cmd::Preview { tape, interactive }) => {
             if interactive {
                 let (t, base) = match tape.as_deref() {
@@ -210,14 +223,35 @@ fn real_main() -> Result<()> {
                 preview(tape.as_deref(), opts, &log)
             }
         }
-        Some(Cmd::Studio { tape }) => {
-            let (t, base) = match tape.as_deref() {
-                Some(p) => load(p)?,
-                None => (Tape { commands: vec![] }, PathBuf::from(".")),
-            };
-            let settings = build_settings(&t, &opts.set, &base)?;
-            preview::interactive(settings, &base, PREVIEW)
-        }
+        Some(Cmd::Studio { tape }) => match tape {
+            None => {
+                let settings =
+                    build_settings(&Tape { commands: vec![] }, &opts.set, Path::new("."))?;
+                preview::interactive(settings, Path::new("."), PREVIEW)
+            }
+            Some(path) if is_cast(&path) => {
+                let base = path.parent().unwrap_or(Path::new(".")).to_path_buf();
+                let mut settings = build_settings(&Tape { commands: vec![] }, &opts.set, &base)?;
+                let hdr = cast::read_header(&path)?;
+                if !settings.width_set && settings.columns.is_none() {
+                    settings.columns = Some(hdr.width.max(10));
+                }
+                if !settings.height_set && settings.rows.is_none() {
+                    settings.rows = Some(hdr.height.max(2));
+                }
+                let renderer = Renderer::new(&settings, &base)?;
+                let rec = cast::load_cast(&path, &settings, &renderer)?;
+                preview::studio_timeline(rec, settings, &base)
+            }
+            Some(path) => {
+                let (t, base) = load(&path)?;
+                let settings = build_settings(&t, &opts.set, &base)?;
+                let mut renderer = Renderer::new(&settings, &base)?;
+                log(&format!("recording {} for studio...", path.display()));
+                let rec = runner::run(&t, &settings, &mut renderer, &log)?;
+                preview::studio_timeline(rec, settings, &base)
+            }
+        },
         Some(Cmd::Watch { tape }) => watch(&tape, opts, &log),
         Some(Cmd::Compare { left, right, gap }) => compare::run(compare::CompareOpts {
             left,
@@ -389,25 +423,134 @@ fn load(path: &Path) -> Result<(Tape, PathBuf)> {
     Ok((Tape::load(path)?, base))
 }
 
-fn build_settings(tape: &Tape, overrides: &[String], base: &Path) -> Result<Settings> {
-    let mut s = Settings::default();
-    for (line, cmd) in &tape.commands {
-        if let Command::Set(k, v) = cmd {
-            s.apply(k, v).with_context(|| format!("line {line}"))?;
+fn check_tape(path: &Path, update: bool, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
+    let (tape, base) = load(path)?;
+    let mut settings = build_settings(&tape, &opts.set, &base)?;
+    if opts.optimize {
+        settings.optimize = true;
+    }
+    let mut renderer = Renderer::new(&settings, &base)?;
+    let rec = runner::run(&tape, &settings, &mut renderer, &|_| {})?;
+    let mut outputs = opts.output.clone();
+    if outputs.is_empty() {
+        outputs = tape
+            .commands
+            .iter()
+            .filter_map(|(_, c)| {
+                if let Command::Output(p) = c {
+                    Some(p.clone())
+                } else {
+                    None
+                }
+            })
+            .collect();
+    }
+    if update {
+        if !outputs.is_empty() {
+            encode::write_outputs(&rec, &mut renderer, &outputs, &settings, &base, log)?;
+        }
+    } else {
+        for o in &outputs {
+            let p = if o.is_absolute() {
+                o.clone()
+            } else {
+                base.join(o)
+            };
+            if !p.exists() {
+                bail!("missing output {} (run `k7 check --update`)", o.display());
+            }
+            if matches!(encode::kind_of(o)?, encode::Kind::Text) {
+                let existing = std::fs::read_to_string(&p)
+                    .with_context(|| format!("reading {}", p.display()))?;
+                let last_text = rec
+                    .snapshots
+                    .last()
+                    .map(|s| s.contents())
+                    .unwrap_or_default();
+                let last_line = last_text
+                    .lines()
+                    .rev()
+                    .find(|l| !l.trim().is_empty())
+                    .unwrap_or("")
+                    .trim();
+                if !last_line.is_empty() && !existing.contains(last_line) {
+                    bail!(
+                        "output {} is out of date (run `k7 check --update`)",
+                        o.display()
+                    );
+                }
+            }
         }
     }
-    for o in overrides {
+    Ok(())
+}
+
+fn is_cast(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("cast"))
+}
+
+fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
+    let base = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("."));
+    let header = cast::read_header(path)?;
+    let mut settings = settings::Settings::default();
+    if header.width > 0 {
+        settings.columns = Some(header.width);
+    }
+    if header.height > 0 {
+        settings.rows = Some(header.height);
+    }
+    if let Some(title) = header.title {
+        settings.title = title;
+    }
+    for o in &opts.set {
         let (k, v) = o
             .split_once('=')
             .ok_or_else(|| anyhow!("--set expects KEY=VALUE, got `{o}`"))?;
-        s.apply(k.trim(), v).with_context(|| format!("--set {o}"))?;
+        settings
+            .apply(k.trim(), v)
+            .with_context(|| format!("--set {o}"))?;
     }
-    // Resolve file-backed settings now so errors surface before recording.
-    frame::Frame::load(&s.frame, base)?;
-    if let Some(b) = &s.background {
-        background::Background::parse(b, base)?;
+    if opts.optimize {
+        settings.optimize = true;
     }
-    Ok(s)
+    let mut outputs = opts.output.clone();
+    if outputs.is_empty() && !opts.preview {
+        outputs.push(path.with_extension("gif"));
+    }
+    for o in &outputs {
+        encode::kind_of(o)?;
+    }
+    let mut renderer = Renderer::new(&settings, &base)?;
+    log(&format!(
+        "importing {} ({}x{} px, {}x{} cells, {} {}px)",
+        path.display(),
+        renderer.layout.width,
+        renderer.layout.height,
+        renderer.layout.cols,
+        renderer.layout.rows,
+        renderer.font_name(),
+        settings.font_size
+    ));
+    let rec = cast::load_cast(path, &settings, &renderer)?;
+    log(&format!(
+        "loaded {} frames ({:.1}s), {} distinct",
+        rec.frames.len(),
+        rec.frames.len() as f32 / settings.framerate as f32,
+        rec.snapshots.len()
+    ));
+    if !outputs.is_empty() {
+        encode::write_outputs(&rec, &mut renderer, &outputs, &settings, &base, log)?;
+    }
+    if opts.preview {
+        preview::play_recording(&rec, &mut renderer, &settings)?;
+    }
+    Ok(())
 }
 
 fn with_preview_progress<T>(
@@ -446,6 +589,9 @@ fn with_preview_progress<T>(
 }
 
 fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
+    if is_cast(path) {
+        return record_cast(path, opts, log);
+    }
     let (tape, base) = load(path)?;
     let mut settings = build_settings(&tape, &opts.set, &base)?;
     if opts.optimize {
@@ -565,6 +711,7 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
             effects::HighlightSpec::Rows { start, end } => Some((start as f32, end as f32, 1.0)),
         },
         keystrokes: Vec::new(),
+        ..Default::default()
     };
     let pix = renderer.render_with_effects(p.screen(), true, &fx);
     if opts.preview {

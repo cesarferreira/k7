@@ -62,15 +62,16 @@ Sleep 2s
 | `Tilt[@500ms] pitch yaw [roll]` / `Tilt reset` | 3D perspective tilt of the window in degrees (`-60..60`, non-blocking). |
 | `Highlight[@350ms] "row 3..5"` / `Highlight reset` | Dim all rows outside the spotlight range (alias: `Spotlight`). |
 | `Caption[@3s] "text"` / `Caption ""` | Show an on-screen caption pill (fades in/out; optional `@duration` auto-dismisses; exports to `.srt`/`.vtt`/`.chapters`). |
+| `TitleCard[@2s] "Title" ["Sub"]` / `OutroCard` | Full-canvas faded title or outro card overlay. |
 | `Resize[@400ms] W H` / `Resize WxH` / `Resize reset` | Resize the terminal window inside the canvas and send `SIGWINCH` to the PTY. |
-| `Set Key value` | Settings: run `k7 settings`. Includes `Keystrokes`, `Watermark`, `Sound` (`mechanical`/`thock`/`soft`/`.wav`), and `Optimize`. |
+| `Set Key value` | Settings: run `k7 settings`. Includes `Keystrokes`, `Watermark`, `Sound`, `Optimize`, `WindowOpacity`, `BackdropBlur`, `AnimatedBackground`, `HumanTyping`, `SmoothCursor`, `AutoZoom`, and `Ligatures`. |
 
 ## Look
 
 - **Frames:** `none` `minimal` `macos` `macos-seamless` `macos-light` `rings` `windows` `gnome`. For a custom frame, run `k7 frames macos > my.toml`, edit the colours, bar height and buttons, then `Set Frame "my.toml"` (resolved relative to the tape).
 - **Backgrounds:** a preset (`k7 backgrounds`), `"#1e1e2e"`, a gradient `"#ff0080 #7928ca"`, or an image path (cover-fit).
 - **Device:** `macbook`, `ipad`, `iphone`, or `browser`. Without a `Background` it defaults to `sonoma`. `Set Backdrop` colours the area around the device.
-- **Workflows:** `k7 watch demo.tape` re-records on save, `k7 studio [demo.tape]` opens an interactive live style picker, `k7 compare a.tape b.tape -o out.gif` composes two tapes side by side, and `--optimize` shrinks GIFs.
+- **Workflows:** `k7 watch demo.tape` re-records on save, `k7 studio [demo.tape|session.cast]` opens an interactive timeline scrubber & keyframe editor (or live style picker with no file), `k7 check demo.tape` verifies committed outputs in CI, `k7 compare a.tape b.tape -o out.gif` composes two tapes side by side, and `.svg` / `.cast` outputs + `.cast` inputs are supported natively.
 - Pair `macos-light` or `paper` with a light theme such as `GitHub Light` or `Catppuccin Latte`.
 - `--set Key=Value` on the command line overrides the tape, which is handy for one tape rendered in several looks. `-o file` replaces the tape's outputs.
 

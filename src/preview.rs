@@ -85,6 +85,7 @@ pub fn interactive(mut settings: Settings, base_dir: &Path, sample: &str) -> Res
                         }
                     },
                     keystrokes: Vec::new(),
+                    ..Default::default()
                 };
                 let pix = renderer.render_with_effects(p.screen(), true, &fx);
                 let png = pix.encode_png()?;
@@ -180,9 +181,21 @@ pub fn interactive(mut settings: Settings, base_dir: &Path, sample: &str) -> Res
                     settings.zoom.scale = (settings.zoom.scale - 0.15).max(1.0);
                     dirty = true;
                 }
+                b'g' | b'G' => {
+                    if settings.window_opacity < 0.99 {
+                        settings.window_opacity = 1.0;
+                        settings.backdrop_blur = 0.0;
+                    } else {
+                        settings.window_opacity = 0.85;
+                        settings.backdrop_blur = 16.0;
+                    }
+                    dirty = true;
+                }
                 b'r' | b'R' => {
                     settings.tilt = crate::effects::TiltAngles::default();
                     settings.zoom = crate::effects::ZoomSpec::default();
+                    settings.window_opacity = 1.0;
+                    settings.backdrop_blur = 0.0;
                     dirty = true;
                 }
                 _ => {}
@@ -204,6 +217,12 @@ pub fn interactive(mut settings: Settings, base_dir: &Path, sample: &str) -> Res
         if devices[dev_idx] != "none" {
             println!("Set Device \"{}\"", devices[dev_idx]);
         }
+        if settings.window_opacity < 0.99 {
+            println!("Set WindowOpacity {:.2}", settings.window_opacity);
+            if settings.backdrop_blur > 0.0 {
+                println!("Set BackdropBlur {:.0}", settings.backdrop_blur);
+            }
+        }
         if !settings.tilt.is_zero() {
             println!(
                 "Set Tilt \"{:.0} {:.0}\"",
@@ -212,6 +231,426 @@ pub fn interactive(mut settings: Settings, base_dir: &Path, sample: &str) -> Res
         }
         if (settings.zoom.scale - 1.0).abs() > 0.01 {
             println!("Set Zoom \"{:.2}\"", settings.zoom.scale);
+        }
+    }
+    Ok(())
+}
+
+/// A user-placed keyframe inside `k7 studio <tape|cast>`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum StudioKeyframe {
+    Zoom {
+        frame: usize,
+        scale: f32,
+        focus: crate::effects::ZoomFocus,
+    },
+    Tilt {
+        frame: usize,
+        angles: crate::effects::TiltAngles,
+    },
+    Highlight {
+        frame: usize,
+        spec: crate::effects::HighlightSpec,
+    },
+    Caption {
+        frame: usize,
+        text: String,
+    },
+}
+
+impl StudioKeyframe {
+    pub fn frame(&self) -> usize {
+        match self {
+            Self::Zoom { frame, .. }
+            | Self::Tilt { frame, .. }
+            | Self::Highlight { frame, .. }
+            | Self::Caption { frame, .. } => *frame,
+        }
+    }
+
+    pub fn to_tape_command(&self) -> String {
+        match self {
+            Self::Zoom { scale, focus, .. } => {
+                if (*scale - 1.0).abs() < 0.01 {
+                    "Zoom@400ms 1.0".into()
+                } else {
+                    let f = match focus {
+                        crate::effects::ZoomFocus::Cursor => " cursor",
+                        crate::effects::ZoomFocus::Center => "",
+                        _ => "",
+                    };
+                    format!("Zoom@400ms {scale:.2}{f}")
+                }
+            }
+            Self::Tilt { angles, .. } => {
+                if angles.is_zero() {
+                    "Tilt@400ms 0 0".into()
+                } else {
+                    format!("Tilt@400ms {:.0} {:.0}", angles.pitch, angles.yaw)
+                }
+            }
+            Self::Highlight { spec, .. } => match spec {
+                crate::effects::HighlightSpec::None => "Highlight@300ms none".into(),
+                crate::effects::HighlightSpec::Rows { start, end } => {
+                    format!("Highlight@300ms {}-{}", start + 1, end + 1)
+                }
+            },
+            Self::Caption { text, .. } => format!("Caption@2s \"{text}\""),
+        }
+    }
+}
+
+/// Format a visual ASCII/Unicode scrubber bar with playhead `●` and keyframe markers `◆`.
+pub fn build_scrubber_bar(
+    width: usize,
+    frame: usize,
+    total: usize,
+    keyframes: &[StudioKeyframe],
+) -> String {
+    let w = width.max(8);
+    let max_idx = total.saturating_sub(1).max(1);
+    let pos = (frame * (w - 1)) / max_idx;
+    let mut marks = vec![false; w];
+    for kf in keyframes {
+        let m = (kf.frame().min(max_idx) * (w - 1)) / max_idx;
+        marks[m] = true;
+    }
+    let mut bar = String::with_capacity(w + 2);
+    bar.push('[');
+    for (i, &has_mark) in marks.iter().enumerate() {
+        if i == pos {
+            bar.push('●');
+        } else if has_mark {
+            bar.push('◆');
+        } else if i < pos {
+            bar.push('━');
+        } else {
+            bar.push('─');
+        }
+    }
+    bar.push(']');
+    bar
+}
+
+/// Rebuild a `Timeline` by layering user-dropped `StudioKeyframe`s onto the base timeline.
+fn rebuild_timeline(
+    base: &crate::effects::Timeline,
+    keyframes: &[StudioKeyframe],
+    fps: u32,
+) -> crate::effects::Timeline {
+    let mut tl = base.clone();
+    let mut sorted = keyframes.to_vec();
+    sorted.sort_by_key(StudioKeyframe::frame);
+    let dur = ((fps as f32) * 0.4).round().max(1.0) as usize;
+    let cap_dur = (fps as usize) * 2;
+    for kf in sorted {
+        match kf {
+            StudioKeyframe::Zoom {
+                frame,
+                scale,
+                focus,
+            } => tl.push_zoom(
+                frame,
+                dur,
+                crate::effects::ZoomSpec { scale, focus },
+                crate::effects::Easing::EaseInOut,
+            ),
+            StudioKeyframe::Tilt { frame, angles } => {
+                tl.push_tilt(frame, dur, angles, crate::effects::Easing::EaseInOut)
+            }
+            StudioKeyframe::Highlight { frame, spec } => {
+                tl.push_highlight(frame, dur, spec, crate::effects::Easing::EaseInOut)
+            }
+            StudioKeyframe::Caption { frame, text } => tl.push_caption(frame, text, Some(cap_dur)),
+        }
+    }
+    tl
+}
+
+/// Interactive timeline scrubber & keyframe editor (`k7 studio <tape|cast>`).
+pub fn studio_timeline(
+    recording: Recording,
+    mut settings: Settings,
+    base_dir: &Path,
+) -> Result<()> {
+    let mut out = std::io::stdout().lock();
+    if !out.is_terminal() {
+        bail!("studio timeline requires an interactive terminal (stdout is not a TTY)");
+    }
+    if recording.frames.is_empty() {
+        bail!("recording has no frames");
+    }
+
+    let themes: Vec<&'static str> = theme::names().collect();
+    let frames_list: Vec<&'static str> = frame::BUILTIN.iter().map(|(n, _)| *n).collect();
+    let mut bgs: Vec<Option<&'static str>> = vec![None];
+    bgs.extend(background::PRESETS.iter().map(|p| Some(p.name)));
+    let devices = Device::ALL;
+
+    let mut theme_idx = 0usize;
+    let mut frame_idx = frames_list
+        .iter()
+        .position(|f| f.eq_ignore_ascii_case(&settings.frame))
+        .unwrap_or(0);
+    let mut bg_idx = settings
+        .background
+        .as_deref()
+        .and_then(|b| {
+            bgs.iter()
+                .position(|x| x.is_some_and(|n| n.eq_ignore_ascii_case(b)))
+        })
+        .unwrap_or(0);
+    let mut dev_idx = devices
+        .iter()
+        .position(|d| *d == settings.device.name())
+        .unwrap_or(0);
+
+    let total = recording.frames.len();
+    let fps = settings.framerate.max(1);
+    let blink_half = (fps as usize / 2).max(1);
+    let frame_period = Duration::from_secs_f64(1.0 / (fps as f64 * settings.playback_speed as f64));
+
+    let mut cur_frame = 0usize;
+    let mut playing = false;
+    let mut last_tick = Instant::now();
+    let mut keyframes: Vec<StudioKeyframe> = Vec::new();
+    let mut zoom_preset = 0usize;
+    let mut tilt_preset = 0usize;
+    let mut renderer = Renderer::new(&settings, base_dir)?;
+    let mut timeline = recording.timeline.clone();
+    let mut dirty = true;
+    let mut export_tape = false;
+    let mut last_term = terminal_size();
+
+    let _guard = TerminalGuard::enter(&mut out)?;
+
+    loop {
+        let term = terminal_size();
+        if term != last_term {
+            last_term = term;
+            dirty = true;
+        }
+        if playing && last_tick.elapsed() >= frame_period {
+            cur_frame = (cur_frame + 1) % total;
+            last_tick = Instant::now();
+            dirty = true;
+        }
+
+        if dirty {
+            let snap_idx = recording.frames[cur_frame] as usize;
+            let cursor_on = !settings.cursor_blink || (cur_frame / blink_half).is_multiple_of(2);
+            let fx = timeline.evaluate(cur_frame);
+            let pix = renderer.render_with_effects(&recording.snapshots[snap_idx], cursor_on, &fx);
+            let png = pix.encode_png()?;
+            let (cols, rows) = fit_cells(renderer.layout.width, renderer.layout.height, term);
+            write!(out, "\x1b[2J\x1b[H")?;
+            write_kitty_png(&mut out, &png, IMAGE_ID, cols, rows, true)?;
+
+            let status_row = term.rows.max(2);
+            let bar_row = status_row.saturating_sub(1).max(1);
+            let cur_s = cur_frame as f64 / fps as f64;
+            let tot_s = total as f64 / fps as f64;
+            let bar_w = (term.cols as usize).saturating_sub(36).clamp(12, 64);
+            let bar = build_scrubber_bar(bar_w, cur_frame, total, &keyframes);
+            let state_icon = if playing { "▶" } else { "⏸" };
+            write!(
+                out,
+                "\x1b[{bar_row};1H\x1b[2K {state_icon} {bar} {cur_s:05.2}s/{tot_s:05.2}s  kf:{}",
+                keyframes.len()
+            )?;
+            write!(
+                out,
+                "\x1b[{status_row};1H\x1b[2K\x1b[2m [space] play  [h/l] scrub  [z] zoom  [p] tilt  [m] highlight  [c] caption  [u] undo  [t/f/b/d/g] style  [w] export  [q] quit\x1b[0m",
+            )?;
+            out.flush()?;
+            dirty = false;
+        }
+
+        if let Some(byte) = poll_raw_byte(Duration::from_millis(20)) {
+            match byte {
+                b'q' | b'Q' | 0x03 | 0x1b => break,
+                b'w' | b'W' => {
+                    export_tape = true;
+                    break;
+                }
+                b' ' => {
+                    playing = !playing;
+                    last_tick = Instant::now();
+                    dirty = true;
+                }
+                b'h' | b'[' => {
+                    playing = false;
+                    cur_frame = cur_frame.saturating_sub(1);
+                    dirty = true;
+                }
+                b'l' | b']' => {
+                    playing = false;
+                    cur_frame = (cur_frame + 1).min(total - 1);
+                    dirty = true;
+                }
+                b'H' => {
+                    playing = false;
+                    cur_frame = cur_frame.saturating_sub(fps as usize);
+                    dirty = true;
+                }
+                b'L' => {
+                    playing = false;
+                    cur_frame = (cur_frame + fps as usize).min(total - 1);
+                    dirty = true;
+                }
+                b'0' => {
+                    playing = false;
+                    cur_frame = 0;
+                    dirty = true;
+                }
+                b'$' => {
+                    playing = false;
+                    cur_frame = total - 1;
+                    dirty = true;
+                }
+                b'z' => {
+                    zoom_preset = (zoom_preset + 1) % 3;
+                    let (scale, focus) = match zoom_preset {
+                        1 => (1.35, crate::effects::ZoomFocus::Cursor),
+                        2 => (1.70, crate::effects::ZoomFocus::Cursor),
+                        _ => (1.0, crate::effects::ZoomFocus::Center),
+                    };
+                    keyframes.push(StudioKeyframe::Zoom {
+                        frame: cur_frame,
+                        scale,
+                        focus,
+                    });
+                    timeline = rebuild_timeline(&recording.timeline, &keyframes, fps);
+                    dirty = true;
+                }
+                b'p' => {
+                    tilt_preset = (tilt_preset + 1) % 3;
+                    let angles = match tilt_preset {
+                        1 => crate::effects::TiltAngles {
+                            pitch: 6.0,
+                            yaw: -12.0,
+                            roll: 0.0,
+                        },
+                        2 => crate::effects::TiltAngles {
+                            pitch: 6.0,
+                            yaw: 12.0,
+                            roll: 0.0,
+                        },
+                        _ => crate::effects::TiltAngles::default(),
+                    };
+                    keyframes.push(StudioKeyframe::Tilt {
+                        frame: cur_frame,
+                        angles,
+                    });
+                    timeline = rebuild_timeline(&recording.timeline, &keyframes, fps);
+                    dirty = true;
+                }
+                b'm' => {
+                    let snap_idx = recording.frames[cur_frame] as usize;
+                    let (crow, _) = recording.snapshots[snap_idx].cursor_position();
+                    let start = crow.saturating_sub(1);
+                    let end = crow.saturating_add(1);
+                    keyframes.push(StudioKeyframe::Highlight {
+                        frame: cur_frame,
+                        spec: crate::effects::HighlightSpec::Rows { start, end },
+                    });
+                    timeline = rebuild_timeline(&recording.timeline, &keyframes, fps);
+                    dirty = true;
+                }
+                b'c' => {
+                    let sec = cur_frame as f64 / fps as f64;
+                    keyframes.push(StudioKeyframe::Caption {
+                        frame: cur_frame,
+                        text: format!("Step at {sec:.1}s"),
+                    });
+                    timeline = rebuild_timeline(&recording.timeline, &keyframes, fps);
+                    dirty = true;
+                }
+                b'u' | b'U' => {
+                    if keyframes.pop().is_some() {
+                        timeline = rebuild_timeline(&recording.timeline, &keyframes, fps);
+                        dirty = true;
+                    }
+                }
+                b't' => {
+                    theme_idx = (theme_idx + 1) % themes.len();
+                    let _ = settings.apply("Theme", themes[theme_idx]);
+                    if let Ok(r) = Renderer::new(&settings, base_dir) {
+                        renderer = r;
+                    }
+                    dirty = true;
+                }
+                b'f' => {
+                    frame_idx = (frame_idx + 1) % frames_list.len();
+                    settings.frame = frames_list[frame_idx].into();
+                    if let Ok(r) = Renderer::new(&settings, base_dir) {
+                        renderer = r;
+                    }
+                    dirty = true;
+                }
+                b'b' => {
+                    bg_idx = (bg_idx + 1) % bgs.len();
+                    settings.background = bgs[bg_idx].map(String::from);
+                    if let Ok(r) = Renderer::new(&settings, base_dir) {
+                        renderer = r;
+                    }
+                    dirty = true;
+                }
+                b'd' => {
+                    dev_idx = (dev_idx + 1) % devices.len();
+                    let _ = settings.apply("Device", devices[dev_idx]);
+                    if let Ok(r) = Renderer::new(&settings, base_dir) {
+                        renderer = r;
+                    }
+                    dirty = true;
+                }
+                b'g' => {
+                    if settings.window_opacity < 0.99 {
+                        settings.window_opacity = 1.0;
+                        settings.backdrop_blur = 0.0;
+                    } else {
+                        settings.window_opacity = 0.85;
+                        settings.backdrop_blur = 16.0;
+                    }
+                    if let Ok(r) = Renderer::new(&settings, base_dir) {
+                        renderer = r;
+                    }
+                    dirty = true;
+                }
+                _ => {}
+            }
+        }
+    }
+
+    drop(_guard);
+    drop(out);
+
+    if export_tape {
+        println!("Set Theme \"{}\"", themes[theme_idx]);
+        if frames_list[frame_idx] != "none" {
+            println!("Set Frame \"{}\"", frames_list[frame_idx]);
+        }
+        if let Some(bg) = bgs[bg_idx] {
+            println!("Set Background \"{bg}\"");
+        }
+        if devices[dev_idx] != "none" {
+            println!("Set Device \"{}\"", devices[dev_idx]);
+        }
+        if settings.window_opacity < 0.99 {
+            println!("Set WindowOpacity {:.2}", settings.window_opacity);
+            if settings.backdrop_blur > 0.0 {
+                println!("Set BackdropBlur {:.0}", settings.backdrop_blur);
+            }
+        }
+        if !keyframes.is_empty() {
+            println!("\n# Keyframes dropped in k7 studio:");
+            let mut sorted = keyframes;
+            sorted.sort_by_key(StudioKeyframe::frame);
+            for kf in &sorted {
+                let sec = kf.frame() as f64 / fps as f64;
+                println!("# @ {sec:.2}s");
+                println!("{}", kf.to_tape_command());
+            }
         }
     }
     Ok(())
@@ -680,5 +1119,34 @@ mod tests {
         assert_eq!(parse_key(b"r"), Some(Key::Restart));
         assert_eq!(parse_key(b"\x1b[C"), Some(Key::Next));
         assert_eq!(parse_key(b"\x1b[D"), Some(Key::Prev));
+    }
+
+    #[test]
+    fn studio_scrubber_and_keyframe_export() {
+        let kfs = vec![
+            StudioKeyframe::Zoom {
+                frame: 5,
+                scale: 1.35,
+                focus: crate::effects::ZoomFocus::Cursor,
+            },
+            StudioKeyframe::Tilt {
+                frame: 10,
+                angles: crate::effects::TiltAngles {
+                    pitch: 6.0,
+                    yaw: -12.0,
+                    roll: 0.0,
+                },
+            },
+            StudioKeyframe::Caption {
+                frame: 15,
+                text: "Demo".into(),
+            },
+        ];
+        let bar = build_scrubber_bar(20, 0, 20, &kfs);
+        assert!(bar.starts_with("[●"));
+        assert!(bar.contains('◆'));
+        assert_eq!(kfs[0].to_tape_command(), "Zoom@400ms 1.35 cursor");
+        assert_eq!(kfs[1].to_tape_command(), "Tilt@400ms 6 -12");
+        assert_eq!(kfs[2].to_tape_command(), "Caption@2s \"Demo\"");
     }
 }

@@ -49,21 +49,27 @@ pub struct Layout {
     pub rows: u16,
 }
 
+#[derive(Clone)]
 enum Watermark {
     Text(String),
     Image(Pixmap),
 }
 
+#[derive(Clone)]
 pub struct Renderer {
     pub layout: Layout,
     base: Pixmap,
     bg_layer: Pixmap,
+    background_spec: Option<Background>,
     screen_mask: Option<Mask>,
     notch: Option<Bounds>,
     frame: Frame,
     title: String,
     padding: f32,
     has_margin: bool,
+    window_opacity: f32,
+    backdrop_blur: f32,
+    ligatures: bool,
     caption_position: CaptionPosition,
     caption_size: f32,
     caption_color: Rgba,
@@ -408,12 +414,16 @@ impl Renderer {
             layout: layout.clone(),
             base,
             bg_layer,
+            background_spec: background,
             screen_mask,
             notch,
             frame,
             title: s.title.clone(),
             padding: pad,
             has_margin,
+            window_opacity: s.window_opacity,
+            backdrop_blur: s.backdrop_blur,
+            ligatures: s.ligatures,
             caption_position: s.caption_position,
             caption_size: s.caption_size,
             caption_color: s.caption_color,
@@ -437,6 +447,18 @@ impl Renderer {
 
     pub fn font_name(&self) -> &str {
         self.fonts.family_name()
+    }
+
+    pub fn theme(&self) -> &Theme {
+        &self.theme
+    }
+
+    pub fn frame(&self) -> &Frame {
+        &self.frame
+    }
+
+    pub fn title(&self) -> &str {
+        &self.title
     }
 
     /// Clamp a requested Resize window size to fit within the screen area.
@@ -515,18 +537,23 @@ impl Renderer {
             }
         }
 
-        fill(pm, &body, self.theme.bg, None);
+        let win_alpha = (self.window_opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
+        if self.backdrop_blur > 0.0 && win_alpha < 255 {
+            blur_backdrop_in_region(pm, win, l.radius, self.backdrop_blur);
+        }
+        fill(pm, &body, self.theme.bg.with_alpha(win_alpha), None);
         if l.bar_height > 0.0
             && let Some(bc) = col(&f.bar_color)?
         {
             let mask = path_mask(pm.width(), pm.height(), &body);
+            let bar_a = ((bc.3 as f32) * self.window_opacity.clamp(0.0, 1.0)).round() as u8;
             fill_bounds(
                 pm,
                 Bounds {
                     h: l.bar_height,
                     ..win
                 },
-                bc,
+                bc.with_alpha(bar_a),
                 Some(&mask),
             );
         }
@@ -689,7 +716,8 @@ impl Renderer {
         self.render_with_effects(screen, cursor_on, &FrameEffects::default())
     }
 
-    /// Render one terminal frame with Zoom, 3D Tilt, Resize, and Caption effects.
+    /// Render one terminal frame with Zoom, 3D Tilt, Resize, Caption, Card,
+    /// AnimatedBackground, and SmoothCursor effects.
     pub fn render_with_effects(
         &mut self,
         screen: &vt100::Screen,
@@ -699,7 +727,7 @@ impl Renderer {
         if fx.is_identity() {
             let mut pm = self.base.clone();
             let l = self.layout.clone();
-            self.draw_cells(&mut pm, &l, screen, cursor_on);
+            self.draw_cells(&mut pm, &l, screen, cursor_on, None);
             self.draw_watermark(&mut pm);
             return pm;
         }
@@ -707,6 +735,28 @@ impl Renderer {
         let active_layout = match fx.window_size {
             Some((w, h)) => self.layout_for_window(w, h),
             None => self.layout.clone(),
+        };
+
+        let animated_bg = if fx.bg_phase.abs() >= 1e-3
+            && let Some(bg) = &self.background_spec
+        {
+            let s = self.layout.screen;
+            bg.render_animated(s.w.round() as u32, s.h.round() as u32, fx.bg_phase)
+                .ok()
+                .map(|bg_pm| {
+                    let mut canvas = self.bg_layer.clone();
+                    canvas.draw_pixmap(
+                        s.x.round() as i32,
+                        s.y.round() as i32,
+                        bg_pm.as_ref(),
+                        &PixmapPaint::default(),
+                        Transform::identity(),
+                        self.screen_mask.as_ref(),
+                    );
+                    canvas
+                })
+        } else {
+            None
         };
 
         let mut pm = if !fx.tilt.is_zero() {
@@ -734,23 +784,29 @@ impl Renderer {
                 ..active_layout.clone()
             };
             let _ = self.draw_window(&mut win_pm, &local, false);
-            self.draw_cells(&mut win_pm, &local, screen, cursor_on);
+            self.draw_cells(&mut win_pm, &local, screen, cursor_on, fx.cursor_pos);
             if let Some((sr, er, alpha)) = fx.highlight {
                 self.draw_highlight(&mut win_pm, &local, sr, er, alpha);
             }
-            let mut canvas = self.bg_layer.clone();
+            let mut canvas = animated_bg.unwrap_or_else(|| self.bg_layer.clone());
             self.composite_tilted(&mut canvas, &win_pm, win, fx.tilt);
             if let Some(notch) = self.notch {
                 draw_notch(&mut canvas, notch);
             }
             canvas
-        } else if fx.window_size.is_some() {
-            let mut canvas = self.bg_layer.clone();
+        } else if fx.window_size.is_some() || animated_bg.is_some() {
+            let mut canvas = animated_bg.unwrap_or_else(|| self.bg_layer.clone());
             let has_room = self.has_margin
                 || active_layout.window.w < active_layout.screen.w - 1.0
                 || active_layout.window.h < active_layout.screen.h - 1.0;
             let _ = self.draw_window(&mut canvas, &active_layout, has_room);
-            self.draw_cells(&mut canvas, &active_layout, screen, cursor_on);
+            self.draw_cells(
+                &mut canvas,
+                &active_layout,
+                screen,
+                cursor_on,
+                fx.cursor_pos,
+            );
             if let Some((sr, er, alpha)) = fx.highlight {
                 self.draw_highlight(&mut canvas, &active_layout, sr, er, alpha);
             }
@@ -760,7 +816,13 @@ impl Renderer {
             canvas
         } else {
             let mut canvas = self.base.clone();
-            self.draw_cells(&mut canvas, &active_layout, screen, cursor_on);
+            self.draw_cells(
+                &mut canvas,
+                &active_layout,
+                screen,
+                cursor_on,
+                fx.cursor_pos,
+            );
             if let Some((sr, er, alpha)) = fx.highlight {
                 self.draw_highlight(&mut canvas, &active_layout, sr, er, alpha);
             }
@@ -789,25 +851,42 @@ impl Renderer {
 
         self.draw_watermark(&mut pm);
 
+        if let Some(card) = &fx.card
+            && card.alpha > 0.005
+        {
+            self.draw_card(&mut pm, card);
+        }
+
         pm
     }
 
-    fn draw_cells(&mut self, pm: &mut Pixmap, l: &Layout, screen: &vt100::Screen, cursor_on: bool) {
+    fn draw_cells(
+        &mut self,
+        pm: &mut Pixmap,
+        l: &Layout,
+        screen: &vt100::Screen,
+        cursor_on: bool,
+        smooth_cursor: Option<(f32, f32)>,
+    ) {
         let (rows, cols) = screen.size();
         let rows = rows.get().min(l.rows);
         let cols = cols.get().min(l.cols);
         let (crow, ccol) = screen.cursor_position();
         let show_cursor = cursor_on && !screen.hide_cursor();
+        let use_smooth = show_cursor && smooth_cursor.is_some();
         let x_at = |c: u16| (l.term_x + c as f32 * l.cell_w).round() as i32;
 
         for row in 0..rows {
             let y0 = (l.term_y + row as f32 * l.cell_h).round() as i32;
             let y1 = (l.term_y + (row + 1) as f32 * l.cell_h).round() as i32;
-            for col in 0..cols {
+            let mut col = 0u16;
+            while col < cols {
                 let Some(cell) = screen.cell(row, col) else {
+                    col += 1;
                     continue;
                 };
                 if cell.is_wide_continuation() {
+                    col += 1;
                     continue;
                 }
                 let span = if cell.is_wide() { 2 } else { 1 };
@@ -826,7 +905,7 @@ impl Renderer {
                 if cell.dim() {
                     fg = fg.mix(bg, 0.45);
                 }
-                let is_cursor = show_cursor && row == crow && col == ccol;
+                let is_cursor = show_cursor && !use_smooth && row == crow && col == ccol;
                 let style = screen.cursor_style();
                 use vt100::CursorStyle as CS;
                 let block =
@@ -838,6 +917,65 @@ impl Renderer {
                 if bg != self.theme.bg {
                     fill_px(pm, x0, y0, x1, y1, bg);
                 }
+
+                // Try 3-char or 2-char OpenType coding ligatures (e.g. ->, =>, !=, ===)
+                if self.ligatures
+                    && !is_cursor
+                    && span == 1
+                    && cell.has_contents()
+                    && let Some(ch0) = cell.contents().chars().next()
+                    && cell.contents().len() == 1
+                    && is_ligature_starter(ch0)
+                {
+                    let variant = Variant {
+                        bold: cell.bold(),
+                        italic: cell.italic(),
+                    };
+                    let mut matched = 0u16;
+                    for len in [3u16, 2u16] {
+                        if col + len > cols {
+                            continue;
+                        }
+                        let mut seq = String::with_capacity(len as usize);
+                        let mut same_style = true;
+                        for k in 0..len {
+                            let Some(nc) = screen.cell(row, col + k) else {
+                                same_style = false;
+                                break;
+                            };
+                            if !nc.has_contents()
+                                || nc.is_wide()
+                                || nc.is_wide_continuation()
+                                || nc.contents().len() != 1
+                                || nc.fgcolor() != cell.fgcolor()
+                                || nc.bgcolor() != cell.bgcolor()
+                                || nc.bold() != cell.bold()
+                                || nc.italic() != cell.italic()
+                                || nc.inverse() != cell.inverse()
+                                || (show_cursor && !use_smooth && row == crow && col + k == ccol)
+                            {
+                                same_style = false;
+                                break;
+                            }
+                            seq.push_str(nc.contents());
+                        }
+                        if same_style
+                            && is_common_ligature(&seq)
+                            && let Some(g) = self.fonts.ligature(&seq, variant)
+                        {
+                            let gx = x0 + g.left;
+                            let gy = y0 + l.baseline as i32 + g.top;
+                            self.blit(pm, gx, gy, g.width, g.height, &g.coverage, fg);
+                            matched = len;
+                            break;
+                        }
+                    }
+                    if matched > 0 {
+                        col += matched;
+                        continue;
+                    }
+                }
+
                 if cell.has_contents() {
                     let text = cell.contents();
                     let variant = Variant {
@@ -863,6 +1001,47 @@ impl Renderer {
                         }
                         _ => fill_px(pm, x0, y0, x0 + t, y1, self.theme.cursor),
                     }
+                }
+                col += span;
+            }
+        }
+
+        // Smoothly interpolated cursor overlay
+        if let Some((sr, sc)) = smooth_cursor
+            && show_cursor
+        {
+            let cx = l.term_x + sc * l.cell_w;
+            let cy = l.term_y + sr * l.cell_h;
+            let style = screen.cursor_style();
+            use vt100::CursorStyle as CS;
+            let t = (self.fonts.size / 11.0).round().max(2.0);
+            match style {
+                CS::Default | CS::BlinkBlock | CS::SteadyBlock => {
+                    let b = Bounds {
+                        x: cx,
+                        y: cy,
+                        w: l.cell_w,
+                        h: l.cell_h,
+                    };
+                    fill(pm, &rrect(b, 2.0), self.theme.cursor.with_alpha(180), None);
+                }
+                CS::BlinkUnderline | CS::SteadyUnderline => {
+                    let b = Bounds {
+                        x: cx,
+                        y: cy + l.cell_h - t,
+                        w: l.cell_w,
+                        h: t,
+                    };
+                    fill(pm, &rrect(b, 1.0), self.theme.cursor, None);
+                }
+                _ => {
+                    let b = Bounds {
+                        x: cx,
+                        y: cy,
+                        w: t,
+                        h: l.cell_h,
+                    };
+                    fill(pm, &rrect(b, 1.0), self.theme.cursor, None);
                 }
             }
         }
@@ -1326,6 +1505,122 @@ impl Renderer {
         }
     }
 
+    fn draw_card(&mut self, pm: &mut Pixmap, card: &crate::effects::CardState) {
+        let alpha = card.alpha.clamp(0.0, 1.0);
+        let (pw, ph) = (pm.width() as f32, pm.height() as f32);
+        let bg = self.theme.bg.with_alpha((235.0 * alpha).round() as u8);
+        fill(
+            pm,
+            &rrect(
+                Bounds {
+                    x: 0.0,
+                    y: 0.0,
+                    w: pw,
+                    h: ph,
+                },
+                0.0,
+            ),
+            bg,
+            None,
+        );
+        let title_size = (ph * 0.075).clamp(24.0, 56.0);
+        let sub_size = (title_size * 0.52).clamp(14.0, 28.0);
+        let font_bold = self.fonts.ui_font(true);
+        let font_reg = self.fonts.ui_font(false);
+        let title_w: f32 = card
+            .title
+            .chars()
+            .map(|c| font_bold.metrics(c, title_size).advance_width)
+            .sum();
+        let lm_t = font_bold.horizontal_line_metrics(title_size);
+        let title_h = lm_t.map(|m| m.ascent - m.descent).unwrap_or(title_size);
+        let has_sub = card.subtitle.as_deref().is_some_and(|s| !s.is_empty());
+        let cy = if has_sub { ph * 0.45 } else { ph * 0.5 };
+        let fg = self.theme.fg.with_alpha((255.0 * alpha).round() as u8);
+        let accent = self.theme.cursor.with_alpha((230.0 * alpha).round() as u8);
+
+        // Centered title
+        let mut pen = (pw - title_w) / 2.0;
+        let baseline = cy + title_h * 0.3;
+        for c in card.title.chars() {
+            let (m, cov) = font_bold.rasterize(c, title_size);
+            let gx = (pen + m.xmin as f32).round() as i32;
+            let gy = (baseline - (m.ymin + m.height as i32) as f32).round() as i32;
+            self.blit(pm, gx, gy, m.width, m.height, &cov, fg);
+            pen += m.advance_width;
+        }
+
+        // Subtle accent rule
+        let rule_w = (title_w * 0.45).clamp(60.0, 220.0);
+        let rule_y = baseline + title_size * 0.35;
+        fill(
+            pm,
+            &rrect(
+                Bounds {
+                    x: (pw - rule_w) / 2.0,
+                    y: rule_y,
+                    w: rule_w,
+                    h: 3.0,
+                },
+                1.5,
+            ),
+            accent,
+            None,
+        );
+
+        // Optional subtitle
+        if let Some(sub) = &card.subtitle
+            && !sub.is_empty()
+        {
+            let sub_w: f32 = sub
+                .chars()
+                .map(|c| font_reg.metrics(c, sub_size).advance_width)
+                .sum();
+            let sub_fg = self
+                .theme
+                .fg
+                .mix(self.theme.bg, 0.3)
+                .with_alpha((230.0 * alpha).round() as u8);
+            let mut spen = (pw - sub_w) / 2.0;
+            let sbase = rule_y + sub_size * 1.55;
+            for c in sub.chars() {
+                let (m, cov) = font_reg.rasterize(c, sub_size);
+                let gx = (spen + m.xmin as f32).round() as i32;
+                let gy = (sbase - (m.ymin + m.height as i32) as f32).round() as i32;
+                self.blit(pm, gx, gy, m.width, m.height, &cov, sub_fg);
+                spen += m.advance_width;
+            }
+        }
+    }
+
+    fn blit_rgba(&self, pm: &mut Pixmap, x: i32, y: i32, w: usize, h: usize, rgba: &[u8]) {
+        let (pw, ph) = (pm.width() as i32, pm.height() as i32);
+        let data = pm.data_mut();
+        for gy in 0..h as i32 {
+            let py = y + gy;
+            if py < 0 || py >= ph {
+                continue;
+            }
+            for gx in 0..w as i32 {
+                let px = x + gx;
+                if px < 0 || px >= pw {
+                    continue;
+                }
+                let si = ((gy as usize) * w + gx as usize) * 4;
+                if si + 3 >= rgba.len() {
+                    continue;
+                }
+                let a = rgba[si + 3] as u32;
+                if a == 0 {
+                    continue;
+                }
+                let c = Rgba(rgba[si], rgba[si + 1], rgba[si + 2], 255);
+                let di = ((py * pw + px) * 4) as usize;
+                blend(&mut data[di..di + 4], c, a);
+            }
+        }
+    }
+
     fn draw_char(&mut self, pm: &mut Pixmap, ch: char, v: Variant, x0: i32, y0: i32, fg: Rgba) {
         let g = self.fonts.glyph(ch, v);
         if g.width == 0 {
@@ -1333,7 +1628,11 @@ impl Renderer {
         }
         let gx = x0 + g.left;
         let gy = y0 + self.layout.baseline as i32 + g.top;
-        self.blit(pm, gx, gy, g.width, g.height, &g.coverage, fg);
+        if let Some(rgba) = &g.color_rgba {
+            self.blit_rgba(pm, gx, gy, g.width, g.height, rgba);
+        } else {
+            self.blit(pm, gx, gy, g.width, g.height, &g.coverage, fg);
+        }
     }
 
     /// Pixel-perfect box drawing and block elements so TUIs connect cleanly
@@ -2006,6 +2305,71 @@ fn draw_browser(pm: &mut Pixmap, fonts: &mut Fonts, title: &str) -> Device_ {
     }
 }
 
+fn is_ligature_starter(c: char) -> bool {
+    matches!(c, '-' | '=' | '!' | '<' | '>' | ':' | '|' | '.')
+}
+
+fn is_common_ligature(seq: &str) -> bool {
+    matches!(
+        seq,
+        "->" | "=>" | "!=" | "==" | "<=" | ">=" | "::" | "<-" | "|>" | "===" | "!==" | "..."
+    )
+}
+
+/// Apply a frosted-glass separable blur to the background pixels inside `win`
+/// (clipped to the rounded rect with `radius`).
+fn blur_backdrop_in_region(pm: &mut Pixmap, win: Bounds, radius: f32, blur_radius: f32) {
+    let (pw, ph) = (pm.width() as usize, pm.height() as usize);
+    let x0 = (win.x.floor() as i32).clamp(0, pw as i32) as usize;
+    let y0 = (win.y.floor() as i32).clamp(0, ph as i32) as usize;
+    let x1 = ((win.x + win.w).ceil() as i32).clamp(0, pw as i32) as usize;
+    let y1 = ((win.y + win.h).ceil() as i32).clamp(0, ph as i32) as usize;
+    let rw = x1.saturating_sub(x0);
+    let rh = y1.saturating_sub(y0);
+    if rw == 0 || rh == 0 {
+        return;
+    }
+
+    let mut ch = [
+        vec![0.0f32; rw * rh],
+        vec![0.0f32; rw * rh],
+        vec![0.0f32; rw * rh],
+    ];
+    let data = pm.data();
+    for y in 0..rh {
+        for x in 0..rw {
+            let si = ((y0 + y) * pw + (x0 + x)) * 4;
+            let di = y * rw + x;
+            ch[0][di] = data[si] as f32 / 255.0;
+            ch[1][di] = data[si + 1] as f32 / 255.0;
+            ch[2][di] = data[si + 2] as f32 / 255.0;
+        }
+    }
+    for c in &mut ch {
+        blur(c, rw, rh, blur_radius);
+    }
+
+    let mask = path_mask(pm.width(), pm.height(), &rrect(win, radius));
+    let mdata = mask.data();
+    let dst = pm.data_mut();
+    for y in 0..rh {
+        for x in 0..rw {
+            let pi = (y0 + y) * pw + (x0 + x);
+            let ma = mdata[pi] as f32 / 255.0;
+            if ma <= 0.0 {
+                continue;
+            }
+            let di = y * rw + x;
+            let o = pi * 4;
+            dst[o] = ((dst[o] as f32) * (1.0 - ma) + (ch[0][di] * 255.0) * ma).round() as u8;
+            dst[o + 1] =
+                ((dst[o + 1] as f32) * (1.0 - ma) + (ch[1][di] * 255.0) * ma).round() as u8;
+            dst[o + 2] =
+                ((dst[o + 2] as f32) * (1.0 - ma) + (ch[2][di] * 255.0) * ma).round() as u8;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2170,5 +2534,47 @@ mod tests {
         assert_eq!(r.layout.rows, 24);
         assert_eq!(r.layout.width % 2, 0);
         assert_eq!(r.layout.height % 2, 0);
+    }
+
+    #[test]
+    fn glassmorphism_card_animated_bg_and_smooth_cursor_render() {
+        let mut r = renderer(&[
+            ("Frame", "macos"),
+            ("Background", "Sonoma"),
+            ("WindowOpacity", "0.82"),
+            ("BackdropBlur", "12"),
+        ]);
+        let mut p = vt100::Parser::new(
+            std::num::NonZeroU16::new(r.layout.rows).unwrap(),
+            std::num::NonZeroU16::new(r.layout.cols).unwrap(),
+            0,
+        );
+        p.process(b"let f = |x| x -> y;\r\n");
+
+        let base = r.render_with_effects(p.screen(), true, &FrameEffects::default());
+        let anim = r.render_with_effects(
+            p.screen(),
+            true,
+            &FrameEffects {
+                bg_phase: 1.5,
+                cursor_pos: Some((0.5, 4.5)),
+                ..Default::default()
+            },
+        );
+        assert_ne!(base.data(), anim.data());
+
+        let with_card = r.render_with_effects(
+            p.screen(),
+            true,
+            &FrameEffects {
+                card: Some(crate::effects::CardState {
+                    title: "k7 v0.4".into(),
+                    subtitle: Some("Terminal Recorder".into()),
+                    alpha: 1.0,
+                }),
+                ..Default::default()
+            },
+        );
+        assert_ne!(base.data(), with_card.data());
     }
 }

@@ -59,6 +59,11 @@ pub enum Command {
         spec: HighlightSpec,
         duration: Option<Duration>,
     },
+    Card {
+        title: String,
+        subtitle: Option<String>,
+        duration: Duration,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -517,6 +522,19 @@ impl Parser {
                     duration: speed,
                 })
             }
+            "TitleCard" | "OutroCard" => {
+                let title = self.string()?;
+                let subtitle = if self.at_eol() {
+                    None
+                } else {
+                    Some(self.string()?)
+                };
+                one(Command::Card {
+                    title,
+                    subtitle,
+                    duration: speed.unwrap_or(Duration::from_secs(2)),
+                })
+            }
             "Source" => {
                 let path = base.join(self.value()?);
                 let src = std::fs::read_to_string(&path)
@@ -846,6 +864,39 @@ Resize reset
             Command::ScrollDown {
                 speed: Some(Duration::from_millis(50)),
                 count: 4
+            }
+        );
+    }
+
+    #[test]
+    fn parses_cards_and_v04_settings() {
+        let src = r#"
+Set WindowOpacity 0.85
+Set BackdropBlur 16
+Set AnimatedBackground on
+Set HumanTyping on
+Set SmoothCursor on
+Set AutoZoom on
+Set Ligatures off
+TitleCard@1500ms "Hello k7" "v0.4 release"
+OutroCard "Thanks!"
+"#;
+        let t = Tape::parse(src).unwrap();
+        let c: Vec<_> = t.commands.into_iter().map(|(_, c)| c).collect();
+        assert_eq!(
+            c[7],
+            Command::Card {
+                title: "Hello k7".into(),
+                subtitle: Some("v0.4 release".into()),
+                duration: Duration::from_millis(1500),
+            }
+        );
+        assert_eq!(
+            c[8],
+            Command::Card {
+                title: "Thanks!".into(),
+                subtitle: None,
+                duration: Duration::from_secs(2),
             }
         );
     }

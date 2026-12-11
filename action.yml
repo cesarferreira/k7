@@ -1,0 +1,69 @@
+name: "k7 — Record & Check Terminal Demos"
+description: "Run k7 on .tape scripts in CI to render terminal GIFs/MP4s/SVGs or verify demos against regressions."
+branding:
+  icon: "film"
+  color: "purple"
+
+inputs:
+  tapes:
+    description: "Space-separated list of .tape files to record or check"
+    required: true
+  mode:
+    description: "Mode: record | check | validate"
+    required: false
+    default: "check"
+  version:
+    description: "k7 release version (e.g. v0.4.0 or latest)"
+    required: false
+    default: "latest"
+  args:
+    description: "Extra CLI arguments passed to k7 (e.g. --optimize --set Frame=macos)"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install k7
+      shell: bash
+      run: |
+        set -euo pipefail
+        OS="$(uname -s)"
+        ARCH="$(uname -m)"
+        case "$OS-$ARCH" in
+          Linux-x86_64)  TARGET="x86_64-unknown-linux-gnu" ;;
+          Linux-aarch64) TARGET="aarch64-unknown-linux-gnu" ;;
+          Darwin-arm64)  TARGET="aarch64-apple-darwin" ;;
+          Darwin-x86_64) TARGET="x86_64-apple-darwin" ;;
+          *) echo "Unsupported platform: $OS-$ARCH" >&2; exit 1 ;;
+        esac
+        if [ "${{ inputs.version }}" = "latest" ]; then
+          URL="https://github.com/cesarferreira/k7/releases/latest/download/k7-${TARGET}.tar.gz"
+        else
+          URL="https://github.com/cesarferreira/k7/releases/download/${{ inputs.version }}/k7-${TARGET}.tar.gz"
+        fi
+        mkdir -p "$HOME/.local/bin"
+        curl -fsSL "$URL" | tar -xz -C "$HOME/.local/bin"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+    - name: Run k7
+      shell: bash
+      run: |
+        set -euo pipefail
+        case "${{ inputs.mode }}" in
+          validate)
+            k7 validate ${{ inputs.args }} ${{ inputs.tapes }}
+            ;;
+          check)
+            k7 check ${{ inputs.args }} ${{ inputs.tapes }}
+            ;;
+          record)
+            for tape in ${{ inputs.tapes }}; do
+              k7 "$tape" ${{ inputs.args }}
+            done
+            ;;
+          *)
+            echo "Unknown mode: ${{ inputs.mode }} (expected record | check | validate)" >&2
+            exit 1
+            ;;
+        esac
