@@ -36,9 +36,14 @@ k7 --help
 ## Quick start
 
 ```bash
-k7 new demo            # writes demo.tape
-k7 record > demo.tape  # record an interactive shell session into a tape (or `-o demo.tape`)
-k7 demo.tape           # records demo.gif
+# Write a starter demo.tape
+k7 new demo
+
+# Record an interactive shell session into a tape (or `-o demo.tape`)
+k7 record > demo.tape
+
+# Render demo.gif
+k7 demo.tape
 ```
 
 ```tape
@@ -47,7 +52,8 @@ Output demo.mp4
 
 Set Width 1200
 Set Height 640
-Set Theme "Catppuccin Mocha"       # or "auto" to match your live terminal palette (`k7 themes detect` exports it as JSON)
+# Or "auto" to match your live terminal palette (`k7 themes detect` exports it as JSON)
+Set Theme "Catppuccin Mocha"
 Set Frame "macos"
 Set Title "demo"
 Set Background "sonoma"
@@ -69,18 +75,41 @@ Sleep 2s
 ## Options
 
 ```bash
-k7 demo.tape --preview                   # play live in a Kitty-graphics terminal (Ghostty, Kitty, WezTerm)
-k7 demo.tape --optimize                  # smaller GIFs (capped palette, bayer dither, optional gifsicle pass)
-k7 watch demo.tape                       # re-record automatically whenever demo.tape changes
-k7 studio [demo.tape]                    # interactive live studio (cycle themes, frames, devices, tilt & zoom)
-k7 compare a.tape b.tape -o diff.gif     # record two tapes in parallel and compose side by side
-k7 record > demo.tape                    # record an interactive shell session (`--shell zsh`, `-o demo.tape`)
-k7 demo.tape -o demo.mp4                 # override outputs (.gif .mp4 .webm .png .txt .srt .vtt .chapters dir/)
-k7 demo.tape --set Frame=gnome --set Background=ocean   # override any Set
-k7 - < demo.tape                         # read the tape from stdin
-k7 preview --set Device=macbook          # still of the look in <1s, no shell (add --preview to show inline)
-k7 validate *.tape                       # parse-check without running
-k7 settings | themes | frames | backgrounds   # list options
+# Play live in a Kitty-graphics terminal (Ghostty, Kitty, WezTerm)
+k7 demo.tape --preview
+
+# Smaller GIFs (capped palette, bayer dither, optional gifsicle pass)
+k7 demo.tape --optimize
+
+# Re-record automatically whenever demo.tape changes
+k7 watch demo.tape
+
+# Interactive live studio (cycle themes, frames, devices, tilt & zoom)
+k7 studio [demo.tape]
+
+# Record two tapes in parallel and compose side by side
+k7 compare a.tape b.tape -o diff.gif
+
+# Record an interactive shell session (`--shell zsh`, `-o demo.tape`)
+k7 record > demo.tape
+
+# Override outputs (.gif .mp4 .webm .png .txt .srt .vtt .chapters dir/)
+k7 demo.tape -o demo.mp4
+
+# Override any Set from the command line
+k7 demo.tape --set Frame=gnome --set Background=ocean
+
+# Read the tape from stdin
+k7 - < demo.tape
+
+# Still of the look in <1s, no shell (add --preview to show inline)
+k7 preview --set Device=macbook
+
+# Parse-check without running
+k7 validate *.tape
+
+# List built-in options
+k7 settings | themes | frames | backgrounds
 ```
 
 Inline previews scale to fit the terminal while preserving the aspect ratio. Resize the terminal to make live playback larger, even while paused.
@@ -149,12 +178,19 @@ Set Frame "my-frame.toml"
 ## Backgrounds and devices
 
 ```tape
-Set Background "sonoma"            # sonoma ventura ocean sunset forest aurora graphite paper
-Set Background "#1e1e2e"           # solid
-Set Background "#ff0080 #7928ca"   # gradient
-Set Background "wallpaper.jpg"     # image, cover-fit
-Set Device "macbook"               # none | macbook | ipad | iphone | browser
-Set Backdrop "#ffffff"             # color around the device
+# Built-in presets: sonoma, ventura, ocean, sunset, forest, aurora, graphite, paper
+Set Background "sonoma"
+# Solid hex color
+Set Background "#1e1e2e"
+# Two-stop gradient
+Set Background "#ff0080 #7928ca"
+# Image file (cover-fit)
+Set Background "wallpaper.jpg"
+
+# Device bezel: none | macbook | ipad | iphone | browser
+Set Device "macbook"
+# Color around the device
+Set Backdrop "#ffffff"
 ```
 
 A background or frame automatically adds a margin around the window. Set it yourself with `Set Margin`.
@@ -166,9 +202,14 @@ A background or frame automatically adds a margin around the window. Set it your
 The binary ships a `SKILL.md` that teaches any coding agent to plan, preview, write, record, and verify tapes.
 
 ```bash
-k7 skill --install              # ~/.claude/skills/k7/SKILL.md
-k7 skill --install ./.agents    # any other skills dir
-k7 skill > SKILL.md             # print it
+# Install to ~/.claude/skills/k7/SKILL.md
+k7 skill --install
+
+# Install to any other skills directory
+k7 skill --install ./.agents
+
+# Print SKILL.md to stdout
+k7 skill > SKILL.md
 ```
 
 Source: [`skills/k7/SKILL.md`](skills/k7/SKILL.md).
@@ -178,24 +219,35 @@ Source: [`skills/k7/SKILL.md`](skills/k7/SKILL.md).
 Beyond VHS commands, `k7` adds animated compositor effects that run concurrently with typing and output (controlled by `Set Easing` and `Set Transition`):
 
 ```tape
-Set Easing "ease-out"               # linear | ease-in | ease-out | ease-in-out | spring
-Set Transition 350ms                # default duration when @duration is omitted
-Set CaptionPosition "bottom"        # bottom | top
+# Easing curve: linear | ease-in | ease-out | ease-in-out | spring
+Set Easing "ease-out"
+# Default duration when @duration is omitted
+Set Transition 350ms
+# Caption bar position: bottom | top
+Set CaptionPosition "bottom"
 
 Caption "Install k7"
 Type "cargo install k7"
 Enter
 
-Zoom@400ms 1.6 cursor               # zoom onto cursor, center, X% Y%, or row N
-Tilt@500ms 8 -12                    # 3D perspective pitch yaw [roll] in degrees
-Resize@400ms 800 500                # resize window + send SIGWINCH to PTY
+# Zoom onto cursor, center, X% Y%, or row N
+Zoom@400ms 1.6 cursor
+# 3D perspective pitch, yaw, and optional roll in degrees
+Tilt@500ms 8 -12
+# Resize window and send SIGWINCH to the PTY
+Resize@400ms 800 500
 
-Zoom@400ms reset                    # reset zoom / tilt / window size
+# Reset zoom, tilt, or window size
+Zoom@400ms reset
 Tilt@400ms reset
 Resize@400ms reset
-Highlight@350ms "row 3..5"          # dim everything except rows 3..5 (alias: Spotlight)
+
+# Dim everything except rows 3..5 (alias: Spotlight)
+Highlight@350ms "row 3..5"
 Highlight@350ms reset
-Caption ""                          # clear caption (or use Caption@3s "..." to auto-dismiss)
+
+# Clear caption (or use Caption@3s "..." to auto-dismiss)
+Caption ""
 ```
 
 Static `Set Tilt`, `Set Zoom`, `Set Highlight`, and `Set Caption` also work with `k7 preview`.
@@ -204,17 +256,27 @@ Static `Set Tilt`, `Set Zoom`, `Set Highlight`, and `Set Caption` also work with
 
 ```tape
 Output demo.mp4
-Output demo.srt                     # SubRip subtitles from Caption commands
-Output demo.vtt                     # WebVTT subtitles
-Output demo.chapters                # YouTube-ready MM:SS chapter markers
+# SubRip subtitles generated from Caption commands
+Output demo.srt
+# WebVTT subtitles
+Output demo.vtt
+# YouTube-ready MM:SS chapter markers
+Output demo.chapters
 
-Set Keystrokes on                   # live keycap HUD for special keys & chords
+# Live keycap HUD for special keys & chords
+Set Keystrokes on
 Set KeystrokesPosition "bottom-right"
-Set Watermark "k7.dev"              # text label or PNG/JPG image path
+
+# Text label or PNG/JPG image path
+Set Watermark "k7.dev"
 Set WatermarkPosition "top-right"
 Set WatermarkOpacity 0.6
-Set Sound "thock"                   # procedural typing clicks (mechanical | thock | soft | custom.wav) muxed into MP4/WebM
-Set Optimize on                     # smaller GIFs (20fps cap, 128-color palette, optional gifsicle pass)
+
+# Procedural typing clicks (mechanical | thock | soft | custom.wav) muxed into MP4/WebM
+Set Sound "thock"
+
+# Smaller GIFs (20fps cap, 128-color palette, optional gifsicle pass)
+Set Optimize on
 ```
 
 ## Tape compatibility
