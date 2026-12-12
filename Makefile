@@ -63,6 +63,10 @@ gifs: install
 	k7 examples/scrollback.tape
 	k7 examples/macbook.tape
 	k7 examples/spotlight-and-hud.tape
+	k7 examples/auto-zoom.tape
+	k7 examples/glassmorphism.tape
+	k7 examples/title-cards.tape
+	k7 examples/animated-svg.tape
 	k7 examples/browser.tape
 	k7 examples/ipad.tape
 	k7 examples/iphone.tape

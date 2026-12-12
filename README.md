@@ -149,6 +149,22 @@ Every example below is a self-contained `.tape` in [`examples/`](examples/) — 
 
 <img src="public/examples/spotlight-and-hud.gif" width="720" alt="Row spotlight, keystroke HUD, and watermark example">
 
+### [AutoZoom, Human Typing & Smooth Cursor](examples/auto-zoom.tape) — automatic cursor follow-zoom, humanized cadence & interpolated cursor glide
+
+<img src="public/examples/auto-zoom.gif" width="720" alt="AutoZoom, HumanTyping, and SmoothCursor example">
+
+### [Glassmorphism & Animated Background](examples/glassmorphism.tape) — frosted translucent window (`WindowOpacity` + `BackdropBlur`) over a drifting wallpaper
+
+<img src="public/examples/glassmorphism.gif" width="720" alt="Glassmorphism and AnimatedBackground example">
+
+### [Title Cards, Color Emoji & Ligatures](examples/title-cards.tape) — `TitleCard` / `OutroCard` overlays, RGBA color emoji & OpenType coding ligatures
+
+<img src="public/examples/title-cards.gif" width="720" alt="TitleCard, OutroCard, color emoji, and ligatures example">
+
+### [Animated SVG](examples/animated-svg.tape) — pure-vector self-contained `.svg` output (22 KB, zero `ffmpeg`)
+
+<img src="public/examples/animated-svg.svg" width="720" alt="Pure-vector animated SVG example">
+
 ### [Side-by-Side Comparison](examples/compare-left.tape) — `k7 compare` dark vs. light themes
 
 <img src="public/examples/compare.gif" width="720" alt="k7 compare side-by-side recording example">
