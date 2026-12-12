@@ -25,7 +25,7 @@
 # Cargo
 cargo install k7
 
-# Prebuilt binaries via cargo-binstall (Linux, macOS arm64/x64, Windows)
+# Prebuilt binaries via cargo-binstall (Linux, macOS arm64, Windows)
 cargo binstall k7
 
 # GitHub Action (in CI workflows)

@@ -26,8 +26,6 @@ jobs:
             os: ubuntu-26.04-arm
           - target: aarch64-apple-darwin
             os: macos-15
-          - target: x86_64-apple-darwin
-            os: macos-15
           - target: x86_64-pc-windows-msvc
             os: windows-latest
 
@@ -109,10 +107,6 @@ jobs:
               on_arm do
                 url "https://github.com/cesarferreira/k7/releases/download/${TAG}/k7-aarch64-apple-darwin.tar.gz"
                 sha256 "$(sha_for k7-aarch64-apple-darwin.tar.gz)"
-              end
-              on_intel do
-                url "https://github.com/cesarferreira/k7/releases/download/${TAG}/k7-x86_64-apple-darwin.tar.gz"
-                sha256 "$(sha_for k7-x86_64-apple-darwin.tar.gz)"
               end
             end
 
