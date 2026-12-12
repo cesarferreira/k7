@@ -355,6 +355,22 @@ struct CaptionEntry {
     text: String,
 }
 
+#[derive(Debug, Clone)]
+struct CardEntry {
+    start_frame: usize,
+    end_frame: usize,
+    title: String,
+    subtitle: Option<String>,
+}
+
+/// Active full-canvas title/outro card overlay.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CardState {
+    pub title: String,
+    pub subtitle: Option<String>,
+    pub alpha: f32,
+}
+
 /// Complete animation timeline recorded alongside terminal frames.
 #[derive(Debug, Clone)]
 pub struct Timeline {
@@ -369,6 +385,9 @@ pub struct Timeline {
     highlight_tweens: Vec<Tween<HighlightSpec>>,
     captions: Vec<CaptionEntry>,
     keystrokes: Vec<KeystrokeEntry>,
+    cards: Vec<CardEntry>,
+    animated_background: bool,
+    cursor_positions: Vec<(f32, f32)>,
 }
 
 /// Resolved effect parameters for a single output frame.
@@ -387,6 +406,12 @@ pub struct FrameEffects {
     pub highlight: Option<(f32, f32, f32)>,
     /// Recent keycap badges `(label, opacity)` to show in the keystroke HUD.
     pub keystrokes: Vec<(String, f32)>,
+    /// Active full-canvas title/outro card overlay.
+    pub card: Option<CardState>,
+    /// Animated background phase in radians (0.0 when static).
+    pub bg_phase: f32,
+    /// Smoothly interpolated cursor position `(row, col)` in cell coordinates.
+    pub cursor_pos: Option<(f32, f32)>,
 }
 
 impl Default for FrameEffects {
@@ -401,6 +426,9 @@ impl Default for FrameEffects {
             caption: None,
             highlight: None,
             keystrokes: Vec::new(),
+            card: None,
+            bg_phase: 0.0,
+            cursor_pos: None,
         }
     }
 }
@@ -416,6 +444,9 @@ pub struct EffectsCacheKey {
     caption: Option<(String, u8)>,
     highlight: Option<(i32, i32, u8)>,
     keystrokes: Vec<(String, u8)>,
+    card: Option<(String, Option<String>, u8)>,
+    bg_phase: i32,
+    cursor_pos: Option<(i32, i32)>,
 }
 
 impl FrameEffects {
@@ -426,6 +457,9 @@ impl FrameEffects {
             && self.caption.is_none()
             && self.highlight.is_none()
             && self.keystrokes.is_empty()
+            && self.card.is_none()
+            && self.bg_phase.abs() < 1e-3
+            && self.cursor_pos.is_none()
     }
 
     /// Quantized cache key for frame deduplication in the encoder.
@@ -452,6 +486,15 @@ impl FrameEffects {
                 .iter()
                 .map(|(l, a)| (l.clone(), (a * 255.0).round() as u8))
                 .collect(),
+            card: self.card.as_ref().map(|c| {
+                (
+                    c.title.clone(),
+                    c.subtitle.clone(),
+                    (c.alpha * 255.0).round() as u8,
+                )
+            }),
+            bg_phase: (self.bg_phase * 200.0).round() as i32,
+            cursor_pos: self.cursor_pos.map(|(r, c)| (q(r), q(c))),
         }
     }
 }
@@ -487,7 +530,33 @@ impl Timeline {
             highlight_tweens: Vec::new(),
             captions,
             keystrokes: Vec::new(),
+            cards: Vec::new(),
+            animated_background: false,
+            cursor_positions: Vec::new(),
         }
+    }
+
+    pub fn set_animated_background(&mut self, enabled: bool) {
+        self.animated_background = enabled;
+    }
+
+    pub fn set_cursor_positions(&mut self, positions: Vec<(f32, f32)>) {
+        self.cursor_positions = positions;
+    }
+
+    pub fn push_card(
+        &mut self,
+        start_frame: usize,
+        duration_frames: usize,
+        title: String,
+        subtitle: Option<String>,
+    ) {
+        self.cards.push(CardEntry {
+            start_frame,
+            end_frame: start_frame + duration_frames.max(1),
+            title,
+            subtitle,
+        });
     }
 
     fn current_zoom(&self, frame: usize) -> ZoomSpec {
@@ -776,6 +845,38 @@ impl Timeline {
             keystrokes.drain(0..(keystrokes.len() - 4));
         }
 
+        // Full-canvas title/outro card overlay (with ~250ms fade in/out)
+        let card_fade = ((self.fps as f32) * 0.25).round().max(1.0) as usize;
+        let mut card: Option<CardState> = None;
+        for c in self.cards.iter().rev() {
+            if frame < c.start_frame || frame >= c.end_frame {
+                continue;
+            }
+            let a_in = if c.start_frame == 0 {
+                1.0
+            } else {
+                ((frame - c.start_frame) as f32 / card_fade as f32).clamp(0.0, 1.0)
+            };
+            let a_out = ((c.end_frame - frame) as f32 / card_fade as f32).clamp(0.0, 1.0);
+            let alpha = Easing::EaseInOut.apply(a_in.min(a_out));
+            if alpha > 0.005 {
+                card = Some(CardState {
+                    title: c.title.clone(),
+                    subtitle: c.subtitle.clone(),
+                    alpha,
+                });
+                break;
+            }
+        }
+
+        let bg_phase = if self.animated_background {
+            (frame as f32 / self.fps.max(1) as f32) * 0.9
+        } else {
+            0.0
+        };
+
+        let cursor_pos = self.cursor_positions.get(frame).copied();
+
         FrameEffects {
             zoom_scale,
             zoom_focus_from,
@@ -786,6 +887,9 @@ impl Timeline {
             caption,
             highlight,
             keystrokes,
+            card,
+            bg_phase,
+            cursor_pos,
         }
     }
 }

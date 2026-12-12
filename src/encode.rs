@@ -1,11 +1,15 @@
 //! Turns a recording into files: GIF/MP4/WebM via ffmpeg, PNG (last frame),
 //! a PNG frame directory, or a plain-text transcript.
 
+use crate::effects::EffectsCacheKey;
 use crate::render::Renderer;
 use crate::runner::Recording;
 use crate::settings::Settings;
 use anyhow::{Context, Result, anyhow, bail};
-use std::io::Write;
+use rayon::prelude::*;
+use std::collections::HashMap;
+use std::fs::File;
+use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
@@ -15,6 +19,8 @@ pub enum Kind {
     Mp4,
     Webm,
     Png,
+    Svg,
+    Cast,
     Frames,
     Text,
     Srt,
@@ -41,13 +47,15 @@ pub fn kind_of(path: &Path) -> Result<Kind> {
         "mp4" => Kind::Mp4,
         "webm" => Kind::Webm,
         "png" => Kind::Png,
+        "svg" => Kind::Svg,
+        "cast" => Kind::Cast,
         "txt" | "ascii" => Kind::Text,
         "srt" => Kind::Srt,
         "vtt" => Kind::Vtt,
         "chapters" => Kind::Chapters,
         "" => Kind::Frames,
         _ => bail!(
-            "unsupported output `{}` (gif, mp4, webm, png, txt, srt, vtt, chapters, or a directory/)",
+            "unsupported output `{}` (gif, mp4, webm, png, svg, cast, txt, srt, vtt, chapters, or a directory/)",
             path.display()
         ),
     })
@@ -182,6 +190,65 @@ fn rgba(pm: &tiny_skia::Pixmap) -> Vec<u8> {
         .collect()
 }
 
+/// Pure-Rust streaming GIF encoder with duplicate-frame coalescing.
+/// Used automatically when `ffmpeg` is not installed (or when `K7_NATIVE_GIF=1`).
+struct NativeGif {
+    path: PathBuf,
+    encoder: gif::Encoder<BufWriter<File>>,
+    width: u16,
+    height: u16,
+    speed: i32,
+    frame_cs: f64,
+    pending: Option<(Vec<u8>, f64)>,
+}
+
+impl NativeGif {
+    fn new(path: &Path, w: u32, h: u32, fps: f64, optimize: bool) -> Result<Self> {
+        let file = File::create(path).with_context(|| format!("creating {}", path.display()))?;
+        let width = u16::try_from(w).context("GIF width exceeds 65535")?;
+        let height = u16::try_from(h).context("GIF height exceeds 65535")?;
+        let mut encoder = gif::Encoder::new(BufWriter::new(file), width, height, &[])
+            .with_context(|| format!("initializing native GIF encoder for {}", path.display()))?;
+        encoder.set_repeat(gif::Repeat::Infinite)?;
+        Ok(Self {
+            path: path.to_path_buf(),
+            encoder,
+            width,
+            height,
+            speed: if optimize { 15 } else { 10 },
+            frame_cs: (100.0 / fps.max(1.0)).max(1.0),
+            pending: None,
+        })
+    }
+
+    fn push(&mut self, rgba: &[u8], same_as_prev: bool) -> Result<()> {
+        if same_as_prev && let Some((_, ref mut delay)) = self.pending {
+            *delay += self.frame_cs;
+            return Ok(());
+        }
+        self.flush_pending()?;
+        self.pending = Some((rgba.to_vec(), self.frame_cs));
+        Ok(())
+    }
+
+    fn flush_pending(&mut self) -> Result<()> {
+        if let Some((mut buf, delay_cs)) = self.pending.take() {
+            let mut frame =
+                gif::Frame::from_rgba_speed(self.width, self.height, &mut buf, self.speed);
+            frame.delay = delay_cs.round().clamp(1.0, u16::MAX as f64) as u16;
+            self.encoder
+                .write_frame(&frame)
+                .with_context(|| format!("writing native GIF frame to {}", self.path.display()))?;
+        }
+        Ok(())
+    }
+
+    fn finish(mut self) -> Result<PathBuf> {
+        self.flush_pending()?;
+        Ok(self.path)
+    }
+}
+
 pub fn write_outputs(
     rec: &Recording,
     renderer: &mut Renderer,
@@ -215,10 +282,19 @@ pub fn write_outputs(
         None
     };
 
+    let use_ffmpeg_for_gif =
+        std::env::var_os("K7_NATIVE_GIF").is_none() && which::which("ffmpeg").is_ok();
+
     let mut procs: Vec<(PathBuf, Kind, Child)> = Vec::new();
+    let mut native_gifs: Vec<NativeGif> = Vec::new();
     let mut frame_dirs = Vec::new();
     for out in outputs {
         match kind_of(out)? {
+            Kind::Gif if !use_ffmpeg_for_gif => {
+                ensure_parent(out)?;
+                let eff_fps = (s.framerate as f64 * s.playback_speed as f64).max(1.0);
+                native_gifs.push(NativeGif::new(out, w, h, eff_fps, s.optimize)?);
+            }
             k @ (Kind::Gif | Kind::Mp4 | Kind::Webm) => {
                 ensure_parent(out)?;
                 procs.push((
@@ -231,33 +307,83 @@ pub fn write_outputs(
                 std::fs::create_dir_all(out)?;
                 frame_dirs.push(out.clone());
             }
-            Kind::Png | Kind::Text | Kind::Srt | Kind::Vtt | Kind::Chapters => {}
+            Kind::Png
+            | Kind::Svg
+            | Kind::Cast
+            | Kind::Text
+            | Kind::Srt
+            | Kind::Vtt
+            | Kind::Chapters => {}
         }
     }
 
-    if !procs.is_empty() || !frame_dirs.is_empty() {
-        let mut last: Option<((u32, bool, _), Vec<u8>, tiny_skia::Pixmap)> = None;
-        for (n, &fi) in order.iter().enumerate() {
-            let fx = rec.timeline.evaluate(fi);
-            let key = (rec.frames[fi], cursor_on(fi, s), fx.cache_key());
-            if last.as_ref().map(|l| &l.0) != Some(&key) {
-                let pm = renderer.render_with_effects(&rec.snapshots[key.0 as usize], key.1, &fx);
-                last = Some((key, rgba(&pm), pm));
-            }
-            let (_, raw, pm) = last.as_ref().expect("just rendered");
-            for (path, _, child) in &mut procs {
-                let stdin = child.stdin.as_mut().expect("piped stdin");
-                if let Err(e) = stdin.write_all(raw) {
-                    return Err(anyhow!(
-                        "ffmpeg stopped while writing {}: {e}",
-                        path.display()
-                    ));
+    if !procs.is_empty() || !native_gifs.is_empty() || !frame_dirs.is_empty() {
+        type FrameKey = (u32, bool, EffectsCacheKey);
+        let need_pm = !frame_dirs.is_empty();
+        let mut prev_key: Option<FrameKey> = None;
+
+        // Render in bounded chunks of 64 frames so memory stays capped while
+        // all unique frames in each chunk render in parallel across CPU cores.
+        for (chunk_idx, chunk) in order.chunks(64).enumerate() {
+            let mut unique: Vec<(FrameKey, usize)> = Vec::new();
+            let mut seen: HashMap<FrameKey, usize> = HashMap::new();
+            let mut chunk_keys: Vec<FrameKey> = Vec::with_capacity(chunk.len());
+
+            for &fi in chunk {
+                let fx = rec.timeline.evaluate(fi);
+                let key = (rec.frames[fi], cursor_on(fi, s), fx.cache_key());
+                chunk_keys.push(key.clone());
+                if !seen.contains_key(&key) {
+                    let idx = unique.len();
+                    seen.insert(key.clone(), idx);
+                    unique.push((key, fi));
                 }
             }
-            for dir in &frame_dirs {
-                pm.save_png(dir.join(format!("frame-{:05}.png", n + 1)))?;
+
+            let rendered: Vec<(Vec<u8>, Option<tiny_skia::Pixmap>)> = unique
+                .par_iter()
+                .map_init(
+                    || renderer.clone(),
+                    |r, (key, fi)| {
+                        let fx = rec.timeline.evaluate(*fi);
+                        let pm = r.render_with_effects(&rec.snapshots[key.0 as usize], key.1, &fx);
+                        let raw = rgba(&pm);
+                        (raw, need_pm.then_some(pm))
+                    },
+                )
+                .collect();
+
+            for (offset, key) in chunk_keys.into_iter().enumerate() {
+                let n = chunk_idx * 64 + offset;
+                let same_as_prev = prev_key.as_ref() == Some(&key);
+                let (raw, pm) = &rendered[seen[&key]];
+                prev_key = Some(key);
+                for (path, _, child) in &mut procs {
+                    let stdin = child.stdin.as_mut().expect("piped stdin");
+                    if let Err(e) = stdin.write_all(raw) {
+                        return Err(anyhow!(
+                            "ffmpeg stopped while writing {}: {e}",
+                            path.display()
+                        ));
+                    }
+                }
+                for ng in &mut native_gifs {
+                    ng.push(raw, same_as_prev)?;
+                }
+                if let Some(pm) = pm {
+                    for dir in &frame_dirs {
+                        pm.save_png(dir.join(format!("frame-{:05}.png", n + 1)))?;
+                    }
+                }
             }
         }
+    }
+    for ng in native_gifs {
+        let path = ng.finish()?;
+        if s.optimize {
+            optimize_gif_with_gifsicle(&path);
+        }
+        log(&format!("wrote {} (native GIF)", path.display()));
     }
     for (path, kind, mut child) in procs {
         drop(child.stdin.take());
@@ -298,6 +424,18 @@ pub fn write_outputs(
                 renderer
                     .render_with_effects(&rec.snapshots[last as usize], true, &fx)
                     .save_png(out)?;
+                log(&format!("wrote {}", out.display()));
+            }
+            Kind::Svg => {
+                ensure_parent(out)?;
+                let svg = crate::svg::render_svg(rec, renderer, s);
+                std::fs::write(out, svg)?;
+                log(&format!("wrote {}", out.display()));
+            }
+            Kind::Cast => {
+                ensure_parent(out)?;
+                let cast = crate::cast::format_cast(rec, renderer, s);
+                std::fs::write(out, cast)?;
                 log(&format!("wrote {}", out.display()));
             }
             Kind::Text => {

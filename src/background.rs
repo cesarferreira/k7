@@ -26,6 +26,12 @@ pub struct Preset {
     glows: &'static [(&'static str, f32, f32, f32)],
 }
 
+impl Preset {
+    pub fn base_colors(&self) -> [&'static str; 2] {
+        self.base
+    }
+}
+
 pub const PRESETS: &[Preset] = &[
     Preset {
         name: "sonoma",
@@ -293,17 +299,25 @@ impl Background {
     }
 
     pub fn render(&self, w: u32, h: u32) -> Result<Pixmap> {
+        self.render_animated(w, h, 0.0)
+    }
+
+    pub fn render_animated(&self, w: u32, h: u32, phase: f32) -> Result<Pixmap> {
         let mut pm =
             Pixmap::new(w.max(1), h.max(1)).ok_or_else(|| anyhow!("invalid background size"))?;
         match self {
             Self::Solid(c) => pm.fill(c.skia()),
-            Self::Gradient(cs) => paint(&mut pm, |x, y| {
-                // Diagonal gradient across the stops.
-                let t = ((x + y) / 2.0).clamp(0.0, 1.0) * (cs.len() - 1) as f32;
-                let i = (t.floor() as usize).min(cs.len() - 2);
-                cs[i].mix(cs[i + 1], t - i as f32)
-            }),
-            Self::Preset(p) => render_preset(&mut pm, p),
+            Self::Gradient(cs) => {
+                let (s, c) = (phase * 0.4).sin_cos();
+                paint(&mut pm, |x, y| {
+                    let rx = (x - 0.5) * c - (y - 0.5) * s + 0.5;
+                    let ry = (x - 0.5) * s + (y - 0.5) * c + 0.5;
+                    let t = ((rx + ry) / 2.0).clamp(0.0, 1.0) * (cs.len() - 1) as f32;
+                    let i = (t.floor() as usize).min(cs.len() - 2);
+                    cs[i].mix(cs[i + 1], t - i as f32)
+                })
+            }
+            Self::Preset(p) => render_preset(&mut pm, p, phase),
             Self::Image(path) => {
                 let img = image::open(path)
                     .with_context(|| format!("loading {}", path.display()))?
@@ -357,16 +371,38 @@ fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
-fn render_preset(pm: &mut Pixmap, p: &Preset) {
+fn render_preset(pm: &mut Pixmap, p: &Preset, anim_phase: f32) {
     let c = |s: &str| Rgba::parse(s).expect("preset colors are valid");
     let top = c(p.base[0]);
     let bottom = c(p.base[1]);
     let waves: Vec<_> = p
         .waves
         .iter()
-        .map(|w| (c(w.0), w.1, w.2, w.3, w.4, w.5))
+        .enumerate()
+        .map(|(i, w)| {
+            let speed = if i % 2 == 0 { 0.55 } else { -0.42 };
+            (c(w.0), w.1, w.2, w.3, w.4 + anim_phase * speed, w.5)
+        })
         .collect();
-    let glows: Vec<_> = p.glows.iter().map(|g| (c(g.0), g.1, g.2, g.3)).collect();
+    let glows: Vec<_> = p
+        .glows
+        .iter()
+        .enumerate()
+        .map(|(i, g)| {
+            let off = anim_phase * 0.45 + i as f32 * 1.7;
+            let dx = if anim_phase.abs() > 1e-4 {
+                0.05 * off.sin()
+            } else {
+                0.0
+            };
+            let dy = if anim_phase.abs() > 1e-4 {
+                0.04 * off.cos()
+            } else {
+                0.0
+            };
+            (c(g.0), g.1 + dx, g.2 + dy, g.3)
+        })
+        .collect();
     let aspect = pm.width() as f32 / pm.height() as f32;
     let edge = 1.5 / pm.height() as f32;
     paint(pm, |x, y| {

@@ -78,6 +78,13 @@ pub struct Settings {
     pub watermark_opacity: f32,
     pub sound: Option<String>,
     pub optimize: bool,
+    pub window_opacity: f32,
+    pub backdrop_blur: f32,
+    pub animated_background: bool,
+    pub human_typing: bool,
+    pub smooth_cursor: bool,
+    pub auto_zoom: bool,
+    pub ligatures: bool,
 }
 
 impl Default for Settings {
@@ -129,6 +136,13 @@ impl Default for Settings {
             watermark_opacity: 0.65,
             sound: None,
             optimize: false,
+            window_opacity: 1.0,
+            backdrop_blur: 0.0,
+            animated_background: false,
+            human_typing: false,
+            smooth_cursor: false,
+            auto_zoom: false,
+            ligatures: true,
         }
     }
 }
@@ -241,6 +255,34 @@ pub const KEYS: &[(&str, &str)] = &[
     (
         "Optimize",
         "aggressive GIF compression (diff palette + mpdecimate): true | false",
+    ),
+    (
+        "WindowOpacity",
+        "terminal window opacity for glassmorphism: 0.0..1.0 (default 1.0)",
+    ),
+    (
+        "BackdropBlur",
+        "frosted-glass blur radius behind translucent window in px (default 0)",
+    ),
+    (
+        "AnimatedBackground",
+        "gently animate wallpaper waves/gradients across frames: true | false",
+    ),
+    (
+        "HumanTyping",
+        "natural typing cadence jitter and punctuation pauses: true | false",
+    ),
+    (
+        "SmoothCursor",
+        "smoothly glide cursor between cells: true | false",
+    ),
+    (
+        "AutoZoom",
+        "automatically zoom gently onto active typing regions: true | false",
+    ),
+    (
+        "Ligatures",
+        "OpenType coding ligatures (->, =>, !=, ::): true | false (default true)",
     ),
 ];
 
@@ -395,6 +437,25 @@ impl Settings {
                 };
             }
             "Optimize" => self.optimize = parse_bool(key, v)?,
+            "WindowOpacity" => {
+                let op: f32 = num(key, v)?;
+                if !(0.0..=1.0).contains(&op) {
+                    bail!("WindowOpacity must be between 0.0 and 1.0");
+                }
+                self.window_opacity = op;
+            }
+            "BackdropBlur" => {
+                let r: f32 = num(key, v)?;
+                if !(0.0..=100.0).contains(&r) {
+                    bail!("BackdropBlur must be between 0 and 100");
+                }
+                self.backdrop_blur = r;
+            }
+            "AnimatedBackground" => self.animated_background = parse_bool(key, v)?,
+            "HumanTyping" => self.human_typing = parse_bool(key, v)?,
+            "SmoothCursor" => self.smooth_cursor = parse_bool(key, v)?,
+            "AutoZoom" => self.auto_zoom = parse_bool(key, v)?,
+            "Ligatures" => self.ligatures = parse_bool(key, v)?,
             _ => bail!("unknown setting `{key}` (run `k7 settings`)"),
         }
         Ok(())

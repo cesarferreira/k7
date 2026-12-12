@@ -384,6 +384,7 @@ pub fn run(
         settings.caption.clone(),
         settings.highlight,
     );
+    timeline.set_animated_background(settings.animated_background);
     let mut keystroke_frames: Vec<(usize, bool)> = Vec::new();
     let result = execute(
         tape,
@@ -404,6 +405,9 @@ pub fn run(
     result?;
     if frames.is_empty() {
         bail!("nothing was recorded (is everything inside Hide?)");
+    }
+    if settings.smooth_cursor {
+        timeline.set_cursor_positions(compute_smooth_cursor(&snapshots, &frames));
     }
     Ok(Recording {
         snapshots,
@@ -438,6 +442,8 @@ fn execute(
     let mut clipboard = String::new();
     let fps = settings.framerate;
     let default_win = (renderer.layout.window.w, renderer.layout.window.h);
+    let mut human_rng: u64 = 0x5EED_CAFE_1234_5678;
+    let mut auto_zoomed = false;
     for (line, cmd) in &tape.commands {
         let at = |e: anyhow::Error| e.context(format!("line {line}"));
         match cmd {
@@ -450,14 +456,40 @@ fn execute(
                 "Transition" => transition = crate::tape::parse_duration(v)?,
                 _ => {}
             },
-            Command::Type { text, speed } => type_text(
+            Command::Type { text, speed } => {
+                if settings.auto_zoom && !auto_zoomed && !state.hidden.load(Ordering::SeqCst) {
+                    let frame = state.frames.load(Ordering::SeqCst);
+                    let df = duration_frames(Duration::from_millis(450), fps);
+                    timeline.push_zoom(
+                        frame,
+                        df,
+                        crate::effects::ZoomSpec {
+                            scale: 1.28,
+                            focus: crate::effects::ZoomFocus::Cursor,
+                        },
+                        Easing::EaseInOut,
+                    );
+                    auto_zoomed = true;
+                }
+                type_text(
+                    session,
+                    state,
+                    text,
+                    speed.unwrap_or(typing),
+                    settings.human_typing,
+                    &mut human_rng,
+                    keystroke_frames,
+                )?;
+            }
+            Command::Paste => type_text(
                 session,
                 state,
-                text,
-                speed.unwrap_or(typing),
+                &clipboard,
+                typing,
+                settings.human_typing,
+                &mut human_rng,
                 keystroke_frames,
             )?,
-            Command::Paste => type_text(session, state, &clipboard, typing, keystroke_frames)?,
             Command::Copy(s) => clipboard = s.clone(),
             Command::Key { key, speed, count } => {
                 let is_heavy = matches!(
@@ -488,7 +520,20 @@ fn execute(
                     thread::sleep(speed.unwrap_or(Duration::from_millis(100)));
                 }
             }
-            Command::Sleep(d) => thread::sleep(*d),
+            Command::Sleep(d) => {
+                if settings.auto_zoom && auto_zoomed && *d >= Duration::from_secs(1) {
+                    let frame = state.frames.load(Ordering::SeqCst);
+                    let df = duration_frames(Duration::from_millis(500), fps);
+                    timeline.push_zoom(
+                        frame,
+                        df,
+                        crate::effects::ZoomSpec::default(),
+                        Easing::EaseInOut,
+                    );
+                    auto_zoomed = false;
+                }
+                thread::sleep(*d);
+            }
             Command::Hide => state.hidden.store(true, Ordering::SeqCst),
             Command::Show => state.hidden.store(false, Ordering::SeqCst),
             Command::Zoom { spec, duration } => {
@@ -525,6 +570,16 @@ fn execute(
                 let frame = state.frames.load(Ordering::SeqCst);
                 let df = duration_frames(duration.unwrap_or(transition), fps);
                 timeline.push_highlight(frame, df, *spec, easing);
+            }
+            Command::Card {
+                title,
+                subtitle,
+                duration,
+            } => {
+                let frame = state.frames.load(Ordering::SeqCst);
+                let df = duration_frames(*duration, fps);
+                timeline.push_card(frame, df, title.clone(), subtitle.clone());
+                thread::sleep(*duration);
             }
             Command::Wait {
                 scope,
@@ -578,19 +633,67 @@ fn type_text(
     state: &Capture,
     text: &str,
     speed: Duration,
+    human: bool,
+    rng: &mut u64,
     keystroke_frames: &mut Vec<(usize, bool)>,
 ) -> Result<()> {
+    let mut prev: Option<char> = None;
     for ch in text.chars() {
         if !state.hidden.load(Ordering::SeqCst) {
             let frame = state.frames.load(Ordering::SeqCst);
             keystroke_frames.push((frame, ch == ' ' || ch == '\n' || ch == '\r'));
         }
-        let ch = if ch == '\n' { '\r' } else { ch };
+        let send_ch = if ch == '\n' { '\r' } else { ch };
         let mut b = [0u8; 4];
-        session.send(ch.encode_utf8(&mut b).as_bytes())?;
+        session.send(send_ch.encode_utf8(&mut b).as_bytes())?;
         if !speed.is_zero() {
-            thread::sleep(speed);
+            let delay = if human {
+                // Deterministic xorshift64 jitter (±35%) + natural punctuation pauses.
+                *rng ^= *rng << 13;
+                *rng ^= *rng >> 7;
+                *rng ^= *rng << 17;
+                let u = ((*rng & 0xffff) as f64) / 65535.0; // 0.0..=1.0
+                let mut mult = 0.65 + u * 0.70;
+                if matches!(ch, ' ' | '.' | ',' | ';' | '|' | '/') {
+                    mult *= 1.45;
+                } else if prev == Some(ch) {
+                    mult *= 0.75;
+                }
+                Duration::from_secs_f64((speed.as_secs_f64() * mult).max(0.004))
+            } else {
+                speed
+            };
+            thread::sleep(delay);
         }
+        prev = Some(ch);
     }
     Ok(())
+}
+
+/// Compute smoothly interpolated `(row, col)` cursor coordinates across frames.
+fn compute_smooth_cursor(snapshots: &[vt100::Screen], frames: &[u32]) -> Vec<(f32, f32)> {
+    let mut out = Vec::with_capacity(frames.len());
+    let mut cur: Option<(f32, f32)> = None;
+    for &snap_idx in frames {
+        let (tr, tc) = snapshots[snap_idx as usize].cursor_position();
+        let target = (tr as f32, tc as f32);
+        let next = match cur {
+            None => target,
+            Some((r, c)) => {
+                let dr = target.0 - r;
+                let dc = target.1 - c;
+                if dr.abs() < 0.02 && dc.abs() < 0.02 {
+                    target
+                } else if dr.abs() > 12.0 || dc.abs() > 30.0 {
+                    // Large jump (e.g. clear screen) glides quickly rather than lagging.
+                    (r + dr * 0.55, c + dc * 0.55)
+                } else {
+                    (r + dr * 0.38, c + dc * 0.38)
+                }
+            }
+        };
+        cur = Some(next);
+        out.push(next);
+    }
+    out
 }
