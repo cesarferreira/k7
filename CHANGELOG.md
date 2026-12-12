@@ -2,10 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
-## [unreleased]
+## [0.4.0] - 2026-12-12
 
-- Show elapsed recording time before inline tape playback and report the selected font family.
+### 🚀 Features
 
+- Add SVG/cast I/O, parallel rendering, visual polish, and studio timeline ([#1](https://github.com/cesarferreira/k7/issues/1))
+
+### 💼 Other
+
+- Improve preview feedback and refresh the README demo
+- Record the full README demo in one tape
+- Loop the README demo back to the MacBook opener
+
+### 📚 Documentation
+
+- Add v0.4 visual examples (auto-zoom, glassmorphism, title cards, animated SVG) ([#4](https://github.com/cesarferreira/k7/issues/4))
+
+### ⚙️ Miscellaneous Tasks
+
+- Regenerate demo and example GIFs ([#2](https://github.com/cesarferreira/k7/issues/2))
 ## [0.3.0] - 2026-12-11
 
 ### 🚀 Features
