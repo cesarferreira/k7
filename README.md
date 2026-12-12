@@ -133,7 +133,7 @@ Every example below is a self-contained `.tape` in [`examples/`](examples/) — 
 
 ### [Quickstart](examples/quickstart.tape) — cell-based `Columns` / `Rows` sizing & Catppuccin Mocha
 
-<img src="public/examples/quickstart.gif" width="720" alt="Quickstart example with Set Columns, Set Rows, and Catppuccin Mocha">
+<img src="public/examples/quickstart.svg" width="720" alt="Quickstart example with Set Columns, Set Rows, and Catppuccin Mocha">
 
 ### [Zoom & Captions](examples/zoom-and-caption.tape) — focus pull with subtitle overlay
 
@@ -145,7 +145,7 @@ Every example below is a self-contained `.tape` in [`examples/`](examples/) — 
 
 ### [Scrollback](examples/scrollback.tape) — smooth `ScrollUp` / `ScrollDown` through history
 
-<img src="public/examples/scrollback.gif" width="720" alt="ScrollUp and ScrollDown example">
+<img src="public/examples/scrollback.svg" width="720" alt="ScrollUp and ScrollDown example">
 
 ### [Spotlight, Keystroke HUD & Watermark](examples/spotlight-and-hud.tape) — row dimming, live keycap badges, corner watermark & `.srt` export
 

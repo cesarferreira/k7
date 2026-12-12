@@ -55,7 +55,7 @@ demo: install
 header:
 	k7 examples/demo.tape
 
-# Re-generate all README GIFs and screenshots from examples/*.tape
+# Re-generate all README animations and screenshots from examples/*.tape
 gifs: install
 	k7 examples/quickstart.tape
 	k7 examples/zoom-and-caption.tape

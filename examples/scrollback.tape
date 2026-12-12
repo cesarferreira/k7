@@ -1,5 +1,5 @@
 # Scrollback — smooth ScrollUp and ScrollDown through terminal history.
-Output public/examples/scrollback.gif
+Output public/examples/scrollback.svg
 
 Set Shell "bash"
 Set FontSize 15
