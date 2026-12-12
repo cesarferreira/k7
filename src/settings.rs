@@ -29,8 +29,23 @@ impl Device {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum Engine {
+    Auto,
+    Svg,
+    Native,
+    Ffmpeg,
+}
+
+impl Engine {
+    pub fn default_extension(self) -> &'static str {
+        if self == Self::Svg { "svg" } else { "gif" }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Settings {
+    pub engine: Engine,
     pub shell: String,
     pub font_family: String,
     pub font_size: f32,
@@ -95,6 +110,7 @@ impl Default for Settings {
             font_size: 22.0,
             framerate: 50,
             playback_speed: 1.0,
+            engine: Engine::Auto,
             width: 1200,
             height: 600,
             width_set: false,
@@ -159,6 +175,10 @@ pub const KEYS: &[(&str, &str)] = &[
     ("FontSize", "px (default 22)"),
     ("LineHeight", "multiplier (default 1.2)"),
     ("LetterSpacing", "extra px between cells (default 0)"),
+    (
+        "Engine",
+        "animation engine: auto (default), svg, native or ffmpeg",
+    ),
     ("Width", "output width in px (default 1200)"),
     ("Height", "output height in px (default 600)"),
     (
@@ -304,6 +324,10 @@ impl Settings {
     pub fn apply(&mut self, key: &str, value: &str) -> Result<()> {
         let v = value.trim();
         match key {
+            "Engine" => {
+                self.engine = <Engine as clap::ValueEnum>::from_str(v, true)
+                    .map_err(|_| anyhow!("Engine expects auto, svg, native or ffmpeg, got `{v}`"))?
+            }
             "Shell" => self.shell = v.into(),
             "FontFamily" => self.font_family = v.into(),
             "FontSize" => self.font_size = num(key, v)?,

@@ -79,6 +79,6 @@ Sleep 2s
 
 - The shell starts clean: bash/zsh/fish run without user rc files and with a `> ` prompt, which is what `Wait` matches. To use another prompt, set `Set WaitPattern`. `Set Shell "nu"` (or any command) runs that program as-is.
 - Recording runs in real time, so a tape with 30s of sleeps takes about 30s.
-- GIF, MP4 and WebM need `ffmpeg` on PATH. PNG, `.txt` and frame directories do not.
+- Only MP4 and WebM require `ffmpeg` by default. Use `--engine svg` to convert tape animation outputs to SVG, `--engine native` for FFmpeg-free GIF/SVG, or `--engine ffmpeg` to require FFmpeg for GIF/video. Explicit `-o` paths must match the engine.
 - If the terminal grid is too small, the error tells you so. Raise `Width`/`Height`, or lower `FontSize`/`Padding`/`Margin`.
 - Fonts come from the system (default JetBrains Mono, falling back to any monospace font). `Set FontFamily "/path/Font.ttf"` pins a file for reproducible output.

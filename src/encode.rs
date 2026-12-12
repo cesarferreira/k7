@@ -4,7 +4,7 @@
 use crate::effects::EffectsCacheKey;
 use crate::render::Renderer;
 use crate::runner::Recording;
-use crate::settings::Settings;
+use crate::settings::{Engine, Settings};
 use anyhow::{Context, Result, anyhow, bail};
 use rayon::prelude::*;
 use std::collections::HashMap;
@@ -26,6 +26,23 @@ pub enum Kind {
     Srt,
     Vtt,
     Chapters,
+}
+
+pub fn validate_outputs(outputs: &[PathBuf], engine: Engine) -> Result<()> {
+    for out in outputs {
+        match (engine, kind_of(out)?) {
+            (Engine::Svg, Kind::Gif | Kind::Mp4 | Kind::Webm) => bail!(
+                "SVG engine cannot write {}; use a .svg output",
+                out.display()
+            ),
+            (Engine::Native, Kind::Mp4 | Kind::Webm) => {
+                bail!("{} requires ffmpeg; use auto or ffmpeg", out.display())
+            }
+            (Engine::Ffmpeg, Kind::Svg) => bail!("ffmpeg cannot write SVG; use auto or svg"),
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 pub fn kind_of(path: &Path) -> Result<Kind> {
@@ -257,6 +274,7 @@ pub fn write_outputs(
     base_dir: &Path,
     log: &dyn Fn(&str),
 ) -> Result<()> {
+    validate_outputs(outputs, s.engine)?;
     let order = frame_order(rec, s);
     let (w, h) = (renderer.layout.width, renderer.layout.height);
 
@@ -282,8 +300,13 @@ pub fn write_outputs(
         None
     };
 
-    let use_ffmpeg_for_gif =
-        std::env::var_os("K7_NATIVE_GIF").is_none() && which::which("ffmpeg").is_ok();
+    let use_ffmpeg_for_gif = match s.engine {
+        Engine::Auto => {
+            std::env::var_os("K7_NATIVE_GIF").is_none() && which::which("ffmpeg").is_ok()
+        }
+        Engine::Ffmpeg => true,
+        Engine::Native | Engine::Svg => false,
+    };
 
     let mut procs: Vec<(PathBuf, Kind, Child)> = Vec::new();
     let mut native_gifs: Vec<NativeGif> = Vec::new();

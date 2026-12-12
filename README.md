@@ -106,6 +106,8 @@ k7 record > demo.tape
 
 # Override outputs (.gif .mp4 .webm .svg .cast .png .txt .srt .vtt .chapters dir/)
 k7 demo.tape -o demo.svg
+k7 demo.tape --engine svg       # demo.gif in the tape becomes demo.svg
+k7 demo.tape --engine native -o demo.gif  # force Rust GIF encoding
 
 # Override any Set from the command line
 k7 demo.tape --set Frame=gnome --set Background=ocean
@@ -160,6 +162,19 @@ Every example below is a self-contained `.tape` in [`examples/`](examples/) — 
 ### [Title Cards, Color Emoji & Ligatures](examples/title-cards.tape) — `TitleCard` / `OutroCard` overlays, RGBA color emoji & OpenType coding ligatures
 
 <img src="public/examples/title-cards.gif" width="720" alt="TitleCard, OutroCard, color emoji, and ligatures example">
+
+### Choosing an animation engine
+
+For tape and cast rendering (not `k7 compare`), use `--engine` or put `Set Engine svg` in a tape. The flag wins over tape settings and `--set`.
+
+| Engine | Animation outputs | Behavior |
+| --- | --- | --- |
+| `auto` (default) | SVG, GIF, MP4, WebM | Follow extensions. Prefer FFmpeg for GIF unless unavailable or `K7_NATIVE_GIF` is set. |
+| `svg` | Animated SVG | Replace GIF, MP4 and WebM extensions in tape outputs with .svg. Without outputs, write out.svg (or input.svg for input.cast). |
+| `native` | SVG, GIF | Never use FFmpeg. Reject MP4 and WebM. |
+| `ffmpeg` | GIF, MP4, WebM | Require FFmpeg for animation, even if `K7_NATIVE_GIF` is set. |
+
+Explicit `-o` paths are never renamed. Incompatible formats fail before recording. PNGs, transcripts and other non-animation outputs are unchanged.
 
 ### [Animated SVG](examples/animated-svg.tape) — pure-vector self-contained `.svg` output (22 KB, zero `ffmpeg`)
 

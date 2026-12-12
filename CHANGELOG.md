@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- Choose an animation engine with `--engine` or `Set Engine`: auto, svg, native or ffmpeg.
+
 ## [0.4.0] - 2026-12-12
 
 ### 🚀 Features
