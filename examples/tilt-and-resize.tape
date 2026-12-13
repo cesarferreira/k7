@@ -1,5 +1,5 @@
 # 3D Tilt & Live Resize — perspective tilt and live PTY reflow mid-recording.
-Output public/examples/tilt-and-resize.svg
+Output public/examples/tilt-and-resize.gif
 
 Set Shell "bash"
 Set FontSize 16
