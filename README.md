@@ -38,6 +38,30 @@ Verify:
 k7 --help
 ```
 
+### Docker
+
+Build once, then run a fresh container for each render. From the repository root:
+
+```bash
+docker build -t k7 .
+mkdir -p renders
+docker run --rm -i --user "$(id -u):$(id -g)" -v "$PWD/renders:/work" k7 - <<'TAPE'
+Output demo.png
+Output demo.mp4
+Type "echo hello"
+Enter
+Sleep 1s
+TAPE
+```
+
+Find the final frame and video in `renders/`. To use an existing tape, put it in that directory and run:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/renders:/work" k7 demo.tape
+```
+
+Tapes execute shell commands and can modify mounted files. Only run trusted tapes. The image includes Bash, fonts and FFmpeg; install any extra tools your tape calls in a derived image.
+
 ## Quick start
 
 ```bash

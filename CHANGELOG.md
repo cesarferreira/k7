@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Add a Dockerfile for rendering images and videos from tape files or stdin.
+
 - Smooth AutoZoom tracking during typing, hold the shot after Enter and animate the SVG camera independently of terminal updates.
 
 - Fix hairline seams in SVG terminal block art at fractional zoom levels.
