@@ -74,6 +74,68 @@ fn semantic_targets_and_assertions() {
 }
 
 #[test]
+fn docs_check_preserves_baselines() {
+    let dir = tmp("docs-check");
+    std::fs::write(dir.join("demo.tape"), "Sleep 100ms\n").unwrap();
+    let docs = |args: &[&str]| {
+        bin()
+            .current_dir(&dir)
+            .args(["docs", "."])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert!(docs(&[]).status.success());
+    let check = docs(&["--check"]);
+    assert!(
+        check.status.success(),
+        "{}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+    let asset = dir.join("docs/assets/demo.svg");
+    std::fs::write(&asset, "baseline").unwrap();
+    assert!(!docs(&["--check"]).status.success());
+    assert_eq!(std::fs::read_to_string(asset).unwrap(), "baseline");
+}
+
+#[test]
+fn vertical_import_keeps_wide_rows() {
+    let dir = tmp("vertical");
+    let line = "x".repeat(118) + "!";
+    std::fs::write(
+        dir.join("wide.cast"),
+        format!(
+            r#"{{"version":2,"width":120,"height":24}}
+[0.01,"o","{line}"]
+"#
+        ),
+    )
+    .unwrap();
+    let result = bin()
+        .current_dir(&dir)
+        .args([
+            "render",
+            "wide.cast",
+            "--format",
+            "vertical",
+            "-o",
+            "wide.txt",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert!(
+        std::fs::read_to_string(dir.join("wide.txt"))
+            .unwrap()
+            .contains(&line)
+    );
+}
+
+#[test]
 fn adaptive_docs_run_once() {
     let dir = tmp("adaptive");
     std::fs::create_dir_all(dir.join(".k7")).unwrap();

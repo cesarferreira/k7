@@ -115,7 +115,7 @@ Run `k7 capture demo.tape -o demo.k7` then `k7 render demo.k7 --preset cinematic
 
 ### Social canvases and adaptive documentation
 
-`k7 demo.tape --format vertical -o reel.mp4` sets a 1080×1920 canvas. Also available: `square` and `landscape`. Formats override grid dimensions; existing recordings do not reflow and may clip. `k7 demo.tape --adaptive` writes two SVGs plus a `.picture.html` snippet from one run. `k7 docs [directory] --adaptive --out-dir docs/assets` runs all trusted `.tape` files (default `.k7/`) in filename order; omit `--adaptive` for one SVG per tape.
+`k7 demo.tape --format vertical -o reel.mp4` sets a 1080×1920 canvas. Also available: `square` and `landscape`. Formats override grid dimensions. For imported recordings with a known grid, k7 reduces font size to fit or reports an error below 4 px. `k7 demo.tape --adaptive` writes two SVGs plus a `.picture.html` snippet from one run. `k7 docs [directory] --adaptive --out-dir docs/assets` runs all trusted `.tape` files (default `.k7/`) in filename order; omit `--adaptive` for one SVG per tape. Add `--check` to rerun trusted tapes and compare generated files byte-for-byte without replacing baselines. Use deterministic output and timing; shell commands and `Screenshot` still have side effects.
 
 ### Screen assertions and regex camera targets
 

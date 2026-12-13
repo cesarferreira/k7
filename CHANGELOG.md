@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Fit imported grids to social formats and check documentation assets with `docs --check`.
+
 - Community profile gallery and optional GHCR builds.
 
 - Editor support, migration, thumbnails and benchmarks.

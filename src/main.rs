@@ -140,6 +140,9 @@ enum Cmd {
     Docs {
         #[arg(default_value = ".k7")]
         directory: PathBuf,
+        /// Compare generated files with existing assets without replacing them
+        #[arg(long)]
+        check: bool,
         #[arg(long, default_value = "docs/assets")]
         out_dir: PathBuf,
     },
@@ -572,7 +575,13 @@ fn real_main() -> Result<()> {
             };
             record(&path, opts, &log)
         }
-        Some(Cmd::Docs { directory, out_dir }) => {
+        Some(Cmd::Docs {
+            directory,
+            out_dir,
+            check,
+        }) => {
+            let staging = check.then(tempfile::tempdir).transpose()?;
+            let dest = staging.as_ref().map_or(out_dir.as_path(), |d| d.path());
             let mut paths = std::fs::read_dir(directory)?
                 .map(|e| e.map(|e| e.path()))
                 .collect::<std::io::Result<Vec<_>>>()?;
@@ -583,12 +592,19 @@ fn real_main() -> Result<()> {
             paths.sort();
             for path in paths {
                 let mut options = opts.clone();
-                options.output = vec![
-                    out_dir
-                        .join(path.file_name().unwrap())
-                        .with_extension("svg"),
-                ];
+                options.output = vec![dest.join(path.file_name().unwrap()).with_extension("svg")];
                 record(&path, &options, &log)?;
+            }
+            if let Some(dir) = staging {
+                for file in std::fs::read_dir(dir.path())? {
+                    let file = file?;
+                    let expected = out_dir.join(file.file_name());
+                    let data = std::fs::read(&expected)
+                        .with_context(|| format!("reading {}", expected.display()))?;
+                    if data != std::fs::read(file.path())? {
+                        bail!("documentation asset changed: {}", expected.display());
+                    }
+                }
             }
             Ok(())
         }
@@ -1163,6 +1179,7 @@ fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         }
         (Some(rec), s)
     };
+    let grid = settings.columns.zip(settings.rows);
     for o in &opts.set {
         let (k, v) = o
             .split_once('=')
@@ -1181,6 +1198,19 @@ fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     }
     encode::validate_outputs(&outputs, settings.engine)?;
     let mut renderer = Renderer::new(&settings, &base)?;
+    if let (Some(_), Some((cols, rows))) = (opts.format, grid) {
+        while renderer.layout.cols < cols || renderer.layout.rows < rows {
+            if settings.font_size <= 4.0 {
+                bail!(
+                    "recorded grid {cols}x{rows} does not fit this format; reduce padding or choose a wider format"
+                );
+            }
+            let scale = (renderer.layout.cols as f32 / cols as f32)
+                .min(renderer.layout.rows as f32 / rows as f32);
+            settings.font_size = (settings.font_size * scale).floor().max(4.0);
+            renderer = Renderer::new(&settings, &base)?;
+        }
+    }
     log(&format!(
         "importing {} ({}x{} px, {}x{} cells, {} {}px)",
         path.display(),
