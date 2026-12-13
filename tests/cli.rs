@@ -12,6 +12,37 @@ fn tmp(name: &str) -> PathBuf {
 }
 
 #[test]
+fn replay_needs_no_tape_or_shell() {
+    let dir = tmp("replay");
+    std::fs::write(dir.join("one.tape"), "Output ignored.png\nSet Columns 50\nSet Rows 12\nType \"echo ok >> runs; echo visible\"\nEnter\nWait\nSleep 200ms\n").unwrap();
+    let run = |args: &[&str]| {
+        let out = bin().current_dir(&dir).args(args).output().unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    run(&["capture", "one.tape"]);
+    std::fs::remove_file(dir.join("one.tape")).unwrap();
+    run(&[
+        "render", "one.k7", "--preset", "minimal", "-o", "out.txt", "-o", "out.svg",
+    ]);
+    assert!(!dir.join("ignored.png").exists());
+    assert_eq!(std::fs::read_to_string(dir.join("runs")).unwrap(), "ok\n");
+    assert!(
+        std::fs::read_to_string(dir.join("out.txt"))
+            .unwrap()
+            .contains("visible")
+    );
+    assert!(
+        std::fs::read_to_string(dir.join("out.svg"))
+            .unwrap()
+            .contains("<svg")
+    );
+}
+
+#[test]
 fn records_bash_session_to_text_and_png() {
     let dir = tmp("record");
     let tape = dir.join("t.tape");

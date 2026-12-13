@@ -3,7 +3,7 @@
 
 use anyhow::{Result, anyhow, bail};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Easing {
     Linear,
     EaseIn,
@@ -57,7 +57,7 @@ impl Easing {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Default)]
 pub enum ZoomFocus {
     #[default]
     Center,
@@ -70,7 +70,7 @@ pub enum ZoomFocus {
     Row(u16),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq)]
 pub struct ZoomSpec {
     pub scale: f32,
     pub focus: ZoomFocus,
@@ -145,7 +145,7 @@ fn parse_percent_or_unit(s: &str) -> Result<f32> {
 }
 
 /// 3D perspective tilt angles in degrees.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Default)]
 pub struct TiltAngles {
     /// Rotation around X axis (positive tilts top back / bottom forward).
     pub pitch: f32,
@@ -257,7 +257,7 @@ impl ResizeTarget {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 struct Tween<T> {
     start_frame: usize,
     end_frame: usize,
@@ -290,7 +290,7 @@ impl CornerPosition {
 }
 
 /// Spotlight/highlight target rows (0-based inclusive range).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum HighlightSpec {
     #[default]
     None,
@@ -342,14 +342,14 @@ impl HighlightSpec {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 struct KeystrokeEntry {
     start_frame: usize,
     end_frame: usize,
     label: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 struct CaptionEntry {
     start_frame: usize,
     /// Frame where fade-out begins (inclusive), if cleared or timed out.
@@ -357,7 +357,7 @@ struct CaptionEntry {
     text: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 struct CardEntry {
     start_frame: usize,
     end_frame: usize,
@@ -374,7 +374,7 @@ pub struct CardState {
 }
 
 /// Complete animation timeline recorded alongside terminal frames.
-#[derive(Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct Timeline {
     fps: u32,
     zoom_initial: ZoomSpec,

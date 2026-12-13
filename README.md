@@ -105,6 +105,10 @@ Sleep 2s
 
 Run `k7 gallery -o gallery.html` and open it in a browser. Select a snippet to copy it into a tape. Try `k7 preview --preset cinematic --set Theme=Nord`, `k7 demo.tape --surprise-me` or `Set Preset "apple"`. Presets set theme, frame, wallpaper and margin; later settings win. List styles with `k7 presets`.
 
+### Capture once and render offline
+
+Run `k7 capture demo.tape -o demo.k7` then `k7 render demo.k7 --preset cinematic -o demo.svg -o demo.mp4`. Capture runs the tape (including Screenshot commands) but ignores Output lines. The versioned JSON recording stores visible terminal screens, timing, key sound cues, and the effects timeline, not a copy of the script. Treat recordings as sensitive. Replay uses the recorded grid with fresh visual defaults; specify fonts, branding and frame at render time. `render` also accepts `.cast` and never executes a tape.
+
 ## Options
 
 ```bash

@@ -2,6 +2,7 @@
 //! files from `.tape` scripts (or re-render `.cast` files with frames,
 //! wallpapers, device mockups, 3D tilt, zoom, spotlight, and typing audio).
 
+pub mod archive;
 pub mod audio;
 pub mod background;
 pub mod cast;

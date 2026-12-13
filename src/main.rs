@@ -69,6 +69,10 @@ struct Opts {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
+    /// Execute a tape once and save its timeline and terminal screens (default: TAPE.k7)
+    Capture { tape: PathBuf },
+    /// Render a saved .k7 recording or .cast without running shell commands
+    Render { recording: PathBuf },
     /// Create a starter tape file
     New { name: PathBuf },
     /// Record an interactive terminal session into a `.tape` file (stdout or `-o file.tape`)
@@ -186,6 +190,29 @@ fn real_main() -> Result<()> {
                 bail!("no tape given; try `k7 new demo.tape` or `k7 --help`");
             };
             record(&path, opts, &log)
+        }
+        Some(Cmd::Capture { tape }) => {
+            let out = match opts.output.as_slice() {
+                [] if tape != Path::new("-") => tape.with_extension("k7"),
+                [path] if path.extension().is_some_and(|x| x == "k7") => path.clone(),
+                _ => bail!("capture expects one -o file.k7"),
+            };
+            if out == tape {
+                bail!("refusing to overwrite the input");
+            }
+            let (tape, base) = load(&tape)?;
+            let s = build_settings(&tape, &opts.set, &base)?;
+            let mut renderer = Renderer::new(&s, &base)?;
+            let rec = runner::run(&tape, &s, &mut renderer, &log)?;
+            k7::archive::save(&out, rec, &s)?;
+            log(&format!("wrote {}", out.display()));
+            Ok(())
+        }
+        Some(Cmd::Render { recording }) => {
+            if !is_cast(&recording) && recording.extension().is_none_or(|x| x != "k7") {
+                bail!("render accepts only .k7 or .cast recordings");
+            }
+            record_cast(&recording, opts, &log)
         }
         Some(Cmd::Presets) => {
             for (name, theme, frame, bg, _) in settings::PRESETS {
@@ -554,17 +581,23 @@ fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         .filter(|p| !p.as_os_str().is_empty())
         .map(Path::to_path_buf)
         .unwrap_or_else(|| PathBuf::from("."));
-    let header = cast::read_header(path)?;
-    let mut settings = settings::Settings::default();
-    if header.width > 0 {
-        settings.columns = Some(header.width);
-    }
-    if header.height > 0 {
-        settings.rows = Some(header.height);
-    }
-    if let Some(title) = header.title {
-        settings.title = title;
-    }
+    let (saved, mut settings) = if is_cast(path) {
+        let header = cast::read_header(path)?;
+        let mut settings = settings::Settings::default();
+        if header.width > 0 {
+            settings.columns = Some(header.width);
+        }
+        if header.height > 0 {
+            settings.rows = Some(header.height);
+        }
+        if let Some(title) = header.title {
+            settings.title = title;
+        }
+        (None, settings)
+    } else {
+        let (rec, s) = k7::archive::load(path)?;
+        (Some(rec), s)
+    };
     for o in &opts.set {
         let (k, v) = o
             .split_once('=')
@@ -592,7 +625,10 @@ fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         renderer.font_name(),
         settings.font_size
     ));
-    let rec = cast::load_cast(path, &settings, &renderer)?;
+    let rec = match saved {
+        Some(rec) => rec,
+        None => cast::load_cast(path, &settings, &renderer)?,
+    };
     log(&format!(
         "loaded {} frames ({:.1}s), {} distinct",
         rec.frames.len(),
@@ -644,7 +680,7 @@ fn with_preview_progress<T>(
 }
 
 fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
-    if is_cast(path) {
+    if is_cast(path) || path.extension().is_some_and(|x| x == "k7") {
         return record_cast(path, opts, log);
     }
     let (tape, base) = load(path)?;
