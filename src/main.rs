@@ -59,6 +59,9 @@ struct Opts {
     #[arg(long, global = true)]
     adaptive: bool,
 
+    /// Read a declarative visual profile (TOML)
+    #[arg(long, global = true)]
+    profile: Option<PathBuf>,
     /// Apply a visual style before --set overrides (see k7 presets)
     #[arg(long, global = true)]
     preset: Option<String>,
@@ -128,6 +131,24 @@ enum Cmd {
     Lint { tape: PathBuf },
     /// Normalize trailing whitespace and line endings; print to stdout
     Fmt { tape: PathBuf },
+    /// Create a project visual profile and .k7 directory
+    Init,
+    /// Measure sample rendering and PNG encoding, including font loading
+    Benchmark {
+        #[arg(long,default_value_t=5,value_parser=clap::value_parser!(u32).range(1..=1000))]
+        runs: u32,
+    },
+    /// Render saved .k7/.cast files concurrently (one output per input)
+    Batch {
+        #[arg(required = true)]
+        recordings: Vec<PathBuf>,
+        #[arg(long, default_value = "renders")]
+        out_dir: PathBuf,
+        #[arg(long,default_value="svg",value_parser=["svg","mp4","gif","webm","png"])]
+        extension: String,
+        #[arg(long,default_value_t=2,value_parser=clap::value_parser!(u32).range(1..=32))]
+        jobs: u32,
+    },
     /// Create a starter tape file
     New { name: PathBuf },
     /// Record an interactive terminal session into a `.tape` file (stdout or `-o file.tape`)
@@ -224,6 +245,39 @@ fn real_main() -> Result<()> {
     if let Some(name) = &cli.opts.preset {
         cli.opts.set.insert(0, format!("Preset={name}"));
     }
+    if let Some(path) = &cli.opts.profile {
+        let profile = std::fs::read_to_string(path)?.parse::<toml::Table>()?;
+        let mut values = Vec::new();
+        for (key, value) in profile {
+            if !matches!(
+                key.as_str(),
+                "Theme"
+                    | "Background"
+                    | "Frame"
+                    | "Margin"
+                    | "Padding"
+                    | "FontSize"
+                    | "FontFamily"
+                    | "Title"
+                    | "Watermark"
+                    | "WindowOpacity"
+                    | "BackdropBlur"
+                    | "BorderRadius"
+                    | "Device"
+            ) {
+                bail!("{key} is not a visual profile setting");
+            }
+            let value = match value {
+                toml::Value::String(s) => s,
+                toml::Value::Integer(n) => n.to_string(),
+                toml::Value::Float(n) => n.to_string(),
+                _ => bail!("{key} expects a string or number"),
+            };
+            settings::validate(&key, &value)?;
+            values.push(format!("{key}={value}"));
+        }
+        cli.opts.set.splice(0..0, values);
+    }
     if let Some(engine) = &cli.opts.engine {
         if matches!(cli.command, Some(Cmd::Compare { .. })) {
             if engine != "svg" {
@@ -265,6 +319,70 @@ fn real_main() -> Result<()> {
     }
     match cli.command {
         Some(Cmd::Mcp { recording }) => mcp::serve(recording.as_deref()),
+        Some(Cmd::Init) => {
+            use std::io::Write;
+            let mut file = std::fs::File::create_new("k7.toml")?;
+            writeln!(
+                file,
+                "Theme = \"Catppuccin Mocha\"\nFrame = \"macos\"\nBackground = \"sequoia\"\nMargin = 48"
+            )?;
+            std::fs::create_dir_all(".k7")?;
+            log("created k7.toml and .k7/; try k7 preview --profile k7.toml");
+            Ok(())
+        }
+        Some(Cmd::Benchmark { runs }) => {
+            let mut s = build_settings(&Tape { commands: vec![] }, &opts.set, Path::new("."))?;
+            canvas(&mut s, opts);
+            let mut times = Vec::new();
+            for _ in 0..runs {
+                let start = Instant::now();
+                std::hint::black_box(still(&s, Path::new("."))?.encode_png()?);
+                times.push(start.elapsed());
+            }
+            times.sort();
+            println!(
+                "PNG preview ({runs} runs): min {:.2?}, median {:.2?}, max {:.2?}",
+                times[0],
+                times[times.len() / 2],
+                times.last().unwrap()
+            );
+            Ok(())
+        }
+        Some(Cmd::Batch {
+            recordings,
+            out_dir,
+            extension,
+            jobs,
+        }) => {
+            use rayon::prelude::*;
+            if !opts.output.is_empty() || opts.preview || opts.adaptive {
+                bail!("batch uses --out-dir and --extension, without preview or adaptive");
+            }
+            let mut outputs = std::collections::HashSet::new();
+            let mut pairs = Vec::new();
+            for path in recordings {
+                if !is_cast(&path) && path.extension().is_none_or(|x| x != "k7") {
+                    bail!("batch accepts .cast and .k7 inputs");
+                }
+                let output = out_dir
+                    .join(path.file_name().context("missing filename")?)
+                    .with_extension(&extension);
+                if !outputs.insert(output.clone()) {
+                    bail!("duplicate batch output {}", output.display());
+                }
+                pairs.push((path, output));
+            }
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(jobs as usize)
+                .build()?
+                .install(|| {
+                    pairs.par_iter().try_for_each(|(input, output)| {
+                        let mut options = opts.clone();
+                        options.output = vec![output.clone()];
+                        record_cast(input, &options, &log)
+                    })
+                })
+        }
         Some(Cmd::Doctor) => {
             for name in ["bash", "ffmpeg", "gifsicle"] {
                 println!(
@@ -729,7 +847,7 @@ fn subcommand_first(mut args: Vec<String>) -> Vec<String> {
         // Options with a value: skip it.
         if matches!(
             a.as_str(),
-            "-o" | "--output" | "-s" | "--set" | "--engine" | "--preset" | "--format"
+            "-o" | "--output" | "-s" | "--set" | "--engine" | "--preset" | "--format" | "--profile"
         ) {
             i += 1;
         }

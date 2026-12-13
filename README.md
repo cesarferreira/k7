@@ -133,6 +133,10 @@ After capture, run `k7 studio --web demo.k7 -o studio.html`. Open the standalone
 
 Configure a stdio client to start `k7 mcp` to list themes and presets and preview styles as PNG. `k7 mcp demo.k7` additionally grants access to inspect and export that recording as SVG text. Only select recordings you want to share with the client. Tools cannot run tapes or select arbitrary files.
 
+### Visual profiles, parallel batch export and benchmarking
+
+`k7 init` creates a starter `k7.toml` and `.k7/`. Use `k7 preview --profile k7.toml` to apply a flat TOML file of visual settings. Profiles override tape settings; presets and `--set` take precedence over profiles. `k7 batch *.k7 --jobs 2 --extension svg --out-dir renders` renders recordings concurrently, rejecting duplicate output names. `k7 benchmark --runs 10 --profile k7.toml` measures sample rendering including font loading and PNG encoding, not shell execution or video encoding.
+
 ## Options
 
 ```bash

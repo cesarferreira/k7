@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Visual profiles, parallel batch export and benchmarking.
+
 - Read-only MCP tools.
 
 - Offline browser studio.
