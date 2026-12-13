@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Screen assertions and regex camera targets.
+
 - Social canvases and adaptive documentation.
 
 - Idle trimming and best-effort capture masking.

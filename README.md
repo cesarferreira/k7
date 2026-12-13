@@ -117,6 +117,10 @@ Run `k7 capture demo.tape -o demo.k7` then `k7 render demo.k7 --preset cinematic
 
 `k7 demo.tape --format vertical -o reel.mp4` sets a 1080×1920 canvas. Also available: `square` and `landscape`. Formats override grid dimensions; existing recordings do not reflow and may clip. `k7 demo.tape --adaptive` writes two SVGs plus a `.picture.html` snippet from one run. `k7 docs [directory] --adaptive --out-dir docs/assets` runs all trusted `.tape` files (default `.k7/`) in filename order; omit `--adaptive` for one SVG per tape.
 
+### Screen assertions and regex camera targets
+
+After `Wait`, use `Assert /passed/` or `AssertNot /failed/` to test the visible screen immediately. `Focus@300ms /passed/` zooms to 1.5× and `Spotlight /passed/` highlights the last matching visible row. Missing targets fail the run. `Hold 1s` is an alias for `Sleep 1s`.
+
 ## Options
 
 ```bash

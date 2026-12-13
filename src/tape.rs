@@ -29,6 +29,15 @@ pub enum Command {
         count: usize,
     },
     Sleep(Duration),
+    Assert {
+        pattern: String,
+        negate: bool,
+    },
+    Target {
+        pattern: String,
+        zoom: bool,
+        duration: Option<Duration>,
+    },
     Hide,
     Show,
     Wait {
@@ -452,7 +461,11 @@ impl Parser {
                 }
                 one(Command::Type { text, speed })
             }
-            "Sleep" => {
+            "Assert" | "AssertNot" => one(Command::Assert {
+                pattern: self.regex()?,
+                negate: head == "AssertNot",
+            }),
+            "Sleep" | "Hold" => {
                 let d = self.word();
                 one(Command::Sleep(parse_duration(&d)?))
             }
@@ -514,7 +527,15 @@ impl Parser {
                     duration: speed,
                 })
             }
-            "Highlight" | "Spotlight" => {
+            "Highlight" | "Spotlight" | "Focus" => {
+                self.skip_ws();
+                if head == "Focus" || self.peek() == Some('/') {
+                    return one(Command::Target {
+                        pattern: self.regex()?,
+                        zoom: head == "Focus",
+                        duration: speed,
+                    });
+                }
                 let raw = self.value()?;
                 let spec = HighlightSpec::parse(&raw)?;
                 one(Command::Highlight {

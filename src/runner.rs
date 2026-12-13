@@ -585,6 +585,52 @@ fn execute(
                 let df = duration_frames(duration.unwrap_or(transition), fps);
                 timeline.push_resize(frame, df, (tw, th), easing);
             }
+            Command::Assert { pattern, negate } => {
+                if regex::Regex::new(pattern)?.is_match(&session.contents()) == *negate {
+                    bail!("line {line}: screen assertion failed for /{pattern}/");
+                }
+            }
+            Command::Target {
+                pattern,
+                zoom,
+                duration,
+            } => {
+                let re = regex::Regex::new(pattern)?;
+                let row = {
+                    let p = session.parser.lock().expect("parser lock");
+                    let screen = p.screen();
+                    screen
+                        .rows(0, screen.size().1.get())
+                        .enumerate()
+                        .filter(|(_, s)| re.is_match(s))
+                        .map(|(i, _)| i as u16)
+                        .last()
+                }
+                .ok_or_else(|| anyhow!("line {line}: no visible row matches /{pattern}/"))?;
+                let frame = state.frames.load(Ordering::SeqCst);
+                let df = duration_frames(duration.unwrap_or(transition), fps);
+                if *zoom {
+                    timeline.push_zoom(
+                        frame,
+                        df,
+                        ZoomSpec {
+                            scale: 1.5,
+                            focus: ZoomFocus::Row(row),
+                        },
+                        easing,
+                    );
+                } else {
+                    timeline.push_highlight(
+                        frame,
+                        df,
+                        crate::effects::HighlightSpec::Rows {
+                            start: row,
+                            end: row,
+                        },
+                        easing,
+                    );
+                }
+            }
             Command::Highlight { spec, duration } => {
                 let frame = state.frames.load(Ordering::SeqCst);
                 let df = duration_frames(duration.unwrap_or(transition), fps);

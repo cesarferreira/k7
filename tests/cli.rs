@@ -50,6 +50,30 @@ fn redacted_capture_caps_holds_before_writing() {
 }
 
 #[test]
+fn semantic_targets_and_assertions() {
+    let dir = tmp("focus");
+    let script = "Type \"echo passed\"\nEnter\nWait\nAssert /passed/\nAssertNot /failed/\nFocus /passed/\nSpotlight /passed/\nHold 100ms\n";
+    for (extra, success) in [
+        ("", true),
+        ("AssertNot /passed/", false),
+        ("Focus /missing/", false),
+    ] {
+        std::fs::write(dir.join("f.tape"), format!("{script}{extra}")).unwrap();
+        let out = bin()
+            .current_dir(&dir)
+            .args(["check", "f.tape"])
+            .output()
+            .unwrap();
+        assert_eq!(
+            out.status.success(),
+            success,
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}
+
+#[test]
 fn adaptive_docs_run_once() {
     let dir = tmp("adaptive");
     std::fs::create_dir_all(dir.join(".k7")).unwrap();
