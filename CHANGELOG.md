@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Preserve perspective during SVG tilt and resize, including projected window shadows and layered preset wallpapers.
+
 - Turn a terminal’s final screen into a looping SVG perspective crawl with `Set SpaceCrawl 26s`.
 
 - Render camera effects, live resize, smooth cursors, overlays, cards, device frames and animated backgrounds in SVG. Export synchronized side-by-side SVGs with `k7 compare`.

@@ -3,7 +3,12 @@
 //! GitHub READMEs and documentation sites.
 
 mod crawl;
+mod plane;
+mod wallpaper;
+use crate::effects::TiltAngles;
+use crate::render::{Bounds, projector};
 
+use crate::background::Background;
 use crate::effects::{CardState, CornerPosition, FrameEffects};
 use crate::encode::frame_order;
 use crate::frame::{Buttons, Side};
@@ -131,9 +136,8 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
     if frame.shadow {
         let _ = writeln!(
             defs,
-            r#"<filter id="{id}-sh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="{:.1}" stdDeviation="{:.1}" flood-opacity=".45"/></filter>"#,
-            frame.shadow_offset_y * 0.6,
-            (frame.shadow_blur * 0.35).max(2.)
+            r#"<filter id="{id}-sh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{:.1}"/></filter>"#,
+            (frame.shadow_blur / 3.).max(1.)
         );
     }
     if s.backdrop_blur > 0. {
@@ -143,6 +147,14 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
             s.backdrop_blur
         );
     }
+    // A fixed camera only needs one copy of the layered wallpaper in the DOM.
+    let zooming = segments
+        .iter()
+        .any(|seg| (seg.fx.zoom_scale - 1.).abs() >= 1e-3);
+    if !zooming {
+        let _ = writeln!(out, r##"<use href="#{id}-bg"/>"##);
+    }
+    let split_rows = segments.iter().any(|seg| !seg.fx.tilt.is_zero());
     let mut screens = std::collections::HashMap::new();
     let mut windows = std::collections::HashMap::new();
     let mut mark = String::new();
@@ -164,11 +176,18 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
         let cursor = seg.cursor_on && fx.cursor_pos.is_none();
         let key = (seg.snapshot_idx, cursor);
         let sid = screens.len();
-        let sid = *screens.entry(key).or_insert_with(|| {
+        let (sid, rows) = screens.entry(key).or_insert_with(|| {
             let _ = writeln!(defs, r#"<g id="{id}-s{sid}">"#);
-            write_screen_svg(&mut defs, screen, cursor, l, theme);
+            let rows = write_screen_svg(
+                &mut defs,
+                screen,
+                cursor,
+                l,
+                theme,
+                split_rows.then(|| format!("{id}-s{sid}")),
+            );
             defs.push_str("</g>\n");
-            sid
+            (sid, rows)
         });
         let wid = windows.len();
         let wid = *windows
@@ -177,9 +196,12 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
                 win.y.to_bits(),
                 win.w.to_bits(),
                 win.h.to_bits(),
+                fx.tilt.pitch.to_bits(),
+                fx.tilt.yaw.to_bits(),
+                fx.tilt.roll.to_bits(),
             ))
             .or_insert_with(|| {
-                chrome(&mut defs, renderer, layout, s, id, wid);
+                chrome(&mut defs, renderer, layout, s, id, wid, fx.tilt);
                 wid
             });
         if segments.len() > 1 {
@@ -196,23 +218,13 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
             );
         }
         camera(&mut out, fx, layout, screen);
-        let _ = writeln!(out, r##"<use href="#{id}-bg"/>"##);
+        if zooming {
+            let _ = writeln!(out, r##"<use href="#{id}-bg"/>"##);
+        }
         if s.animated_background {
             shimmer(&mut out, id, fx.bg_phase);
         }
-        let tilt = fx.tilt;
-        if !tilt.is_zero() {
-            let _ = writeln!(
-                out,
-                r#"<g style="transform-origin:{:.1}px {:.1}px;transform:perspective({:.1}px) rotateZ({:.3}deg) rotateX({:.3}deg) rotateY({:.3}deg)">"#,
-                win.x + win.w / 2.,
-                win.y + win.h / 2.,
-                1.8 * w.max(h) as f32,
-                tilt.roll,
-                tilt.pitch,
-                tilt.yaw
-            );
-        }
+        let project = projector(win, fx.tilt, w.max(h));
         if s.backdrop_blur > 0. {
             let _ = write!(
                 out,
@@ -225,31 +237,43 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
         }
         let _ = write!(
             out,
-            r##"<use href="#{id}-w{wid}"/><g clip-path="url(#{id}-clip{wid})"><use href="#{id}-s{sid}" x="{}" y="{}"/>"##,
-            layout.term_x - l.term_x,
-            layout.term_y - l.term_y
+            r##"<use href="#{id}-w{wid}"/><g clip-path="url(#{id}-clip{wid})">"##
         );
+        let (dx, dy) = (layout.term_x - l.term_x, layout.term_y - l.term_y);
+        if fx.tilt.is_zero() {
+            let _ = write!(out, r##"<use href="#{id}-s{sid}" x="{dx}" y="{dy}"/>"##);
+        } else {
+            let shifted = |x, y| project(x + dx, y + dy);
+            for &(row, cols) in rows.iter() {
+                let y = l.term_y + (row as f32 + 0.5) * l.cell_h;
+                let matrix = plane::matrix(&shifted, l.term_x, y, cols as f32 * l.cell_w);
+                let _ = write!(
+                    out,
+                    r##"<use href="#{id}-s{sid}-r{row}" transform="{matrix}"/>"##
+                );
+            }
+        }
         if let Some((row, col)) = fx.cursor_pos
             && seg.cursor_on
             && !screen.hide_cursor()
         {
+            let bounds = Bounds {
+                x: layout.term_x + col * l.cell_w,
+                y: layout.term_y + row * l.cell_h,
+                w: l.cell_w,
+                h: l.cell_h,
+            };
             let _ = write!(
                 out,
-                r#"<rect x="{:.2}" y="{:.2}" width="{}" height="{}" rx="2" fill="{}" opacity=".71"/>"#,
-                layout.term_x + col * l.cell_w,
-                layout.term_y + row * l.cell_h,
-                l.cell_w,
-                l.cell_h,
+                r#"<path d="{}" fill="{}" opacity=".71"/>"#,
+                plane::outline(&project, bounds, 2.),
                 hex(theme.cursor)
             );
         }
         if let Some((first, last, alpha)) = fx.highlight {
-            spotlight(&mut out, layout, first, last, alpha, theme.cursor);
+            spotlight(&mut out, layout, first, last, alpha, theme.cursor, &project);
         }
         out.push_str("</g>");
-        if !tilt.is_zero() {
-            out.push_str("</g>");
-        }
         if let Some(n) = renderer.notch() {
             let _ = write!(
                 out,
@@ -315,7 +339,7 @@ fn backdrop(out: &mut String, renderer: &Renderer, s: &Settings, id: &str) {
     let l = &renderer.layout;
     let (w, h) = (l.width as f32, l.height as f32);
     let crate::render::Bounds { x, y, w: sw, h: sh } = l.screen;
-    let fill = svg_background_def(out, s, renderer.theme(), id);
+    let fill = svg_background_def(out, renderer, id);
     let radius = match s.device {
         Device::Iphone => sw * 0.11,
         Device::Ipad => sw.min(sh) * 0.035,
@@ -390,6 +414,9 @@ fn backdrop(out: &mut String, renderer: &Renderer, s: &Settings, id: &str) {
             out,
             r#"<rect x="{x}" y="{y}" width="{sw}" height="{sh}" rx="{radius}" fill="{fill}"/>"#
         );
+        if let Some(Background::Preset(preset)) = renderer.background() {
+            wallpaper::layers(out, preset, id, l.screen);
+        }
     }
     out.push_str("</g>");
     if s.animated_background {
@@ -416,23 +443,51 @@ fn shimmer(out: &mut String, id: &str, phase: f32) {
     );
 }
 
-fn spotlight(out: &mut String, l: &Layout, first: f32, last: f32, alpha: f32, color: Rgba) {
+fn spotlight(
+    out: &mut String,
+    l: &Layout,
+    first: f32,
+    last: f32,
+    alpha: f32,
+    color: Rgba,
+    project: plane::Project,
+) {
     let win = l.window;
     let top = win.y + l.bar_height;
     let bottom = win.y + win.h;
     let y0 = (l.term_y + first * l.cell_h - 3.).clamp(top, bottom);
     let y1 = (l.term_y + (last + 1.) * l.cell_h + 3.).clamp(y0, bottom);
+    let above = plane::outline(
+        project,
+        Bounds {
+            y: top,
+            h: y0 - top,
+            ..win
+        },
+        0.,
+    );
+    let below = plane::outline(
+        project,
+        Bounds {
+            y: y1,
+            h: bottom - y1,
+            ..win
+        },
+        0.,
+    );
+    let accent = plane::outline(
+        project,
+        Bounds {
+            x: (l.term_x - 10.).max(win.x + 4.),
+            y: y0,
+            w: 3.5,
+            h: y1 - y0,
+        },
+        1.75,
+    );
     let _ = write!(
         out,
-        r#"<g opacity="{alpha:.3}"><path opacity=".57" d="M{} {top}h{}V{y0}H{}Z M{} {y1}h{}V{bottom}H{}Z"/><rect x="{}" y="{y0}" width="3.5" height="{}" rx="1.75" fill="{}"/></g>"#,
-        win.x,
-        win.w,
-        win.x,
-        win.x,
-        win.w,
-        win.x,
-        (l.term_x - 10.).max(win.x + 4.),
-        y1 - y0,
+        r#"<g opacity="{alpha:.3}"><path opacity=".57" d="{above}{below}"/><path d="{accent}" fill="{}"/></g>"#,
         hex(color)
     );
 }
@@ -508,71 +563,111 @@ fn draw_card(out: &mut String, card: &CardState, l: &Layout, theme: &crate::them
     out.push_str("</g>");
 }
 
-fn chrome(out: &mut String, renderer: &Renderer, l: &Layout, s: &Settings, id: &str, wid: usize) {
+fn chrome(
+    out: &mut String,
+    renderer: &Renderer,
+    l: &Layout,
+    s: &Settings,
+    id: &str,
+    wid: usize,
+    tilt: TiltAngles,
+) {
     let win = l.window;
     let frame = renderer.frame();
     let theme = renderer.theme();
+    let project = projector(win, tilt, l.width.max(l.height));
+    let shape = plane::outline(&project, win, l.radius);
     let _ = writeln!(
         out,
-        r#"<clipPath id="{id}-clip{wid}"><rect x="{}" y="{}" width="{}" height="{}" rx="{}"/></clipPath><g id="{id}-w{wid}" fill-opacity="{}">"#,
-        win.x, win.y, win.w, win.h, l.radius, s.window_opacity
+        r##"<path id="{id}-body{wid}" d="{shape}"/><clipPath id="{id}-clip{wid}"><use href="#{id}-body{wid}"/></clipPath><g id="{id}-w{wid}">"##
     );
-    // Window body + chrome.
-    let filter_attr = if frame.shadow {
-        &format!(r#" filter="url(#{id}-sh)""#)
-    } else {
-        ""
-    };
-    let _ = writeln!(
-        out,
-        r#"<rect x="{:.1}" y="{:.1}" width="{:.1}" height="{:.1}" rx="{:.1}" fill="{}"{filter_attr}/>"#,
-        win.x,
-        win.y,
-        win.w,
-        win.h,
-        l.radius,
-        hex(theme.bg)
-    );
-
-    // Title bar if present.
-    if l.bar_height > 0.0 {
-        let bar_bg = frame
-            .bar_color
-            .as_deref()
-            .and_then(|c| Rgba::parse(c).ok())
-            .unwrap_or(theme.bg);
-        let _ = writeln!(out, r#"<g clip-path="url(#{id}-clip{wid})">"#);
+    if frame.shadow {
         let _ = writeln!(
             out,
-            r#"  <rect x="{:.1}" y="{:.1}" width="{:.1}" height="{:.1}" fill="{}"/>"#,
-            win.x,
-            win.y,
-            win.w,
-            l.bar_height,
-            hex(bar_bg)
+            r##"<use href="#{id}-body{wid}" transform="translate({} {})" fill="{}" filter="url(#{id}-sh)"/>"##,
+            -tilt.yaw * 0.6,
+            frame.shadow_offset_y,
+            hex(Rgba::parse(&frame.shadow_color).expect("validated frame color"))
         );
-        let cy = win.y + l.bar_height * 0.5;
-        let colors = ["#ff5f56", "#ffbd2e", "#27c93f"];
+    }
+    let _ = write!(
+        out,
+        r##"<use href="#{id}-body{wid}" fill="{}" fill-opacity="{}"/><g clip-path="url(#{id}-clip{wid})">"##,
+        hex(theme.bg),
+        s.window_opacity
+    );
+    if l.bar_height > 0. {
+        if let Some(color) = &frame.bar_color {
+            let bar = plane::outline(
+                &project,
+                Bounds {
+                    h: l.bar_height,
+                    ..win
+                },
+                0.,
+            );
+            let _ = write!(
+                out,
+                r#"<path d="{bar}" fill="{color}" fill-opacity="{}"/>"#,
+                s.window_opacity
+            );
+        }
+        if let Some(color) = &frame.bar_separator {
+            let line = plane::outline(
+                &project,
+                Bounds {
+                    y: win.y + l.bar_height - 1.,
+                    h: 1.,
+                    ..win
+                },
+                0.,
+            );
+            let _ = write!(out, r#"<path d="{line}" fill="{color}"/>"#);
+        }
+        let cy = win.y + l.bar_height / 2.;
+        let colors = ["#ff5f57", "#febc2e", "#28c840"];
+        let radius = frame.button_size / 2.;
+        let edge = ((l.bar_height - frame.button_size) / 2.).clamp(12., 20.);
+        let step = frame.button_size + frame.button_gap;
         let bx = match frame.buttons_side {
-            Side::Left => win.x + 20.0,
-            Side::Right => win.x + win.w - 60.0,
+            Side::Left => win.x + edge + radius,
+            Side::Right => win.x + win.w - edge - radius - 2. * step,
         };
+        let controls_x = if frame.buttons == Buttons::Windows {
+            win.x + win.w - 96.
+        } else {
+            bx - radius
+        };
+        let _ = write!(
+            out,
+            r#"<g transform="{}">"#,
+            plane::matrix(
+                &project,
+                controls_x,
+                cy,
+                if frame.buttons == Buttons::Windows {
+                    96.
+                } else {
+                    2. * step + frame.button_size
+                }
+            )
+        );
         match frame.buttons {
             Buttons::Traffic | Buttons::Rings | Buttons::Gnome => {
                 let stroke_only = matches!(frame.buttons, Buttons::Rings);
                 let gnome = matches!(frame.buttons, Buttons::Gnome);
                 for (i, col) in colors.iter().enumerate() {
-                    let cx = bx + i as f32 * 20.0;
+                    let cx = bx + i as f32 * step;
                     let fill_col = if gnome { "#555555" } else { *col };
                     if stroke_only {
                         let _ = writeln!(
                             out,
-                            r#"  <circle cx="{cx:.1}" cy="{cy:.1}" r="6" fill="none" stroke="{fill_col}" stroke-width="1.5"/>"#
+                            r#"  <circle cx="{cx:.1}" cy="{cy:.1}" r="{radius}" fill="none" stroke="{fill_col}" stroke-width="1.5"/>"#
                         );
                     } else {
                         let _ = writeln!(
                             out,
-                            r#"  <circle cx="{cx:.1}" cy="{cy:.1}" r="6" fill="{fill_col}"/>"#
+                            r#"  <circle cx="{cx:.1}" cy="{cy:.1}" r="{radius}" fill="{fill_col}"/>"#
                         );
                     }
                 }
@@ -603,20 +698,29 @@ fn chrome(out: &mut String, renderer: &Renderer, l: &Layout, s: &Settings, id: &
             }
             Buttons::None => {}
         }
+        out.push_str("</g>");
         if !renderer.title().is_empty() {
             let tc = frame.title_color.as_deref().unwrap_or("#cccccc");
             let tx = win.x + win.w * 0.5;
             let _ = writeln!(
                 out,
-                r#"  <text x="{tx:.1}" y="{:.1}" text-anchor="middle" fill="{tc}" font-size="13">{}</text>"#,
+                r#"  <text transform="{}" x="{tx:.1}" y="{:.1}" text-anchor="middle" fill="{tc}" font-size="13">{}</text>"#,
+                plane::matrix(&project, tx - 1., cy, 2.),
                 cy + 4.5,
                 xml_escape(renderer.title())
             );
         }
-        out.push_str("</g>\n");
     }
-
-    out.push_str("</g>");
+    if frame.border_width > 0.
+        && let Some(color) = &frame.border_color
+    {
+        let _ = write!(
+            out,
+            r##"<use href="#{id}-body{wid}" fill="none" stroke="{color}" stroke-width="{}"/>"##,
+            2. * frame.border_width
+        );
+    }
+    out.push_str("</g></g>");
 }
 
 fn overlays(out: &mut String, fx: &FrameEffects, l: &Layout, s: &Settings) {
@@ -669,43 +773,34 @@ fn overlays(out: &mut String, fx: &FrameEffects, l: &Layout, s: &Settings) {
     }
 }
 
-fn svg_background_def(
-    out: &mut String,
-    s: &Settings,
-    theme: &crate::theme::Theme,
-    id: &str,
-) -> String {
-    let Some(bg) = s.background.as_deref() else {
-        return hex(theme.bg);
-    };
-    let trimmed = bg.trim();
-    if let Ok(c) = Rgba::parse(trimmed) {
-        return hex(c);
+fn svg_background_def(out: &mut String, renderer: &Renderer, id: &str) -> String {
+    match renderer.background() {
+        Some(Background::Preset(preset)) => {
+            let [a, b] = preset.base_colors();
+            let _ = writeln!(
+                out,
+                r#"<linearGradient id="{id}-gradient" x2="0%" y2="100%"><stop stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>"#
+            );
+        }
+        Some(Background::Gradient(colors)) => {
+            let _ = write!(
+                out,
+                r#"<linearGradient id="{id}-gradient" x2="100%" y2="100%">"#
+            );
+            for (i, &color) in colors.iter().enumerate() {
+                let _ = write!(
+                    out,
+                    r#"<stop offset="{}" stop-color="{}"/>"#,
+                    i as f32 / (colors.len() - 1) as f32,
+                    hex(color)
+                );
+            }
+            out.push_str("</linearGradient>");
+        }
+        Some(Background::Solid(c)) => return hex(*c),
+        _ => return hex(renderer.theme().bg),
     }
-    let parts: Vec<&str> = trimmed.split_whitespace().collect();
-    if parts.len() == 2
-        && let (Ok(a), Ok(b)) = (Rgba::parse(parts[0]), Rgba::parse(parts[1]))
-    {
-        let _ = writeln!(
-            out,
-            r#"  <linearGradient id="{id}-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="{}"/><stop offset="100%" stop-color="{}"/></linearGradient>"#,
-            hex(a),
-            hex(b)
-        );
-        return format!("url(#{id}-gradient)");
-    }
-    if let Some(p) = crate::background::PRESETS
-        .iter()
-        .find(|p| p.name.eq_ignore_ascii_case(trimmed))
-    {
-        let [a, b] = p.base_colors();
-        let _ = writeln!(
-            out,
-            r#"  <linearGradient id="{id}-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="{a}"/><stop offset="100%" stop-color="{b}"/></linearGradient>"#,
-        );
-        return format!("url(#{id}-gradient)");
-    }
-    hex(theme.bg)
+    format!("url(#{id}-gradient)")
 }
 
 fn write_screen_svg(
@@ -714,12 +809,28 @@ fn write_screen_svg(
     cursor_on: bool,
     l: &crate::render::Layout,
     theme: &crate::theme::Theme,
-) {
+    prefix: Option<String>,
+) -> Vec<(u16, u16)> {
+    let mut spans = Vec::new();
     let (rows, cols) = (screen.size().0.get(), screen.size().1.get());
     let (crow, ccol) = screen.cursor_position();
     let show_cursor = cursor_on && !screen.hide_cursor();
 
     for row in 0..rows {
+        if let Some(prefix) = &prefix {
+            let last = (0..cols).rev().find(|&col| {
+                (show_cursor && row == crow && col == ccol)
+                    || screen.cell(row, col).is_some_and(|c| {
+                        !c.contents().trim().is_empty()
+                            || c.is_wide_continuation()
+                            || c.inverse()
+                            || c.bgcolor() != vt100::Color::Default
+                    })
+            });
+            let Some(last) = last else { continue };
+            spans.push((row, last + 1));
+            let _ = write!(out, r#"<g id="{prefix}-r{row}">"#);
+        }
         let y = l.term_y + row as f32 * l.cell_h;
         let baseline = y + l.baseline;
 
@@ -877,7 +988,11 @@ fn write_screen_svg(
                 xml_escape(trimmed)
             );
         }
+        if prefix.is_some() {
+            out.push_str("</g>");
+        }
     }
+    spans
 }
 
 #[cfg(test)]
@@ -921,6 +1036,52 @@ mod tests {
         assert_eq!(svg.matches("animation:flight 6s").count(), 2);
         assert!(svg.contains("matrix(1 0 -"));
         assert_eq!(svg, render_svg(&rec, &renderer, &s));
+    }
+
+    #[test]
+    fn tilt_projects_the_window_and_each_terminal_row_over_a_fixed_wallpaper() {
+        let s = Settings {
+            width: 800,
+            height: 460,
+            frame: "macos".into(),
+            margin: Some(30),
+            background: Some("sunset".into()),
+            ..Default::default()
+        };
+        let renderer = Renderer::new(&s, Path::new(".")).unwrap();
+        let mut parser =
+            vt100::Parser::new(NonZeroU16::new(8).unwrap(), NonZeroU16::new(40).unwrap(), 0);
+        parser.process(b"first\r\nsecond");
+        let tilt = TiltAngles::parse("-10 6").unwrap();
+        let mut timeline = Timeline::new(
+            24,
+            Default::default(),
+            tilt,
+            (740., 400.),
+            None,
+            Default::default(),
+        );
+        timeline.push_resize(0, 1, (540., 280.), crate::effects::Easing::Linear);
+        let rec = Recording {
+            snapshots: vec![parser.screen().clone()],
+            frames: vec![0, 0],
+            timeline,
+            keystroke_frames: vec![],
+        };
+        let svg = render_svg(&rec, &renderer, &s);
+        // The projected upper edge must be wider than the lower one. CSS rotateX
+        // flattened both edges to the same length when embedded as an image.
+        let window = renderer.layout_for_window(540., 280.).window;
+        let project = projector(window, tilt, 800);
+        let width = |y| project(window.x + window.w, y).0 - project(window.x, y).0;
+        assert!(width(window.y) > width(window.y + window.h) + 15.);
+        let outline = plane::outline(&project, window, renderer.layout.radius);
+        assert!(svg.contains(&outline));
+        assert!(!svg.contains("perspective("));
+        assert!(svg.contains(r##"href="#k7-s0-r1" transform="matrix("##));
+        assert!(svg.contains(r#"id="k7-wave3""#));
+        assert!(svg.contains(r#"id="k7-halo0""#));
+        assert_eq!(svg.matches(r##"href="#k7-bg""##).count(), 1);
     }
 
     #[test]
@@ -1003,7 +1164,7 @@ mod tests {
         assert_eq!(svg.matches("&lt;hello&gt;").count(), 1);
         for token in [
             "scale(1.50000)",
-            "rotateX(12.000deg)",
+            "transform=\"matrix(",
             "k7-clip1",
             "&lt;Intro&gt;",
             "A &amp; B",

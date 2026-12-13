@@ -154,7 +154,7 @@ To use it on your own tape, add `Set SpaceCrawl 26s` and write an `.svg`. Instea
 
 ### [3D Tilt & Live Resize](examples/tilt-and-resize.tape) — perspective tilt and live PTY reflow
 
-<img src="public/examples/tilt-and-resize.gif" width="720" alt="3D Tilt and Live Resize example">
+<img src="public/examples/tilt-and-resize.svg" width="720" alt="3D Tilt and Live Resize example">
 
 ### [Scrollback](examples/scrollback.tape) — smooth `ScrollUp` / `ScrollDown` through history
 
@@ -189,9 +189,9 @@ For tape and cast rendering, use `--engine` or put `Set Engine svg` in a tape. T
 
 Explicit `-o` paths are never renamed. Incompatible formats fail before recording. PNGs, transcripts and other non-animation outputs are unchanged.
 
-The header and most animations in this gallery use self-contained SVGs, with no JavaScript or FFmpeg. The 3D Tilt & Live Resize demo uses GIF to preserve the projected window corners, shadow and layered wallpaper. SVG follows the recording timeline for zoom, tilt, resize, smooth cursors, highlights, captions, keystrokes, watermarks and title cards. For side-by-side SVGs, use `k7 compare a.tape b.tape -o diff.svg`; the shorter recording holds its last frame until both loop.
+The header and all animations in this gallery use self-contained SVGs, with no JavaScript or FFmpeg. SVG follows the recording timeline for zoom, tilt, resize, smooth cursors, highlights, captions, keystrokes, watermarks and title cards. For side-by-side SVGs, use `k7 compare a.tape b.tape -o diff.svg`; the shorter recording holds its last frame until both loop.
 
-Use a modern browser for playback. Fonts, emoji, ligatures and CSS perspective depend on the viewer. Device frames, preset wallpapers and blur are approximations; custom background images and image watermarks are embedded as PNGs. Use GIF or video when you need the raster renderer’s exact appearance.
+Use a modern browser for playback. Fonts, emoji and ligatures depend on the viewer. SVG shares the raster renderer’s camera projection and preset wave shapes. Text is projected one row at a time, and device frames, lighting and blur are approximations; custom background images and image watermarks are embedded as PNGs. Use GIF or video when you need the raster renderer’s exact appearance.
 
 ### [Animated SVG](examples/animated-svg.tape) — pure-vector self-contained `.svg` output (zero `ffmpeg`)
 
