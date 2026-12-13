@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>k7 Studio</title>
 <style>
-*{box-sizing:border-box}body{background:#101116;color:#f0f0fa;margin:auto;max-width:1200px;padding:2vw;font:15px system-ui}header,footer,nav,section{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}h1{font-size:24px}a,button,input,textarea{color:inherit;background:#282b38;border:none;border-radius:9px;font:inherit;padding:10px 15px}a,button,summary{cursor:pointer;text-decoration:none}button:disabled{opacity:.45;cursor:default}#export,button[aria-pressed=true]{background:#c6b6ff;color:#171321}main{background:#08090e;border-radius:16px;margin:16px 0;display:grid;place-items:center;height:42vh;position:relative;overflow:hidden}img{max-width:100%;max-height:42vh;cursor:crosshair}input{flex:1;min-width:0;accent-color:#bb9eff}output{font-variant-numeric:tabular-nums}#track{display:flex;gap:3px;margin:10px 0}#track button{min-width:2px;padding:8px 0;overflow:hidden;white-space:nowrap}section{margin:12px 0}code,summary{color:#c6b6ff}textarea{display:block;font:14px monospace;width:100%;margin:10px 0}#subtitle{position:absolute;bottom:6%;background:#08090edb;border-radius:6px;padding:6px;pointer-events:none}#subtitle:empty{display:none}p{color:#b1b3c4}label{display:flex;align-items:center;gap:8px}
+*{box-sizing:border-box}body{background:#101116;color:#f0f0fa;margin:auto;max-width:1200px;padding:2vw;font:15px system-ui}header,footer,nav,section{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}h1{font-size:24px}a,button,input,textarea{color:inherit;background:#282b38;border:none;border-radius:9px;font:inherit;padding:10px 15px}a,button,summary{cursor:pointer;text-decoration:none}button:disabled{opacity:.45;cursor:default}#export,button[aria-pressed=true]{background:#c6b6ff;color:#171321}main{background:#08090e;border-radius:16px;margin:16px 0;display:grid;place-items:center;height:42vh;position:relative;overflow:hidden}img{max-width:100%;max-height:42vh;cursor:crosshair}input{flex:1;min-width:0;accent-color:#bb9eff}output{font-variant-numeric:tabular-nums}#track{position:relative;height:38px;background:#08090e;border-radius:9px;margin:10px 0}#track button{position:absolute;height:100%;border:1px solid #08090e;min-width:2px;padding:8px 0;overflow:hidden;white-space:nowrap}section{margin:12px 0}code,summary{color:#c6b6ff}textarea{display:block;font:14px monospace;width:100%;margin:10px 0}#subtitle{position:absolute;bottom:6%;background:#08090edb;border-radius:6px;padding:6px;pointer-events:none}#subtitle:empty{display:none}p{color:#b1b3c4}label{display:flex;align-items:center;gap:8px}
+#track span{position:absolute;top:0;bottom:0;width:min(22px,45%);background:currentColor;opacity:.22;cursor:ew-resize;touch-action:none}#track span:hover{opacity:.45}#track span:first-child{left:0}#track span:last-child{right:0}
 </style>
 <header><h1>k7 Studio</h1><section><a id="save">Original SVG ↓</a><a id="export" download="edit.json">Save edits ↓</a></section></header>
 <nav aria-label="Visual presets"></nav><main><img alt="Recording preview"><span id="subtitle"></span></main>
@@ -8,7 +9,7 @@
 <div id="track" aria-label="Clips"></div>
 <section><button id="trimStart">Trim start</button><button id="split">Split</button><button id="trimEnd">Trim end</button><button id="remove">Delete clip</button><button id="undo">Undo</button></section>
 <section><label>Zoom <input id="zoom" type="range" min="1" max="4" step="0.1" value="1"></label><span id="scale"></span><input id="caption" placeholder="Clip caption" aria-label="Clip caption"></section>
-<p>Click the preview to set the camera center. Save edits, then render with <code>k7 render demo.k7 --edits edit.json -o demo.mp4</code>.</p>
+<p>Drag clip edges to trim. Click the preview to set the camera center. Save edits, then render with <code>k7 render demo.k7 --edits edit.json -o demo.mp4</code>.</p>
 <details><summary>Tape editor</summary><p>Open a tape or start with the selected style. Edits here do not execute or change the recording.</p><input id="file" type="file" accept=".tape"><textarea spellcheck="false" rows="8" aria-label="Tape source"></textarea><a id="tape" download="demo.tape">Save tape ↓</a></details>
 <script>
 const styles=CLIPS_JSON, duration=SECONDS_JSON, frames=FRAME_COUNT;
@@ -40,11 +41,32 @@ function track(){
   const row=$('#track');row.replaceChildren();
   clips.forEach((c,i)=>{
     const b=document.createElement('button');b.textContent=`${i+1} · ${((c.end-c.start)/rate).toFixed(2)}s`;
-    b.style.flex=c.end-c.start;b.setAttribute('aria-pressed',i===active);
+    b.style.left=c.start/frames*100+'%';b.style.width=(c.end-c.start)/frames*100+'%';
+    for(const edge of ['start','end']){
+      const handle=document.createElement('span');handle.title='Drag to trim '+edge;
+      handle.onpointerdown=e=>dragEdge(e,row,i,edge);b.append(handle);
+    }
+    b.setAttribute('aria-pressed',i===active);
     b.onclick=()=>seek(i,c.start);row.append(b);
   });
   $('#remove').disabled=clips.length===1;
   $('#caption').value=clips[active].caption;camera();save();
+}
+function dragEdge(e,row,i,edge){
+  if(e.button!==0||!e.isPrimary||row.hasPointerCapture(e.pointerId))return;
+  e.preventDefault();row.setPointerCapture(e.pointerId);
+  const c=clips[i],start=edge==='start',original=c[edge],width=row.clientWidth;
+  const min=start?(clips[i-1]?.end??0):c.start+1;
+  const max=start?c.end-1:(clips[i+1]?.start??frames);
+  let changed=false;
+  row.onpointermove=move=>{
+    if(move.pointerId!==e.pointerId)return;
+    const value=Math.max(min,Math.min(max,original+Math.round((move.clientX-e.clientX)*frames/width)));
+    if(value===c[edge])return;
+    if(!changed){remember();changed=true}
+    c[edge]=value;seek(i,start?value:value-1);
+  };
+  row.onlostpointercapture=()=>{row.onpointermove=null;row.onlostpointercapture=null};
 }
 function seek(i,frame,play=false){active=i;offset=frame;playing=play;track();show()}
 function position(){return offset+(playing?Math.floor((performance.now()-started)*rate/1000):0)}

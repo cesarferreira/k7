@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Drag clip edges in Studio to trim and restore frames on the original timeline.
+
 - Add inline MCP validation, host-selected tape previews and VS Code highlighting and confirmed previews.
 
 - Fit imported grids to social formats and check documentation assets with `docs --check`.
