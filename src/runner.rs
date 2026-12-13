@@ -416,7 +416,11 @@ pub fn run(
         ));
     }
     if settings.smooth_cursor {
-        timeline.set_cursor_positions(compute_smooth_cursor(&snapshots, &frames));
+        timeline.set_cursor_positions(compute_smooth_cursor(
+            &snapshots,
+            &frames,
+            settings.framerate,
+        ));
     }
     Ok(Recording {
         snapshots,
@@ -776,7 +780,13 @@ fn type_text(
 }
 
 /// Compute smoothly interpolated `(row, col)` cursor coordinates across frames.
-fn compute_smooth_cursor(snapshots: &[vt100::Screen], frames: &[u32]) -> Vec<(f32, f32)> {
+fn compute_smooth_cursor(snapshots: &[vt100::Screen], frames: &[u32], fps: u32) -> Vec<(f32, f32)> {
+    // Frame-rate-independent exponential smoothing (tau = 22ms):
+    // ~0.53/frame at 60fps, ~0.85/frame at 24fps, ~0.90/frame at 20fps.
+    let dt = 1.0 / fps.max(1) as f32;
+    let alpha = 1.0 - (-dt / 0.022).exp();
+    let fast_alpha = 1.0 - (-dt / 0.012).exp();
+
     let mut out = Vec::with_capacity(frames.len());
     let mut cur: Option<(f32, f32)> = None;
     for &snap_idx in frames {
@@ -792,10 +802,19 @@ fn compute_smooth_cursor(snapshots: &[vt100::Screen], frames: &[u32]) -> Vec<(f3
                 } else if dc < -4. && (dr.abs() >= 0.5 || tc < 5) {
                     // Do not streak backwards through the output on Enter.
                     target
-                } else if dr.abs() > 12.0 || dc.abs() > 30.0 {
-                    (r + dr * 0.55, c + dc * 0.55)
                 } else {
-                    (r + dr * 0.38, c + dc * 0.38)
+                    let a = if dr.abs() > 12.0 || dc.abs() > 30.0 {
+                        fast_alpha
+                    } else {
+                        alpha
+                    };
+                    let nr = r + dr * a;
+                    let mut nc = c + dc * a;
+                    // Never trail behind already-typed text on the same row.
+                    if dr.abs() < 0.5 && dc > 0.0 {
+                        nc = nc.max(target.1 - 0.5);
+                    }
+                    (nr, nc)
                 }
             }
         };
@@ -829,7 +848,47 @@ mod tests {
             // Enter at 2s: the cursor moves immediately, but the camera holds.
             assert!(track[2 * n].1 < 0.01 && track[4 * n - 1].1 > 0.98);
             assert!(track.windows(2).all(|p| (p[1].0-p[0].0).abs().max((p[1].1-p[0].1).abs())<4./fps as f32));
-            assert_eq!(compute_smooth_cursor(&screens, &frames)[2 * n], (11., 1.));
+            assert_eq!(
+                compute_smooth_cursor(&screens, &frames, fps)[2 * n],
+                (11., 1.)
+            );
         }
+    }
+
+    #[test]
+    fn smooth_cursor_never_lags_behind_typed_text() {
+        let mut p = vt100::Parser::new(
+            NonZeroU16::new(12).unwrap(),
+            NonZeroU16::new(80).unwrap(),
+            0,
+        );
+        p.process(b"> ");
+        let mut screens = vec![p.screen().clone()];
+        for ch in "k7 backgrounds".bytes() {
+            p.process(&[ch]);
+            screens.push(p.screen().clone());
+        }
+
+        // Fast typing at 20fps (advancing 1-2 chars per frame) and normal typing at 60fps.
+        for fps in [20, 24, 60] {
+            let frames: Vec<u32> = (0..screens.len() as u32).collect();
+            let positions = compute_smooth_cursor(&screens, &frames, fps);
+            for (&snap_idx, &(r, c)) in frames.iter().zip(&positions) {
+                let (tr, tc) = screens[snap_idx as usize].cursor_position();
+                assert_eq!(r, tr as f32);
+                assert!(
+                    tc as f32 - c <= 0.5 + 1e-4,
+                    "fps={fps} snap={snap_idx}: cursor col {c} lagged behind target {tc}"
+                );
+            }
+            // Still glides (not hard-snapped) on single-char steps.
+            assert!(positions[1].1 < screens[1].cursor_position().1 as f32);
+        }
+
+        // Multi-char burst on the same row must also stay at the leading edge.
+        let burst_frames = vec![0, (screens.len() - 1) as u32];
+        let burst_pos = compute_smooth_cursor(&screens, &burst_frames, 20);
+        let target_col = screens.last().unwrap().cursor_position().1 as f32;
+        assert!(target_col - burst_pos[1].1 <= 0.5 + 1e-4);
     }
 }
