@@ -12,6 +12,44 @@ fn tmp(name: &str) -> PathBuf {
 }
 
 #[test]
+fn redacted_capture_caps_holds_before_writing() {
+    let dir = tmp("mask");
+    std::fs::write(
+        dir.join("mask.tape"),
+        "Set Framerate 20\nType \"echo demo@example.org\"\nEnter\nWait\nSleep 1s\n",
+    )
+    .unwrap();
+    let audit = bin()
+        .current_dir(&dir)
+        .args(["audit", "mask.tape"])
+        .output()
+        .unwrap();
+    assert!(!audit.status.success());
+    assert!(!String::from_utf8_lossy(&audit.stderr).contains("demo@example.org"));
+    let out = bin()
+        .current_dir(&dir)
+        .args(["capture", "mask.tape", "--redact", "--max-idle", "100"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let data = std::fs::read_to_string(dir.join("mask.k7")).unwrap();
+    assert!(!data.contains("demo@example.org"));
+    let (rec, _) = k7::archive::load(&dir.join("mask.k7")).unwrap();
+    assert!(
+        rec.frames
+            .iter()
+            .rev()
+            .take_while(|i| Some(*i) == rec.frames.last())
+            .count()
+            <= 2
+    );
+}
+
+#[test]
 fn replay_needs_no_tape_or_shell() {
     let dir = tmp("replay");
     std::fs::write(dir.join("one.tape"), "Output ignored.png\nSet Columns 50\nSet Rows 12\nType \"echo ok >> runs; echo visible\"\nEnter\nWait\nSleep 200ms\n").unwrap();

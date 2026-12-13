@@ -545,6 +545,51 @@ impl Timeline {
         }
     }
 
+    /// Map old frame boundaries to retained frame counts, including the end boundary.
+    pub(crate) fn retime(&mut self, boundaries: &[usize]) {
+        let map = |i: usize| boundaries[i.min(boundaries.len() - 1)];
+        for c in &mut self.captions {
+            c.start_frame = map(c.start_frame);
+            c.end_frame = c.end_frame.map(map);
+        }
+        macro_rules! spans {
+            ($($field:ident),*) => { $(for item in &mut self.$field {
+                item.start_frame = map(item.start_frame);
+                item.end_frame = map(item.end_frame);
+            })* };
+        }
+        spans!(
+            zoom_tweens,
+            tilt_tweens,
+            size_tweens,
+            highlight_tweens,
+            keystrokes,
+            cards
+        );
+        for track in [&mut self.cursor_positions, &mut self.auto_pan] {
+            let mut i = 0;
+            track.retain(|_| {
+                i += 1;
+                map(i) != map(i - 1)
+            });
+        }
+    }
+
+    pub(crate) fn mask_text(&mut self, pattern: &regex::Regex) {
+        let mask = |s: &mut String| *s = pattern.replace_all(s, "[redacted]").into_owned();
+        for c in &mut self.captions {
+            mask(&mut c.text);
+        }
+        for c in &mut self.cards {
+            mask(&mut c.title);
+            if let Some(s) = &mut c.subtitle {
+                mask(s);
+            }
+        }
+        // Individual key labels could reconstruct a masked command.
+        self.keystrokes.clear();
+    }
+
     pub fn set_animated_background(&mut self, enabled: bool) {
         self.animated_background = enabled;
     }

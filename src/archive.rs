@@ -27,6 +27,67 @@ struct Archive {
     keys: Vec<(usize, bool)>,
 }
 
+/// Limit unchanged screen holds while retaining motion, transitions and key events.
+pub fn pace(rec: &mut Recording, max_idle: usize) {
+    let mut boundaries = vec![0];
+    let mut previous = None;
+    let mut repeats = 0;
+    let mut frame = 0;
+    rec.frames.retain(|&idx| {
+        let mut fx = rec.timeline.evaluate(frame);
+        fx.bg_phase = 0.;
+        let key = (idx, fx.cache_key());
+        if previous.as_ref() == Some(&key) {
+            repeats += 1;
+        } else {
+            repeats = 0;
+        }
+        previous = Some(key);
+        let keep = repeats < max_idle.max(1)
+            || rec
+                .keystroke_frames
+                .binary_search_by_key(&frame, |k| k.0)
+                .is_ok();
+        boundaries.push(boundaries[frame] + usize::from(keep));
+        frame += 1;
+        keep
+    });
+    rec.timeline.retime(&boundaries);
+    for (i, _) in &mut rec.keystroke_frames {
+        *i = boundaries[(*i).min(frame)];
+    }
+}
+
+pub fn sensitive(custom: &[String]) -> Result<regex::Regex> {
+    let mut patterns = vec![
+        r"(?ix:
+        [\w.+-]+@[\w.-]+\.[a-z]{2,}
+        |/(?:home|Users)/[^/\s]+
+        |(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2}
+        |(?:gh[pousr]_|github_pat_|sk-|AKIA)[\w-]+
+        |(?:password|token|secret|api[_-]?key)\s*[:=]\s*\S+
+    )"
+        .to_owned(),
+    ];
+    patterns.extend(custom.iter().map(|p| format!("(?:{p})")));
+    Ok(regex::Regex::new(&patterns.join("|"))?)
+}
+
+/// Rebuild affected screens from plain text so ANSI sequences cannot split a match.
+pub fn redact(rec: &mut Recording, pattern: &regex::Regex) {
+    for screen in &mut rec.snapshots {
+        let text = screen.contents();
+        if pattern.is_match(&text) {
+            let (rows, cols) = screen.size();
+            let mut parser = vt100::Parser::new(rows, cols, 0);
+            let masked = pattern.replace_all(&text, "*").replace('\n', "\r\n");
+            parser.process(masked.as_bytes());
+            *screen = parser.screen().clone();
+        }
+    }
+    rec.timeline.mask_text(pattern);
+}
+
 pub fn save(path: &Path, rec: Recording, s: &Settings) -> Result<()> {
     let screens = rec
         .snapshots

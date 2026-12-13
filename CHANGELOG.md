@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Idle trimming and best-effort capture masking.
+
 - Capture once and render offline.
 
 - Visual presets and searchable offline gallery.

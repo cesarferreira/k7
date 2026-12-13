@@ -70,7 +70,24 @@ struct Opts {
 #[derive(Subcommand, Debug)]
 enum Cmd {
     /// Execute a tape once and save its timeline and terminal screens (default: TAPE.k7)
-    Capture { tape: PathBuf },
+    Capture {
+        tape: PathBuf,
+        /// Cap unchanged holds (milliseconds, before playback speed)
+        #[arg(long)]
+        max_idle: Option<std::num::NonZeroU32>,
+        /// Mask common sensitive patterns in the saved recording
+        #[arg(long)]
+        redact: bool,
+        /// Additional regex to mask; implies --redact
+        #[arg(long)]
+        mask: Vec<String>,
+    },
+    /// Flag likely sensitive lines in a tape without running it
+    Audit {
+        tape: PathBuf,
+        #[arg(long)]
+        mask: Vec<String>,
+    },
     /// Render a saved .k7 recording or .cast without running shell commands
     Render { recording: PathBuf },
     /// Create a starter tape file
@@ -191,7 +208,26 @@ fn real_main() -> Result<()> {
             };
             record(&path, opts, &log)
         }
-        Some(Cmd::Capture { tape }) => {
+        Some(Cmd::Audit { tape, mask }) => {
+            let pattern = k7::archive::sensitive(&mask)?;
+            let mut count = 0;
+            for (i, line) in std::fs::read_to_string(tape)?.lines().enumerate() {
+                if pattern.is_match(line) {
+                    eprintln!("line {}: possible sensitive text", i + 1);
+                    count += 1;
+                }
+            }
+            if count > 0 {
+                bail!("{count} potentially sensitive line(s)");
+            }
+            Ok(())
+        }
+        Some(Cmd::Capture {
+            tape,
+            max_idle,
+            redact,
+            mask,
+        }) => {
             let out = match opts.output.as_slice() {
                 [] if tape != Path::new("-") => tape.with_extension("k7"),
                 [path] if path.extension().is_some_and(|x| x == "k7") => path.clone(),
@@ -203,7 +239,27 @@ fn real_main() -> Result<()> {
             let (tape, base) = load(&tape)?;
             let s = build_settings(&tape, &opts.set, &base)?;
             let mut renderer = Renderer::new(&s, &base)?;
-            let rec = runner::run(&tape, &s, &mut renderer, &log)?;
+            let pattern = (redact || !mask.is_empty())
+                .then(|| k7::archive::sensitive(&mask))
+                .transpose()?;
+            if pattern.is_some()
+                && tape
+                    .commands
+                    .iter()
+                    .any(|(_, cmd)| matches!(cmd, Command::Screenshot(_)))
+            {
+                bail!("redacted capture cannot write Screenshot files");
+            }
+            let mut rec = runner::run(&tape, &s, &mut renderer, &log)?;
+            if let Some(pattern) = pattern {
+                k7::archive::redact(&mut rec, &pattern);
+            }
+            if let Some(ms) = max_idle {
+                k7::archive::pace(
+                    &mut rec,
+                    (u64::from(ms.get()) * u64::from(s.framerate)).div_ceil(1000) as usize,
+                );
+            }
             k7::archive::save(&out, rec, &s)?;
             log(&format!("wrote {}", out.display()));
             Ok(())

@@ -109,6 +109,10 @@ Run `k7 gallery -o gallery.html` and open it in a browser. Select a snippet to c
 
 Run `k7 capture demo.tape -o demo.k7` then `k7 render demo.k7 --preset cinematic -o demo.svg -o demo.mp4`. Capture runs the tape (including Screenshot commands) but ignores Output lines. The versioned JSON recording stores visible terminal screens, timing, key sound cues, and the effects timeline, not a copy of the script. Treat recordings as sensitive. Replay uses the recorded grid with fresh visual defaults; specify fonts, branding and frame at render time. `render` also accepts `.cast` and never executes a tape.
 
+### Idle trimming and best-effort capture masking
+
+`k7 capture demo.tape --max-idle 800 --redact --mask "customer-[0-9]+"` caps unchanged frames at 800 ms and masks common tokens, assignments, home paths, private IPs, emails and custom regex matches before writing. Affected screens lose styling, key labels are removed and Screenshot commands are rejected. `k7 audit demo.tape` checks source lines without executing them. **Not a security boundary:** partial typing, wrapped text, unknown formats, shell side effects and logs may still expose data. Use fake credentials and inspect recordings before sharing.
+
 ## Options
 
 ```bash
