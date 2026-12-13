@@ -137,6 +137,10 @@ Configure a stdio client to start `k7 mcp` to list themes and presets and previe
 
 `k7 init` creates a starter `k7.toml` and `.k7/`. Use `k7 preview --profile k7.toml` to apply a flat TOML file of visual settings. Profiles override tape settings; presets and `--set` take precedence over profiles. `k7 batch *.k7 --jobs 2 --extension svg --out-dir renders` renders recordings concurrently, rejecting duplicate output names. `k7 benchmark --runs 10 --profile k7.toml` measures sample rendering including font loading and PNG encoding, not shell execution or video encoding.
 
+### Edit a recording in Studio
+
+Scrub to a frame, split, trim either edge (inclusive), or delete the selected clip. Set a zoom and click the preview to center it. **Save edits** downloads a non-destructive decision list; run `k7 render demo.k7 --edits edit.json -o final.mp4` with the same capture. A zoom above 1× replaces the camera track with cuts; entering a caption replaces the caption track. The preview overlays edits on the original SVG, so use the CLI for an accurate final render. Original SVG includes even deleted footage. The tape editor opens and saves text locally without executing commands.
+
 ## Options
 
 ```bash

@@ -13,6 +13,7 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 mod mcp;
+mod studio;
 
 const SKILL: &str = include_str!("../skills/k7/SKILL.md");
 
@@ -59,6 +60,9 @@ struct Opts {
     #[arg(long, global = true)]
     adaptive: bool,
 
+    /// Apply a Studio edit list when rendering a .k7 recording
+    #[arg(long, global = true)]
+    edits: Option<PathBuf>,
     /// Read a declarative visual profile (TOML)
     #[arg(long, global = true)]
     profile: Option<PathBuf>,
@@ -236,6 +240,11 @@ fn main() {
 
 fn real_main() -> Result<()> {
     let mut cli = Cli::parse_from(subcommand_first(std::env::args().collect()));
+    if cli.opts.edits.is_some()
+        && !matches!(&cli.command, Some(Cmd::Render{recording}) if recording.extension().is_some_and(|x|x=="k7"))
+    {
+        bail!("--edits requires k7 render FILE.k7");
+    }
     if cli.opts.surprise_me {
         let n = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
@@ -653,6 +662,7 @@ fn real_main() -> Result<()> {
             let duration =
                 rec.frames.len() as f64 / (s.framerate as f64 * s.playback_speed as f64).max(1.);
             let page = include_str!("studio.html")
+                .replace("FRAME_COUNT", &rec.frames.len().to_string())
                 .replace("SECONDS_JSON", &duration.to_string())
                 .replace("CLIPS_JSON", &serde_json::to_string(&clips)?);
             let out = opts
@@ -847,7 +857,14 @@ fn subcommand_first(mut args: Vec<String>) -> Vec<String> {
         // Options with a value: skip it.
         if matches!(
             a.as_str(),
-            "-o" | "--output" | "-s" | "--set" | "--engine" | "--preset" | "--format" | "--profile"
+            "-o" | "--output"
+                | "-s"
+                | "--set"
+                | "--engine"
+                | "--preset"
+                | "--format"
+                | "--profile"
+                | "--edits"
         ) {
             i += 1;
         }
@@ -1021,7 +1038,11 @@ fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         }
         (None, settings)
     } else {
-        let (rec, s) = k7::archive::load(path)?;
+        let (mut rec, mut s) = k7::archive::load(path)?;
+        if let Some(path) = &opts.edits {
+            let edits: studio::EditList = serde_json::from_reader(std::fs::File::open(path)?)?;
+            edits.apply(&mut rec, &mut s)?;
+        }
         (Some(rec), s)
     };
     for o in &opts.set {

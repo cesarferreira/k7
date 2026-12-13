@@ -1,37 +1,90 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>k7 Studio</title>
 <style>
-*{box-sizing:border-box}body{background:#101116;color:#f0f0fa;margin:0 auto;max-width:1240px;padding:3vw;font:16px system-ui}header,footer,nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}h1{font-size:24px}a,button{color:inherit;background:#282b38;border:none;border-radius:10px;font:inherit;padding:12px 18px;cursor:pointer;text-decoration:none}a,button[aria-pressed=true]{background:#c6b6ff;color:#171321}main{background:#08090e;border-radius:18px;margin:20px 0;display:grid;place-items:center;height:58vh}img{width:100%;height:58vh;object-fit:contain}input{flex:1;accent-color:#bb9eff}output{font-variant-numeric:tabular-nums}pre{color:#c6b6ff;user-select:all}
+*{box-sizing:border-box}body{background:#101116;color:#f0f0fa;margin:auto;max-width:1200px;padding:2vw;font:15px system-ui}header,footer,nav,section{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}h1{font-size:24px}a,button,input,textarea{color:inherit;background:#282b38;border:none;border-radius:9px;font:inherit;padding:10px 15px}a,button,summary{cursor:pointer;text-decoration:none}button:disabled{opacity:.45;cursor:default}#export,button[aria-pressed=true]{background:#c6b6ff;color:#171321}main{background:#08090e;border-radius:16px;margin:16px 0;display:grid;place-items:center;height:42vh;position:relative;overflow:hidden}img{max-width:100%;max-height:42vh;cursor:crosshair}input{flex:1;min-width:0;accent-color:#bb9eff}output{font-variant-numeric:tabular-nums}#track{display:flex;gap:3px;margin:10px 0}#track button{min-width:2px;padding:8px 0;overflow:hidden;white-space:nowrap}section{margin:12px 0}code,summary{color:#c6b6ff}textarea{display:block;font:14px monospace;width:100%;margin:10px 0}#subtitle{position:absolute;bottom:6%;background:#08090edb;border-radius:6px;padding:6px;pointer-events:none}#subtitle:empty{display:none}p{color:#b1b3c4}label{display:flex;align-items:center;gap:8px}
 </style>
-<header><h1>k7 Studio</h1><a id="save">Download SVG ↓</a></header>
-<nav aria-label="Visual presets"></nav><main><img alt="Recording preview"></main>
-<footer><button id="toggle">Pause</button><input aria-label="Playback position" type="range" min="0" step="0.01" value="0"><output></output></footer><pre></pre>
+<header><h1>k7 Studio</h1><section><a id="save">Original SVG ↓</a><a id="export" download="edit.json">Save edits ↓</a></section></header>
+<nav aria-label="Visual presets"></nav><main><img alt="Recording preview"><span id="subtitle"></span></main>
+<footer><button id="toggle">Pause</button><input aria-label="Playback position" type="range" min="0" step="1" value="0"><output></output></footer>
+<div id="track" aria-label="Clips"></div>
+<section><button id="trimStart">Trim start</button><button id="split">Split</button><button id="trimEnd">Trim end</button><button id="remove">Delete clip</button><button id="undo">Undo</button></section>
+<section><label>Zoom <input id="zoom" type="range" min="1" max="4" step="0.1" value="1"></label><span id="scale"></span><input id="caption" placeholder="Clip caption" aria-label="Clip caption"></section>
+<p>Click the preview to set the camera center. Save edits, then render with <code>k7 render demo.k7 --edits edit.json -o demo.mp4</code>.</p>
+<details><summary>Tape editor</summary><p>Open a tape or start with the selected style. Edits here do not execute or change the recording.</p><input id="file" type="file" accept=".tape"><textarea spellcheck="false" rows="8" aria-label="Tape source"></textarea><a id="tape" download="demo.tape">Save tape ↓</a></details>
 <script>
-const clips=CLIPS_JSON, duration=SECONDS_JSON;
-const $=selector=>document.querySelector(selector), bar=$('input'), image=$('img'), download=$('#save');
-let playing=true, offset=0, started=0, source='', current='';
-bar.max=duration;
-function url(svg){return URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))}
-function time(){return playing?(offset+(performance.now()-started)/1000)%duration:offset}
+const styles=CLIPS_JSON, duration=SECONDS_JSON, frames=FRAME_COUNT;
+const $=selector=>document.querySelector(selector), bar=$('footer input'), image=$('img'), rate=frames/duration;
+let playing=true, started=performance.now(), offset=0, source='', preset='', active=0, dirty=false;
+let clips=[{start:0,end:frames,zoom:1,x:.5,y:.5,caption:''}];
+const historyStack=[];
+function blob(element,attr,data,type){
+  URL.revokeObjectURL(element[attr]);element[attr]=URL.createObjectURL(new Blob([data],{type}));
+}
+function save(){
+  blob($('#export'),'href',JSON.stringify({frames,preset,clips},null,2),'application/json');
+  $('#undo').disabled=!historyStack.length;
+}
 function show(){
   started=performance.now();
-  const css=`<style>*{animation-delay:-${offset}s!important;animation-play-state:${playing?'running':'paused'}!important}</style>`;
-  URL.revokeObjectURL(image.src);
-  image.src=url(source.replace('</svg>',css+'</svg>'));
+  const css=`<style>*{animation-delay:-${offset/rate}s!important;animation-play-state:${playing?'running':'paused'}!important}</style>`;
+  blob(image,'src',source.replace('</svg>',css+'</svg>'),'image/svg+xml');
   $('#toggle').textContent=playing?'Pause':'Play';
 }
-function select(name){
-  offset=time();current=name;
-  source=new TextDecoder().decode(Uint8Array.from(atob(clips[name]),x=>x.charCodeAt(0)));
-  URL.revokeObjectURL(download.href);download.href=url(source);download.download=name+'.svg';
-  for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',b.textContent===name);
-  $('pre').textContent=`Set Preset "${name}"`;
-  show();
+function camera(){
+  const c=clips[active];
+  $('#zoom').value=c.zoom;$('#scale').textContent=c.zoom.toFixed(1)+'×';
+  $('#subtitle').textContent=c.caption;
+  const pan=v=>Math.min((c.zoom-1)/2,Math.max((1-c.zoom)/2,(.5-v)*c.zoom))*100;
+  image.style.transform=`translate(${pan(c.x)}%,${pan(c.y)}%) scale(${c.zoom})`;
 }
-for(const name of Object.keys(clips)){
+function track(){
+  const row=$('#track');row.replaceChildren();
+  clips.forEach((c,i)=>{
+    const b=document.createElement('button');b.textContent=`${i+1} · ${((c.end-c.start)/rate).toFixed(2)}s`;
+    b.style.flex=c.end-c.start;b.setAttribute('aria-pressed',i===active);
+    b.onclick=()=>seek(i,c.start);row.append(b);
+  });
+  $('#remove').disabled=clips.length===1;
+  $('#caption').value=clips[active].caption;camera();save();
+}
+function seek(i,frame,play=false){active=i;offset=frame;playing=play;track();show()}
+function position(){return offset+(playing?Math.floor((performance.now()-started)*rate/1000):0)}
+function remember(){historyStack.push(structuredClone({clips,active}));if(historyStack.length>100)historyStack.shift()}
+function edit(action){
+  const c=clips[active], f=Math.min(c.end-1,position());
+  remember();action(c,f);seek(active,clips[active].start);
+}
+$('#trimStart').onclick=()=>edit((c,f)=>c.start=f);
+$('#trimEnd').onclick=()=>edit((c,f)=>c.end=f+1);
+$('#split').onclick=()=>edit((c,f)=>{if(f>c.start){clips.splice(++active,0,{...c,start:f});c.end=f}});
+$('#remove').onclick=()=>edit(()=>{clips.splice(active,1);active=Math.min(active,clips.length-1)});
+$('#undo').onclick=()=>{({clips,active}=historyStack.pop());seek(active,clips[active].start)};
+function adjust(update){
+  if(playing)seek(active,Math.min(position(),clips[active].end-1));
+  remember();update(clips[active]);camera();save();
+}
+$('#zoom').oninput=e=>{const z=Number(e.target.value);adjust(c=>c.zoom=z)};
+$('#caption').oninput=e=>{const text=e.target.value;adjust(c=>c.caption=text);e.target.value=text};
+image.onclick=e=>{const r=image.getBoundingClientRect();adjust(c=>{c.x=(e.clientX-r.left)/r.width;c.y=(e.clientY-r.top)/r.height})};
+function select(name){
+  offset=Math.min(position(),clips[active].end-1);preset=name;
+  source=new TextDecoder().decode(Uint8Array.from(atob(styles[name]),x=>x.charCodeAt(0)));
+  blob($('#save'),'href',source,'image/svg+xml');$('#save').download=name+'.svg';
+  for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',b.textContent===name);
+  if(!dirty)$('textarea').value=`Set Preset "${name}"\n`;
+  track();show();
+}
+for(const name of Object.keys(styles)){
   const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(name);$('nav').append(b);
 }
-bar.oninput=()=>{offset=Number(bar.value);playing=false;show()};
-$('#toggle').onclick=()=>{offset=time();playing=!playing;show()};
-function tick(){const t=time();if(playing)bar.value=t;$('output').value=`${t.toFixed(2)} / ${duration.toFixed(2)} s`;requestAnimationFrame(tick)}
-started=performance.now();select('cinematic');tick();
+$('#file').onchange=async e=>{const file=e.target.files[0];if(file){dirty=true;$('textarea').value=await file.text()}};
+$('textarea').oninput=()=>dirty=true;
+$('#tape').onclick=()=>blob($('#tape'),'href',$('textarea').value,'text/plain');
+bar.oninput=()=>{let f=Number(bar.value),i=clips.findIndex(c=>f<c.end);if(i<0)i=clips.length-1;seek(i,Math.max(clips[i].start,Math.min(f,clips[i].end-1)))};
+$('#toggle').onclick=()=>{offset=Math.min(position(),clips[active].end-1);playing=!playing;show()};
+function tick(){
+  if(playing&&position()>=clips[active].end){const next=(active+1)%clips.length;seek(next,clips[next].start,true)}
+  const f=position();bar.value=f;$('#split').disabled=f<=clips[active].start;
+  $('output').value=`${(f/rate).toFixed(2)} / ${duration.toFixed(2)} s`;requestAnimationFrame(tick)
+}
+bar.max=frames-1;select('cinematic');tick();
 </script></html>

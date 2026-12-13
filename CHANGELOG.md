@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Edit a recording in Studio.
+
 - Visual profiles, parallel batch export and benchmarking.
 
 - Read-only MCP tools.

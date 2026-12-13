@@ -101,6 +101,40 @@ fn adaptive_docs_run_once() {
 }
 
 #[test]
+fn studio_edits_cut_and_retime_captions() {
+    let dir = tmp("studio");
+    std::fs::write(
+        dir.join("cut.tape"),
+        "Set Framerate 10
+Sleep 2s
+",
+    )
+    .unwrap();
+    let run = |args: &[&str]| bin().current_dir(&dir).args(args).output().unwrap();
+    assert!(run(&["capture", "cut.tape"]).status.success());
+    let (rec, _) = k7::archive::load(&dir.join("cut.k7")).unwrap();
+    for (start, ok) in [(9, false), (12, true)] {
+        let edits = serde_json::json!({"frames":rec.frames.len(),"preset":"apple","clips":[
+            {"start":5,"end":10,"zoom":1,"x":0.5,"y":0.5,"caption":""},
+            {"start":start,"end":16,"zoom":2,"x":0.2,"y":0.3,"caption":"Example"}
+        ]});
+        std::fs::write(dir.join("edit.json"), edits.to_string()).unwrap();
+        let out = run(&["render", "cut.k7", "--edits", "edit.json", "-o", "cut.srt"]);
+        assert_eq!(
+            out.status.success(),
+            ok,
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    assert!(
+        std::fs::read_to_string(dir.join("cut.srt"))
+            .unwrap()
+            .contains("00:00:00,500 --> 00:00:00,900\nExample")
+    );
+}
+
+#[test]
 fn replay_needs_no_tape_or_shell() {
     let dir = tmp("replay");
     std::fs::write(dir.join("one.tape"), "Output ignored.png\nSet Columns 50\nSet Rows 12\nType \"echo ok >> runs; echo visible\"\nEnter\nWait\nSleep 200ms\n").unwrap();

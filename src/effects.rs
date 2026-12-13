@@ -546,7 +546,7 @@ impl Timeline {
     }
 
     /// Map old frame boundaries to retained frame counts, including the end boundary.
-    pub(crate) fn retime(&mut self, boundaries: &[usize]) {
+    pub fn retime(&mut self, boundaries: &[usize]) {
         let map = |i: usize| boundaries[i.min(boundaries.len() - 1)];
         for c in &mut self.captions {
             c.start_frame = map(c.start_frame);
@@ -588,6 +588,18 @@ impl Timeline {
         }
         // Individual key labels could reconstruct a masked command.
         self.keystrokes.clear();
+    }
+
+    /// An edited track replaces the corresponding captured cues.
+    pub fn replace_tracks(&mut self, camera: bool, captions: bool) {
+        if camera {
+            self.zoom_initial = ZoomSpec::default();
+            self.zoom_tweens.clear();
+            self.auto_pan.clear();
+        }
+        if captions {
+            self.captions.clear();
+        }
     }
 
     pub fn set_animated_background(&mut self, enabled: bool) {
