@@ -101,6 +101,10 @@ Sleep 2s
 > [!TIP]
 > The full header is recorded from [`examples/demo.tape`](examples/demo.tape). Run `k7 examples/demo.tape --preview` to play it in the terminal or `make header` to regenerate the animated SVG.
 
+### Visual presets and searchable offline gallery
+
+Run `k7 gallery -o gallery.html` and open it in a browser. Select a snippet to copy it into a tape. Try `k7 preview --preset cinematic --set Theme=Nord`, `k7 demo.tape --surprise-me` or `Set Preset "apple"`. Presets set theme, frame, wallpaper and margin; later settings win. List styles with `k7 presets`.
+
 ## Options
 
 ```bash

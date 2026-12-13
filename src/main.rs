@@ -43,6 +43,13 @@ struct Opts {
     #[arg(long, global = true, value_parser = ["auto", "svg", "native", "ffmpeg"])]
     engine: Option<String>,
 
+    /// Apply a visual style before --set overrides (see k7 presets)
+    #[arg(long, global = true)]
+    preset: Option<String>,
+    /// Pick a random built-in style
+    #[arg(long, global = true, conflicts_with = "preset")]
+    surprise_me: bool,
+
     /// Override a setting, e.g. --set Frame=macos (repeatable)
     #[arg(short, long = "set", value_name = "KEY=VALUE", global = true)]
     set: Vec<String>,
@@ -121,6 +128,10 @@ enum Cmd {
         /// Frame to print as TOML
         export: Option<String>,
     },
+    /// List complete visual styles
+    Presets,
+    /// Write a searchable offline HTML style gallery (default gallery.html)
+    Gallery,
     /// List background presets
     Backgrounds,
     /// List every `Set` key
@@ -142,6 +153,15 @@ fn main() {
 
 fn real_main() -> Result<()> {
     let mut cli = Cli::parse_from(subcommand_first(std::env::args().collect()));
+    if cli.opts.surprise_me {
+        let n = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)?
+            .subsec_nanos() as usize;
+        cli.opts.preset = Some(settings::PRESETS[n % settings::PRESETS.len()].0.into());
+    }
+    if let Some(name) = &cli.opts.preset {
+        cli.opts.set.insert(0, format!("Preset={name}"));
+    }
     if let Some(engine) = &cli.opts.engine {
         if matches!(cli.command, Some(Cmd::Compare { .. })) {
             if engine != "svg" {
@@ -167,6 +187,13 @@ fn real_main() -> Result<()> {
             };
             record(&path, opts, &log)
         }
+        Some(Cmd::Presets) => {
+            for (name, theme, frame, bg, _) in settings::PRESETS {
+                println!("{name:16} {theme:20} {frame:18} {bg}");
+            }
+            Ok(())
+        }
+        Some(Cmd::Gallery) => gallery(opts),
         Some(Cmd::New { name }) => {
             let path = if name.extension().is_none() {
                 name.with_extension("tape")
@@ -416,7 +443,10 @@ fn subcommand_first(mut args: Vec<String>) -> Vec<String> {
             break; // a tape path
         }
         // Options with a value: skip it.
-        if matches!(a.as_str(), "-o" | "--output" | "-s" | "--set" | "--engine") {
+        if matches!(
+            a.as_str(),
+            "-o" | "--output" | "-s" | "--set" | "--engine" | "--preset"
+        ) {
             i += 1;
         }
         i += 1;
@@ -703,7 +733,28 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         None => (Tape { commands: vec![] }, PathBuf::from(".")),
     };
     let settings = build_settings(&tape, &opts.set, &base)?;
-    let mut renderer = Renderer::new(&settings, &base)?;
+    let pix = still(&settings, &base)?;
+    if opts.preview {
+        if let Some(out) = opts.output.first() {
+            encode::ensure_parent(out)?;
+            pix.save_png(out)?;
+            log(&format!("wrote {}", out.display()));
+        }
+        return preview::show_still(&pix.encode_png()?, pix.width(), pix.height());
+    }
+    let out = opts
+        .output
+        .first()
+        .cloned()
+        .unwrap_or_else(|| PathBuf::from("preview.png"));
+    encode::ensure_parent(&out)?;
+    pix.save_png(&out)?;
+    log(&format!("wrote {}", out.display()));
+    Ok(())
+}
+
+fn still(settings: &settings::Settings, base: &Path) -> Result<tiny_skia::Pixmap> {
+    let mut renderer = Renderer::new(settings, base)?;
     let l = &renderer.layout;
     let mut p = vt100::Parser::new(
         std::num::NonZeroU16::new(l.rows).expect("rows"),
@@ -726,25 +777,66 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         keystrokes: Vec::new(),
         ..Default::default()
     };
-    let pix = renderer.render_with_effects(p.screen(), true, &fx);
-    if opts.preview {
-        if let Some(out) = opts.output.first() {
-            encode::ensure_parent(out)?;
-            pix.save_png(out)?;
-            log(&format!("wrote {}", out.display()));
-        }
-        let png = pix.encode_png()?;
-        preview::show_still(&png, renderer.layout.width, renderer.layout.height)?;
-        return Ok(());
-    }
+    Ok(renderer.render_with_effects(p.screen(), true, &fx))
+}
+
+fn gallery(opts: &Opts) -> Result<()> {
+    use std::fmt::Write;
     let out = opts
         .output
         .first()
-        .cloned()
-        .unwrap_or_else(|| PathBuf::from("preview.png"));
-    encode::ensure_parent(&out)?;
-    pix.save_png(&out)?;
-    log(&format!("wrote {}", out.display()));
+        .map_or(Path::new("gallery.html"), PathBuf::as_path);
+    let mut html = String::from(include_str!("gallery.html"));
+    for (key, names) in [
+        (
+            "Preset",
+            settings::PRESETS.iter().map(|p| p.0).collect::<Vec<_>>(),
+        ),
+        (
+            "Background",
+            background::PRESETS.iter().map(|p| p.name).collect(),
+        ),
+        ("Theme", theme::names().collect()),
+    ] {
+        for name in names {
+            let label = name.replace('&', "&amp;").replace('<', "&lt;");
+            write!(html, "<article>")?;
+            if key == "Theme" {
+                let t = theme::Theme::parse(name)?;
+                write!(
+                    html,
+                    "<pre style='background:{};color:{}'>❯ k7 demo.tape<br>",
+                    t.bg.to_hex(),
+                    t.fg.to_hex()
+                )?;
+                for c in t.ansi {
+                    write!(html, "<i style='background:{}'></i>", c.to_hex())?;
+                }
+                html.push_str("</pre>");
+            } else {
+                let mut s = settings::Settings::default();
+                for (k, v) in [
+                    ("Width", "480"),
+                    ("Height", "270"),
+                    ("FontSize", "12"),
+                    ("Frame", "macos"),
+                    (key, name),
+                ] {
+                    s.apply(k, v)?;
+                }
+                s.margin = Some(s.margin.unwrap_or(48) / 2);
+                let png = still(&s, Path::new("."))?.encode_png()?;
+                write!(
+                    html,
+                    "<img alt='' src='data:image/png;base64,{}'>",
+                    preview::base64_encode(&png)
+                )?;
+            }
+            write!(html, "<code>Set {key} &quot;{label}&quot;</code></article>")?;
+        }
+    }
+    encode::ensure_parent(out)?;
+    std::fs::write(out, html)?;
     Ok(())
 }
 
@@ -754,6 +846,18 @@ mod tests {
 
     fn v(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn preset_overrides_can_be_refined() {
+        for (name, _, frame, bg, _) in super::settings::PRESETS {
+            let mut s = super::settings::Settings::default();
+            s.apply("Preset", name).unwrap();
+            s.apply("Theme", "Nord").unwrap();
+            assert_eq!(s.theme.name, "Nord");
+            assert_eq!(s.frame, *frame);
+            assert_eq!(s.background.as_deref(), Some(*bg));
+        }
     }
 
     #[test]

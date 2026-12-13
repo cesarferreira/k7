@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Visual presets and searchable offline gallery.
+
 - Include all 348 VHS terminal themes. Exact names take priority, and Dracula, Catppuccin Mocha, Catppuccin Latte, GitHub Dark and Rose Pine now use the VHS palettes.
 
 - Add a Dockerfile for rendering images and videos from tape files or stdin.

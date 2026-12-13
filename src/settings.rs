@@ -165,7 +165,16 @@ impl Default for Settings {
     }
 }
 
+pub const PRESETS: &[(&str, &str, &str, &str, u32)] = &[
+    ("cinematic", "Midnight", "macos-seamless", "midnight", 64),
+    ("minimal", "GitHub Light", "minimal", "paper", 36),
+    ("apple", "Catppuccin Mocha", "macos", "sequoia", 52),
+    ("hacker", "matrix", "rings", "obsidian", 40),
+    ("product-hunt", "Dracula+", "macos-seamless", "ventura", 60),
+];
+
 pub const KEYS: &[(&str, &str)] = &[
+    ("Preset", "apply a visual style (see k7 presets)"),
     (
         "Shell",
         "bash | zsh | fish | sh | any command (default bash)",
@@ -330,6 +339,16 @@ impl Settings {
     pub fn apply(&mut self, key: &str, value: &str) -> Result<()> {
         let v = value.trim();
         match key {
+            "Preset" => {
+                let (_, theme, frame, background, margin) = PRESETS
+                    .iter()
+                    .find(|p| p.0 == v)
+                    .ok_or_else(|| anyhow!("unknown preset {v}; see k7 presets"))?;
+                self.theme = Theme::parse(theme)?;
+                self.frame = (*frame).into();
+                self.background = Some((*background).into());
+                self.margin = Some(*margin);
+            }
             "Engine" => {
                 self.engine = <Engine as clap::ValueEnum>::from_str(v, true)
                     .map_err(|_| anyhow!("Engine expects auto, svg, native or ffmpeg, got `{v}`"))?
