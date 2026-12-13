@@ -164,9 +164,11 @@ To use it on your own tape, add `Set SpaceCrawl 26s` and write an `.svg`. Instea
 
 <img src="public/examples/spotlight-and-hud.svg" width="720" alt="Row spotlight, keystroke HUD, and watermark example">
 
-### [AutoZoom, Human Typing & Smooth Cursor](examples/auto-zoom.tape) — automatic cursor follow-zoom, humanized cadence & interpolated cursor glide
+### [AutoZoom, Human Typing & Smooth Cursor](examples/auto-zoom.tape)
 
-<img src="public/examples/auto-zoom.svg" width="720" alt="AutoZoom, HumanTyping, and SmoothCursor example">
+<img src="public/examples/auto-zoom.svg" width="720" alt="The camera follows a long command, holds as the results appear, then eases back out.">
+
+`Set AutoZoom on` follows visible typing without chasing the prompt after Enter. A `Sleep` of at least one second holds the framing for 200 ms, then eases back out over 750 ms. Use `Set SmoothCursor on` for cursor glide and `Set HumanTyping on` for varied keystroke timing.
 
 ### [Glassmorphism & Animated Background](examples/glassmorphism.tape) — frosted translucent window (`WindowOpacity` + `BackdropBlur`) over a drifting wallpaper
 

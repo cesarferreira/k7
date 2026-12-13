@@ -304,7 +304,7 @@ pub const KEYS: &[(&str, &str)] = &[
     ),
     (
         "AutoZoom",
-        "automatically zoom gently onto active typing regions: true | false",
+        "follow typing, hold on Enter and ease out during Sleep >= 1s: true | false",
     ),
     (
         "Ligatures",

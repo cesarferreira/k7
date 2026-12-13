@@ -1803,7 +1803,7 @@ pub(crate) fn projector(
 pub(crate) fn resolve_focus(focus: ZoomFocus, l: &Layout, screen: &vt100::Screen) -> (f32, f32) {
     match focus {
         ZoomFocus::Center => (l.width as f32 / 2.0, l.height as f32 / 2.0),
-        ZoomFocus::Cursor => {
+        ZoomFocus::Cursor | ZoomFocus::Auto => {
             let (crow, ccol) = screen.cursor_position();
             (
                 l.term_x + (ccol as f32 + 0.5) * l.cell_w,

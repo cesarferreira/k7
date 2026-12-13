@@ -1,21 +1,22 @@
 # Automatic cursor-following zoom, humanized typing cadence, and smooth cursor glide
 Output public/examples/auto-zoom.svg
+Require grep
 
 Set Shell "bash"
-Set FontSize 16
+Set FontSize 18
 Set Width 880
-Set Height 460
+Set Height 428
 Set Padding 24
-Set Framerate 24
+Set Framerate 60
+Set CursorBlink false
 Set Theme "Catppuccin Mocha"
 Set Frame "macos"
 Set Background "sequoia"
-Set Title "k7 — auto-zoom + human typing"
+Set Title "k7 — AutoZoom"
 Set AutoZoom on
 Set HumanTyping on
 Set SmoothCursor on
-Set Optimize on
-Set TypingSpeed 48ms
+Set TypingSpeed 52ms
 Env CLICOLOR_FORCE "1"
 
 Hide
@@ -24,14 +25,13 @@ Enter
 Sleep 200ms
 Show
 
-Caption "AutoZoom follows the cursor while typing"
-Type "k7 themes | head -n 8"
+Sleep 550ms
+Type "k7 --version"
+Sleep 240ms
 Enter
-Sleep 1.4s
+Sleep 1.45s
 
-Caption "Idle pauses smoothly zoom back out"
-Type "echo 'HumanTyping + SmoothCursor + AutoZoom'"
+Type "k7 backgrounds | grep -E 'ocean|sunset|forest|aurora'"
+Sleep 280ms
 Enter
-Sleep 1.4s
-Caption ""
-Sleep 400ms
+Sleep 2.25s

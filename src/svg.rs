@@ -151,12 +151,53 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
     let zooming = segments
         .iter()
         .any(|seg| (seg.fx.zoom_scale - 1.).abs() >= 1e-3);
-    if !zooming {
+    // Animate the camera independently of terminal snapshots. Repeating the
+    // layered wallpaper and shadow for every typing frame stalls SVG playback.
+    let shared = s.auto_zoom
+        && zooming
+        && !s.animated_background
+        && s.backdrop_blur == 0.
+        && segments.iter().all(|seg| {
+            let fx = &seg.fx;
+            fx.tilt.is_zero() && fx.window_size.is_none()
+        });
+    if shared {
+        let _ = write!(css, "@keyframes {id}cam{{");
+        for (i, seg) in segments.iter().enumerate() {
+            let screen = &rec.snapshots[seg.snapshot_idx as usize];
+            let (x, y, z) = camera_transform(&seg.fx, l, screen);
+            let last = segments.get(i + 1).map_or(frames, |next| next.start_frame) - 1;
+            let pct = |idx: usize| 100. * idx as f64 / frames as f64;
+            if last > seg.start_frame {
+                let _ = write!(css, "{:.6}%,", pct(seg.start_frame));
+            }
+            let _ = writeln!(
+                css,
+                "{:.6}%{{transform:translate({x:.3}px,{y:.3}px) scale({z:.5})}}",
+                pct(last)
+            );
+        }
+        css.push('}');
+        let _ = writeln!(
+            out,
+            r##"<g style="animation:{id}cam {duration:.4}s linear infinite"><use href="#{id}-bg"/><use href="#{id}-w0"/>"##
+        );
+        segments.dedup_by(|a, b| {
+            a.snapshot_idx == b.snapshot_idx
+                && a.cursor_on == b.cursor_on
+                && a.fx.cursor_pos == b.fx.cursor_pos
+                && a.fx.highlight == b.fx.highlight
+                && a.fx.caption == b.fx.caption
+                && a.fx.card == b.fx.card
+                && a.fx.keystrokes == b.fx.keystrokes
+        });
+    } else if !zooming {
         let _ = writeln!(out, r##"<use href="#{id}-bg"/>"##);
     }
     let split_rows = segments.iter().any(|seg| !seg.fx.tilt.is_zero());
     let mut screens = std::collections::HashMap::new();
     let mut windows = std::collections::HashMap::new();
+    let mut fixed = String::new();
     let mut mark = String::new();
     watermark(&mut mark, renderer, s);
     if !mark.is_empty() {
@@ -217,8 +258,15 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
                 r#"<g style="animation:{id}f{i} {duration:.4}s step-end infinite">"#
             );
         }
-        camera(&mut out, fx, layout, screen);
-        if zooming {
+        let zoomed = !shared && (fx.zoom_scale - 1.).abs() >= 1e-3;
+        if zoomed {
+            let (x, y, z) = camera_transform(fx, layout, screen);
+            let _ = write!(
+                out,
+                r#"<g transform="translate({x:.3} {y:.3}) scale({z:.5})">"#
+            );
+        }
+        if zooming && !shared {
             let _ = writeln!(out, r##"<use href="#{id}-bg"/>"##);
         }
         if s.animated_background {
@@ -235,10 +283,10 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
             }
             out.push_str("</g></g>");
         }
-        let _ = write!(
-            out,
-            r##"<use href="#{id}-w{wid}"/><g clip-path="url(#{id}-clip{wid})">"##
-        );
+        if !shared {
+            let _ = write!(out, r##"<use href="#{id}-w{wid}"/>"##);
+        }
+        let _ = write!(out, r#"<g clip-path="url(#{id}-clip{wid})">"#);
         let (dx, dy) = (layout.term_x - l.term_x, layout.term_y - l.term_y);
         if fx.tilt.is_zero() {
             let _ = write!(out, r##"<use href="#{id}-s{sid}" x="{dx}" y="{dy}"/>"##);
@@ -281,29 +329,47 @@ fn scene(rec: &Recording, renderer: &Renderer, s: &Settings, id: &str, duration:
                 n.x, n.y, n.w, n.h
             );
         }
-        if (fx.zoom_scale - 1.).abs() >= 1e-3 {
+        if zoomed {
             out.push_str("</g>");
         }
-        overlays(&mut out, fx, l, s);
+        // Keep overlays in screen coordinates, outside the animated camera.
+        let layer = if shared { &mut fixed } else { &mut out };
+        let group = shared
+            && segments.len() > 1
+            && (fx.caption.is_some()
+                || fx.card.is_some()
+                || !fx.keystrokes.is_empty()
+                || !mark.is_empty());
+        if group {
+            let _ = write!(
+                layer,
+                r#"<g style="animation:{id}f{i} {duration:.4}s step-end infinite">"#
+            );
+        }
+        overlays(layer, fx, l, s);
         if !mark.is_empty() {
-            let _ = write!(out, r##"<use href="#{id}-mark"/>"##);
+            let _ = write!(layer, r##"<use href="#{id}-mark"/>"##);
         }
         if let Some(card) = &fx.card {
-            draw_card(&mut out, card, l, theme);
+            draw_card(layer, card, l, theme);
+        }
+        if group {
+            layer.push_str("</g>");
         }
         if segments.len() > 1 {
             out.push_str("</g>\n");
         }
     }
+    if shared {
+        out.push_str("</g>");
+        out.push_str(&fixed);
+    }
     let _ = writeln!(out, "</g><defs>{defs}</defs><style>{css}</style></svg>");
     out
 }
 
-fn camera(out: &mut String, fx: &FrameEffects, l: &Layout, screen: &vt100::Screen) {
+fn camera_transform(fx: &FrameEffects, l: &Layout, screen: &vt100::Screen) -> (f32, f32, f32) {
     let z = fx.zoom_scale;
-    if (z - 1.).abs() < 1e-3 {
-        return;
-    }
     let a = resolve_focus(fx.zoom_focus_from, l, screen);
     let b = resolve_focus(fx.zoom_focus_to, l, screen);
     let shift = |a: f32, b: f32, size: u32| {
@@ -315,12 +381,7 @@ fn camera(out: &mut String, fx: &FrameEffects, l: &Layout, screen: &vt100::Scree
             -pos
         }
     };
-    let _ = write!(
-        out,
-        r#"<g transform="translate({:.3} {:.3}) scale({z:.5})">"#,
-        shift(a.0, b.0, l.width),
-        shift(a.1, b.1, l.height)
-    );
+    (shift(a.0, b.0, l.width), shift(a.1, b.1, l.height), z)
 }
 
 fn image(out: &mut String, pm: &tiny_skia::Pixmap, x: f32, y: f32) {
@@ -1015,6 +1076,50 @@ mod tests {
     use crate::effects::Timeline;
     use std::num::NonZeroU16;
     use std::path::Path;
+
+    #[test]
+    fn auto_zoom_moves_one_camera_without_repeating_the_window() {
+        let s = Settings {
+            auto_zoom: true,
+            ..Settings::default()
+        };
+        let renderer = Renderer::new(&s, Path::new(".")).unwrap();
+        let mut timeline = Timeline::new(
+            24,
+            Default::default(),
+            Default::default(),
+            (800., 400.),
+            None,
+            Default::default(),
+        );
+        timeline.push_zoom(
+            0,
+            1,
+            crate::effects::ZoomSpec {
+                scale: 1.22,
+                focus: crate::effects::ZoomFocus::Auto,
+            },
+            crate::effects::Easing::Linear,
+        );
+        timeline.set_auto_pan(vec![(0., 0.), (0., 0.), (0.5, 0.), (1., 0.)]);
+        timeline.push_caption(0, "Stay still".into(), None);
+        assert_ne!(
+            timeline.evaluate(1).cache_key(),
+            timeline.evaluate(2).cache_key()
+        );
+        let rec = Recording {
+            snapshots: vec![vt100::Parser::default().screen().clone()],
+            frames: vec![0; 4],
+            timeline,
+            keystroke_frames: vec![],
+        };
+        let svg = render_svg(&rec, &renderer, &s);
+        assert_eq!(svg.matches(r##"href="#k7-bg""##).count(), 1);
+        assert_eq!(svg.matches(r##"href="#k7-w0""##).count(), 1);
+        assert!(svg.contains("@keyframes k7cam"));
+        assert!(svg.contains("scale(1.22000)"));
+        assert!(svg.contains("Stay still"));
+    }
 
     #[test]
     fn half_blocks_and_backgrounds_share_pixel_edges() {
