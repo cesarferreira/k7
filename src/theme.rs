@@ -69,7 +69,7 @@ type Def = (
     [&'static str; 16],
 );
 
-const THEMES: &[Def] = &[
+const K7_THEMES: &[Def] = &[
     (
         "Midnight",
         "#15161e",
@@ -88,36 +88,6 @@ const THEMES: &[Def] = &[
         [
             "#282a2e", "#d74e6f", "#31bb71", "#d3e561", "#8056ff", "#ed61d7", "#04d7d7", "#bfbfbf",
             "#4d4d4d", "#fe5f86", "#00d787", "#ebff71", "#9b79ff", "#ff7af2", "#00fefe", "#e6e6e6",
-        ],
-    ),
-    (
-        "Dracula",
-        "#282a36",
-        "#f8f8f2",
-        "#f8f8f2",
-        [
-            "#21222c", "#ff5555", "#50fa7b", "#f1fa8c", "#bd93f9", "#ff79c6", "#8be9fd", "#f8f8f2",
-            "#6272a4", "#ff6e6e", "#69ff94", "#ffffa5", "#d6acff", "#ff92df", "#a4ffff", "#ffffff",
-        ],
-    ),
-    (
-        "Catppuccin Mocha",
-        "#1e1e2e",
-        "#cdd6f4",
-        "#f5e0dc",
-        [
-            "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
-            "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8",
-        ],
-    ),
-    (
-        "Catppuccin Latte",
-        "#eff1f5",
-        "#4c4f69",
-        "#dc8a78",
-        [
-            "#5c5f77", "#d20f39", "#40a02b", "#df8e1d", "#1e66f5", "#ea76cb", "#179299", "#acb0be",
-            "#6c6f85", "#d20f39", "#40a02b", "#df8e1d", "#1e66f5", "#ea76cb", "#179299", "#bcc0cc",
         ],
     ),
     (
@@ -181,16 +151,6 @@ const THEMES: &[Def] = &[
         ],
     ),
     (
-        "GitHub Dark",
-        "#0d1117",
-        "#c9d1d9",
-        "#58a6ff",
-        [
-            "#484f58", "#ff7b72", "#3fb950", "#d29922", "#58a6ff", "#bc8cff", "#39c5cf", "#b1bac4",
-            "#6e7681", "#ffa198", "#56d364", "#e3b341", "#79c0ff", "#d2a8ff", "#56d4dd", "#f0f6fc",
-        ],
-    ),
-    (
         "GitHub Light",
         "#ffffff",
         "#24292f",
@@ -210,20 +170,26 @@ const THEMES: &[Def] = &[
             "#75715e", "#f92672", "#a6e22e", "#f4bf75", "#66d9ef", "#ae81ff", "#a1efe4", "#f9f8f5",
         ],
     ),
-    (
-        "Rose Pine",
-        "#191724",
-        "#e0def4",
-        "#524f67",
-        [
-            "#26233a", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
-            "#6e6a86", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
-        ],
-    ),
 ];
 
+// Unmodified VHS catalog, including the original palette credits (see vhs/LICENSE).
+static THEMES: std::sync::LazyLock<Vec<Theme>> = std::sync::LazyLock::new(|| {
+    let catalog: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("vhs/themes.json")).expect("valid VHS catalog");
+    let mut themes: Vec<_> = K7_THEMES.iter().map(Theme::from_def).collect();
+    for value in catalog {
+        let mut theme = Theme::from_json(&value).expect("valid VHS theme");
+        // VHS uses white when a built-in palette omits the cursor.
+        if value.get("cursor").is_none() {
+            theme.cursor = Rgba(255, 255, 255, 255);
+        }
+        themes.push(theme);
+    }
+    themes
+});
+
 pub fn names() -> impl Iterator<Item = &'static str> {
-    THEMES.iter().map(|t| t.0)
+    THEMES.iter().map(|t| t.name.as_str())
 }
 
 /// Format a theme as a 24-bit ANSI color swatch line showing its own background,
@@ -251,21 +217,33 @@ fn norm(s: &str) -> String {
 
 impl Default for Theme {
     fn default() -> Self {
-        Self::builtin("Midnight").expect("default theme exists")
+        // JSON palettes inherit Midnight, including during catalog initialization.
+        Self::from_def(&K7_THEMES[0])
     }
 }
 
 impl Theme {
     pub fn builtin(name: &str) -> Option<Self> {
-        let def = THEMES.iter().find(|t| norm(t.0) == norm(name))?;
+        // Normalization collapses distinct VHS names, e.g. Dracula and Dracula+.
+        THEMES
+            .iter()
+            .find(|t| t.name == name)
+            .or_else(|| {
+                let key = norm(name);
+                THEMES.iter().find(|t| norm(&t.name) == key)
+            })
+            .cloned()
+    }
+
+    fn from_def(def: &Def) -> Self {
         let c = |s: &str| Rgba::parse(s).expect("builtin colors are valid");
-        Some(Self {
+        Self {
             name: def.0.to_string(),
             bg: c(def.1),
             fg: c(def.2),
             cursor: c(def.3),
             ansi: def.4.map(c),
-        })
+        }
     }
 
     /// Name of a built-in theme, `"auto"`/`"terminal"` for live terminal colors,
@@ -284,6 +262,10 @@ impl Theme {
         }
         let v: serde_json::Value =
             serde_json::from_str(value).map_err(|e| anyhow!("invalid theme JSON: {e}"))?;
+        Self::from_json(&v)
+    }
+
+    fn from_json(v: &serde_json::Value) -> Result<Self> {
         let mut t = Self {
             name: "custom".into(),
             ..Self::default()
@@ -617,10 +599,32 @@ mod tests {
     #[test]
     fn builtin_lookup_is_forgiving() {
         assert_eq!(
-            Theme::parse("catppuccin-mocha").unwrap().name,
+            Theme::parse("CATPPUCCIN-MOCHA").unwrap().name,
             "Catppuccin Mocha"
         );
         assert!(Theme::parse("nope").is_err());
+    }
+
+    #[test]
+    fn vhs_names_and_colors_roundtrip() {
+        let catalog: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("vhs/themes.json")).unwrap();
+        assert_eq!(catalog.len(), 348);
+        let listed: std::collections::HashSet<_> = names().collect();
+        assert_eq!(listed.len(), catalog.len() + K7_THEMES.len());
+        for palette in catalog {
+            let name = palette["name"].as_str().unwrap();
+            assert!(listed.contains(name));
+            let theme = Theme::parse(name).unwrap();
+            assert_eq!(theme.name, name);
+            let exported: serde_json::Value = serde_json::from_str(&theme.to_json()).unwrap();
+            for (key, color) in exported.as_object().unwrap() {
+                if key != "name" {
+                    let expected = palette[key].as_str().unwrap_or("#ffffff");
+                    assert_eq!(color, &expected.to_ascii_lowercase(), "{name}: {key}");
+                }
+            }
+        }
     }
 
     #[test]

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Include all 348 VHS terminal themes. Exact names take priority, and Dracula, Catppuccin Mocha, Catppuccin Latte, GitHub Dark and Rose Pine now use the VHS palettes.
+
 - Add a Dockerfile for rendering images and videos from tape files or stdin.
 
 - Smooth AutoZoom tracking during typing, hold the shot after Enter and animate the SVG camera independently of terminal updates.

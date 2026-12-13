@@ -298,6 +298,17 @@ k7 frames macos > my-frame.toml
 Set Frame "my-frame.toml"
 ```
 
+## Terminal themes
+
+Run `k7 themes` to browse 358 built-in palettes, including all 348 [VHS themes](https://github.com/charmbracelet/vhs/blob/4aa19596a84f8acf90e53ab3111dcb1550208fe2/THEMES.md). The catalog is bundled offline with its [license](src/vhs/LICENSE) and [palette credits](src/vhs/themes.json).
+
+```tape
+Set Theme "Dracula+"
+Set Background "sonoma"
+```
+
+`Theme` controls terminal colors; `Background` controls the wallpaper. Use the exact spelling to distinguish palettes such as `Dracula` and `Dracula+`. Otherwise k7 ignores case, spacing and punctuation.
+
 ## Backgrounds and devices
 
 ```tape

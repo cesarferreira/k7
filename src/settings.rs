@@ -198,7 +198,7 @@ pub const KEYS: &[(&str, &str)] = &[
     ),
     (
         "Theme",
-        "built-in name, \"auto\" (live terminal colors), or JSON object (default Midnight)",
+        "built-in name (see \"k7 themes\"), \"auto\" (live terminal colors), or JSON object (default Midnight)",
     ),
     (
         "Frame",
