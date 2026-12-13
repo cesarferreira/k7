@@ -2,56 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-13
 
-- Drag clip edges in Studio to trim and restore frames on the original timeline.
+### 🚀 Features
 
-- Add inline MCP validation, host-selected tape previews and VS Code highlighting and confirmed previews.
+- Render terminal images and videos on demand with Docker
+- Include all 348 VHS terminal themes
+- Browse and apply visual presets offline
+- Replay recorded screens and effect timelines without a shell
+- Trim idle frames and mask sensitive capture text
+- Render adaptive documentation and social canvases
+- Target visible output with camera moves and assertions
+- Add tape diagnostics and machine-readable catalogs
+- Preview and download recording styles in an offline browser studio
+- Serve read-only style and recording tools over MCP
+- Share visual profiles and render recordings in parallel
 
-- Fit imported grids to social formats and check documentation assets with `docs --check`.
+### 💼 Other
 
-- Community profile gallery and optional GHCR builds.
-
-- Editor support, migration, thumbnails and benchmarks.
-
-- Smart capture and export limits.
-
-- Edit a recording in Studio.
-
-- Visual profiles, parallel batch export and benchmarking.
-
-- Read-only MCP tools.
-
-- Offline browser studio.
-
-- Developer diagnostics and JSON catalogs.
-
-- Screen assertions and regex camera targets.
-
-- Social canvases and adaptive documentation.
-
-- Idle trimming and best-effort capture masking.
-
-- Capture once and render offline.
-
-- Visual presets and searchable offline gallery.
-
-- Include all 348 VHS terminal themes. Exact names take priority, and Dracula, Catppuccin Mocha, Catppuccin Latte, GitHub Dark and Rose Pine now use the VHS palettes.
-
-- Add a Dockerfile for rendering images and videos from tape files or stdin.
-
-- Smooth AutoZoom tracking during typing, hold the shot after Enter and animate the SVG camera independently of terminal updates.
-
-- Fix hairline seams in SVG terminal block art at fractional zoom levels.
-
-- Preserve perspective during SVG tilt and resize, including projected window shadows and layered preset wallpapers.
-
-- Turn a terminal’s final screen into a looping SVG perspective crawl with `Set SpaceCrawl 26s`.
-
-- Render camera effects, live resize, smooth cursors, overlays, cards, device frames and animated backgrounds in SVG. Export synchronized side-by-side SVGs with `k7 compare`.
-
-- Choose an animation engine with `--engine` or `Set Engine`: auto, svg, native or ffmpeg.
-
+- Render terminal effects as animated SVGs and choose the output engine ([#5](https://github.com/cesarferreira/k7/issues/5))
+- Cut recordings and edit camera and caption tracks in offline Studio
+- Follow result lines and enforce video budgets with optional hardware encoding
+- Add tape language server, completions, migration and container benchmarks
+- Offer downloadable profiles, theme comparisons and a manual GHCR build
+- Fit imported grids to social canvases and compare generated documentation assets
+- Validate tape text over MCP and preview explicitly trusted tapes in MCP and VS Code
+- Trim and restore frames by dragging Studio clip edges
+- Compare k7 with VHS v2 and document reproducible GIF benchmarks
 ## [0.4.0] - 2026-12-12
 
 ### 🚀 Features
