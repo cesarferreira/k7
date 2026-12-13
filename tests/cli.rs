@@ -50,6 +50,33 @@ fn redacted_capture_caps_holds_before_writing() {
 }
 
 #[test]
+fn adaptive_docs_run_once() {
+    let dir = tmp("adaptive");
+    std::fs::create_dir_all(dir.join(".k7")).unwrap();
+    std::fs::write(
+        dir.join(".k7/demo.tape"),
+        "Type \"echo done >> runs\"\nEnter\nWait\n",
+    )
+    .unwrap();
+    let out = bin()
+        .current_dir(&dir)
+        .args(["docs", "--adaptive"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(std::fs::read_to_string(dir.join("runs")).unwrap(), "done\n");
+    let assets = dir.join("docs/assets");
+    let html = std::fs::read_to_string(assets.join("demo.picture.html")).unwrap();
+    for file in ["demo-light.svg", "demo-dark.svg"] {
+        assert!(html.contains(file) && assets.join(file).exists());
+    }
+}
+
+#[test]
 fn replay_needs_no_tape_or_shell() {
     let dir = tmp("replay");
     std::fs::write(dir.join("one.tape"), "Output ignored.png\nSet Columns 50\nSet Rows 12\nType \"echo ok >> runs; echo visible\"\nEnter\nWait\nSleep 200ms\n").unwrap();

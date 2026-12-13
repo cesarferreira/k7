@@ -33,7 +33,14 @@ struct Cli {
     opts: Opts,
 }
 
-#[derive(clap::Args, Debug, Default)]
+#[derive(Clone, Copy, Debug, clap::ValueEnum)]
+enum Format {
+    Vertical,
+    Square,
+    Landscape,
+}
+
+#[derive(clap::Args, Debug, Default, Clone)]
 struct Opts {
     /// Output file(s); overrides the tape's Output lines (.gif .mp4 .webm .svg .png .txt or dir/)
     #[arg(short, long, global = true)]
@@ -42,6 +49,13 @@ struct Opts {
     /// Animation engine (default: auto); svg converts tape animation paths to .svg
     #[arg(long, global = true, value_parser = ["auto", "svg", "native", "ffmpeg"])]
     engine: Option<String>,
+
+    /// Output canvas: vertical (1080x1920), square (1080x1080), landscape (1920x1080)
+    #[arg(long, global = true)]
+    format: Option<Format>,
+    /// Write dark/light SVGs plus an HTML picture snippet instead of tape outputs
+    #[arg(long, global = true)]
+    adaptive: bool,
 
     /// Apply a visual style before --set overrides (see k7 presets)
     #[arg(long, global = true)]
@@ -90,6 +104,13 @@ enum Cmd {
     },
     /// Render a saved .k7 recording or .cast without running shell commands
     Render { recording: PathBuf },
+    /// Run trusted tapes in .k7/ and generate documentation assets
+    Docs {
+        #[arg(default_value = ".k7")]
+        directory: PathBuf,
+        #[arg(long, default_value = "docs/assets")]
+        out_dir: PathBuf,
+    },
     /// Create a starter tape file
     New { name: PathBuf },
     /// Record an interactive terminal session into a `.tape` file (stdout or `-o file.tape`)
@@ -207,6 +228,26 @@ fn real_main() -> Result<()> {
                 bail!("no tape given; try `k7 new demo.tape` or `k7 --help`");
             };
             record(&path, opts, &log)
+        }
+        Some(Cmd::Docs { directory, out_dir }) => {
+            let mut paths = std::fs::read_dir(directory)?
+                .map(|e| e.map(|e| e.path()))
+                .collect::<std::io::Result<Vec<_>>>()?;
+            paths.retain(|p| p.extension().is_some_and(|x| x == "tape"));
+            if paths.is_empty() {
+                bail!("no .tape files found");
+            }
+            paths.sort();
+            for path in paths {
+                let mut options = opts.clone();
+                options.output = vec![
+                    out_dir
+                        .join(path.file_name().unwrap())
+                        .with_extension("svg"),
+                ];
+                record(&path, &options, &log)?;
+            }
+            Ok(())
         }
         Some(Cmd::Audit { tape, mask }) => {
             let pattern = k7::archive::sensitive(&mask)?;
@@ -528,7 +569,7 @@ fn subcommand_first(mut args: Vec<String>) -> Vec<String> {
         // Options with a value: skip it.
         if matches!(
             a.as_str(),
-            "-o" | "--output" | "-s" | "--set" | "--engine" | "--preset"
+            "-o" | "--output" | "-s" | "--set" | "--engine" | "--preset" | "--format"
         ) {
             i += 1;
         }
@@ -631,6 +672,57 @@ fn is_cast(path: &Path) -> bool {
         .is_some_and(|e| e.eq_ignore_ascii_case("cast"))
 }
 
+fn canvas(s: &mut settings::Settings, opts: &Opts) {
+    if let Some(format) = opts.format {
+        (s.width, s.height) = match format {
+            Format::Vertical => (1080, 1920),
+            Format::Square => (1080, 1080),
+            Format::Landscape => (1920, 1080),
+        };
+        s.columns = None;
+        s.rows = None;
+    }
+}
+
+fn adaptive(
+    path: &Path,
+    opts: &Opts,
+    rec: &runner::Recording,
+    s: &settings::Settings,
+    base: &Path,
+    log: &dyn Fn(&str),
+) -> Result<()> {
+    let target = opts.output.first().map_or(path, PathBuf::as_path);
+    let stem = target
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .context("expected a filename")?;
+    if !stem
+        .chars()
+        .all(|c| c.is_alphanumeric() || "-_. ".contains(c))
+    {
+        bail!("use a simple output name with --adaptive");
+    }
+    for (mode, theme) in [("dark", "Catppuccin Mocha"), ("light", "GitHub Light")] {
+        let mut style = s.clone();
+        style.apply("Theme", theme)?;
+        let out = target.with_file_name(format!("{stem}-{mode}.svg"));
+        let mut renderer = Renderer::new(&style, base)?;
+        encode::write_outputs(rec, &mut renderer, &[out], &style, base, log)?;
+    }
+    std::fs::write(
+        target.with_file_name(format!("{stem}.picture.html")),
+        format!(
+            r#"<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="{stem}-dark.svg">
+  <img src="{stem}-light.svg" alt="{stem} terminal demo">
+</picture>
+"#
+        ),
+    )?;
+    Ok(())
+}
+
 fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     let base = path
         .parent()
@@ -665,6 +757,7 @@ fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     if opts.optimize {
         settings.optimize = true;
     }
+    canvas(&mut settings, opts);
     let mut outputs = opts.output.clone();
     if outputs.is_empty() && !opts.preview {
         outputs.push(path.with_extension(settings.engine.default_extension()));
@@ -691,6 +784,9 @@ fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         rec.frames.len() as f32 / settings.framerate as f32,
         rec.snapshots.len()
     ));
+    if opts.adaptive {
+        return adaptive(path, opts, &rec, &settings, &base, log);
+    }
     if !outputs.is_empty() {
         encode::write_outputs(&rec, &mut renderer, &outputs, &settings, &base, log)?;
     }
@@ -744,7 +840,8 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     if opts.optimize {
         settings.optimize = true;
     }
-    let mut outputs = if opts.preview && opts.output.is_empty() {
+    canvas(&mut settings, opts);
+    let mut outputs = if opts.adaptive || (opts.preview && opts.output.is_empty()) {
         Vec::new()
     } else {
         tape_outputs(&tape, opts, settings.engine)?
@@ -773,6 +870,9 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         rec.frames.len() as f32 / settings.framerate as f32,
         rec.snapshots.len()
     ));
+    if opts.adaptive {
+        return adaptive(path, opts, &rec, &settings, &base, log);
+    }
     if !outputs.is_empty() {
         if opts.preview {
             log("writing requested outputs");
@@ -824,7 +924,8 @@ fn preview(tape: Option<&Path>, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
         Some(p) => load(p)?,
         None => (Tape { commands: vec![] }, PathBuf::from(".")),
     };
-    let settings = build_settings(&tape, &opts.set, &base)?;
+    let mut settings = build_settings(&tape, &opts.set, &base)?;
+    canvas(&mut settings, opts);
     let pix = still(&settings, &base)?;
     if opts.preview {
         if let Some(out) = opts.output.first() {

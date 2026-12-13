@@ -113,6 +113,10 @@ Run `k7 capture demo.tape -o demo.k7` then `k7 render demo.k7 --preset cinematic
 
 `k7 capture demo.tape --max-idle 800 --redact --mask "customer-[0-9]+"` caps unchanged frames at 800 ms and masks common tokens, assignments, home paths, private IPs, emails and custom regex matches before writing. Affected screens lose styling, key labels are removed and Screenshot commands are rejected. `k7 audit demo.tape` checks source lines without executing them. **Not a security boundary:** partial typing, wrapped text, unknown formats, shell side effects and logs may still expose data. Use fake credentials and inspect recordings before sharing.
 
+### Social canvases and adaptive documentation
+
+`k7 demo.tape --format vertical -o reel.mp4` sets a 1080×1920 canvas. Also available: `square` and `landscape`. Formats override grid dimensions; existing recordings do not reflow and may clip. `k7 demo.tape --adaptive` writes two SVGs plus a `.picture.html` snippet from one run. `k7 docs [directory] --adaptive --out-dir docs/assets` runs all trusted `.tape` files (default `.k7/`) in filename order; omit `--adaptive` for one SVG per tape.
+
 ## Options
 
 ```bash
