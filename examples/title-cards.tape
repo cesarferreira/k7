@@ -1,5 +1,5 @@
 # TitleCard, OutroCard, coding ligatures, and color emoji
-Output public/examples/title-cards.gif
+Output public/examples/title-cards.svg
 
 Set Shell "bash"
 Set FontSize 16

@@ -55,8 +55,9 @@ demo: install
 header:
 	k7 examples/demo.tape
 
-# Re-generate all README GIFs and screenshots from examples/*.tape
+# Re-generate all README animations and screenshots from examples/*.tape
 gifs: install
+	k7 examples/space-crawl.tape
 	k7 examples/quickstart.tape
 	k7 examples/zoom-and-caption.tape
 	k7 examples/tilt-and-resize.tape
@@ -70,7 +71,7 @@ gifs: install
 	k7 examples/browser.tape
 	k7 examples/ipad.tape
 	k7 examples/iphone.tape
-	k7 compare examples/compare-left.tape examples/compare-right.tape -o public/examples/compare.gif --optimize
+	k7 compare examples/compare-left.tape examples/compare-right.tape -o public/examples/compare.svg
 	$(MAKE) header
 
 # Bump version, regenerate CHANGELOG.md, tag, publish, and push (requires cargo-release + git-cliff)

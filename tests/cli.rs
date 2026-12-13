@@ -327,6 +327,76 @@ fn compare_composes_two_tapes_to_png() {
         String::from_utf8_lossy(&res.stderr)
     );
     assert!(std::fs::metadata(&out_png).unwrap().len() > 1000);
+    let svg = bin()
+        .current_dir(&dir)
+        .args(["compare", "left.tape", "right.tape", "--engine", "svg"])
+        .output()
+        .unwrap();
+    assert!(
+        svg.status.success(),
+        "{}",
+        String::from_utf8_lossy(&svg.stderr)
+    );
+    let pair = std::fs::read_to_string(dir.join("compare.svg")).unwrap();
+    for side in ["left", "right"] {
+        assert!(pair.contains(&format!(r##"href="#{side}-s0""##)));
+        assert!(pair.contains(&format!("@keyframes {side}f0")));
+    }
+}
+
+#[test]
+fn engine_selection_respects_tape_and_cli_outputs() {
+    let dir = tmp("engines");
+    std::fs::write(
+        dir.join("demo.tape"),
+        "Set Engine svg
+Output demo.gif
+Output demo.mp4
+Output demo.txt
+Type \"hi\"
+Sleep 100ms
+",
+    )
+    .unwrap();
+    let run = |args: &[&str]| {
+        bin()
+            .current_dir(&dir)
+            .args(args)
+            .arg("demo.tape")
+            .output()
+            .unwrap()
+    };
+    let out = run(&[]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        std::fs::read_to_string(dir.join("demo.svg"))
+            .unwrap()
+            .contains("<svg")
+    );
+    assert!(dir.join("demo.txt").exists());
+    assert!(!dir.join("demo.gif").exists());
+    assert!(run(&["check"]).status.success());
+    assert!(!run(&["-o", "bad.gif"]).status.success());
+    assert!(!run(&["--engine", "native"]).status.success());
+    assert!(
+        !run(&["--engine", "ffmpeg", "-o", "bad.svg"])
+            .status
+            .success()
+    );
+    assert!(
+        run(&["--engine", "native", "-o", "native.gif"])
+            .status
+            .success()
+    );
+    assert!(
+        std::fs::read(dir.join("native.gif"))
+            .unwrap()
+            .starts_with(b"GIF")
+    );
 }
 
 #[test]

@@ -35,9 +35,13 @@ struct Cli {
 
 #[derive(clap::Args, Debug, Default)]
 struct Opts {
-    /// Output file(s); overrides the tape's Output lines (.gif .mp4 .webm .png .txt or dir/)
+    /// Output file(s); overrides the tape's Output lines (.gif .mp4 .webm .svg .png .txt or dir/)
     #[arg(short, long, global = true)]
     output: Vec<PathBuf>,
+
+    /// Animation engine (default: auto); svg converts tape animation paths to .svg
+    #[arg(long, global = true, value_parser = ["auto", "svg", "native", "ffmpeg"])]
+    engine: Option<String>,
 
     /// Override a setting, e.g. --set Frame=macos (repeatable)
     #[arg(short, long = "set", value_name = "KEY=VALUE", global = true)]
@@ -97,7 +101,7 @@ enum Cmd {
         /// Tape file to watch
         tape: PathBuf,
     },
-    /// Record two tapes and compose them side by side into a single GIF/MP4/WebM/PNG
+    /// Record two tapes and compose them side by side into a single SVG/GIF/MP4/WebM/PNG
     Compare {
         /// Left-hand tape file
         left: PathBuf,
@@ -137,7 +141,19 @@ fn main() {
 }
 
 fn real_main() -> Result<()> {
-    let cli = Cli::parse_from(subcommand_first(std::env::args().collect()));
+    let mut cli = Cli::parse_from(subcommand_first(std::env::args().collect()));
+    if let Some(engine) = &cli.opts.engine {
+        if matches!(cli.command, Some(Cmd::Compare { .. })) {
+            if engine != "svg" {
+                bail!("k7 compare supports --engine svg or automatic selection by extension");
+            }
+            encode::validate_outputs(&cli.opts.output, settings::Engine::Svg)?;
+            if cli.opts.output.is_empty() && !cli.opts.preview {
+                cli.opts.output.push("compare.svg".into());
+            }
+        }
+        cli.opts.set.push(format!("Engine={engine}"));
+    }
     let opts = &cli.opts;
     let log = |m: &str| {
         if !opts.quiet {
@@ -400,7 +416,7 @@ fn subcommand_first(mut args: Vec<String>) -> Vec<String> {
             break; // a tape path
         }
         // Options with a value: skip it.
-        if matches!(a.as_str(), "-o" | "--output" | "-s" | "--set") {
+        if matches!(a.as_str(), "-o" | "--output" | "-s" | "--set" | "--engine") {
             i += 1;
         }
         i += 1;
@@ -423,28 +439,39 @@ fn load(path: &Path) -> Result<(Tape, PathBuf)> {
     Ok((Tape::load(path)?, base))
 }
 
+fn tape_outputs(tape: &Tape, opts: &Opts, engine: settings::Engine) -> Result<Vec<PathBuf>> {
+    let mut outputs = opts.output.clone();
+    if outputs.is_empty() {
+        for (_, cmd) in &tape.commands {
+            if let Command::Output(path) = cmd {
+                let mut out = path.clone();
+                if engine == settings::Engine::Svg
+                    && matches!(
+                        encode::kind_of(path)?,
+                        encode::Kind::Gif | encode::Kind::Mp4 | encode::Kind::Webm
+                    )
+                {
+                    out.set_extension("svg");
+                }
+                if !outputs.contains(&out) {
+                    outputs.push(out);
+                }
+            }
+        }
+    }
+    encode::validate_outputs(&outputs, engine)?;
+    Ok(outputs)
+}
+
 fn check_tape(path: &Path, update: bool, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     let (tape, base) = load(path)?;
     let mut settings = build_settings(&tape, &opts.set, &base)?;
     if opts.optimize {
         settings.optimize = true;
     }
+    let outputs = tape_outputs(&tape, opts, settings.engine)?;
     let mut renderer = Renderer::new(&settings, &base)?;
     let rec = runner::run(&tape, &settings, &mut renderer, &|_| {})?;
-    let mut outputs = opts.output.clone();
-    if outputs.is_empty() {
-        outputs = tape
-            .commands
-            .iter()
-            .filter_map(|(_, c)| {
-                if let Command::Output(p) = c {
-                    Some(p.clone())
-                } else {
-                    None
-                }
-            })
-            .collect();
-    }
     if update {
         if !outputs.is_empty() {
             encode::write_outputs(&rec, &mut renderer, &outputs, &settings, &base, log)?;
@@ -521,11 +548,9 @@ fn record_cast(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     }
     let mut outputs = opts.output.clone();
     if outputs.is_empty() && !opts.preview {
-        outputs.push(path.with_extension("gif"));
+        outputs.push(path.with_extension(settings.engine.default_extension()));
     }
-    for o in &outputs {
-        encode::kind_of(o)?;
-    }
+    encode::validate_outputs(&outputs, settings.engine)?;
     let mut renderer = Renderer::new(&settings, &base)?;
     log(&format!(
         "importing {} ({}x{} px, {}x{} cells, {} {}px)",
@@ -597,25 +622,13 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     if opts.optimize {
         settings.optimize = true;
     }
-    let mut outputs = opts.output.clone();
+    let mut outputs = if opts.preview && opts.output.is_empty() {
+        Vec::new()
+    } else {
+        tape_outputs(&tape, opts, settings.engine)?
+    };
     if outputs.is_empty() && !opts.preview {
-        outputs = tape
-            .commands
-            .iter()
-            .filter_map(|(_, c)| {
-                if let Command::Output(p) = c {
-                    Some(p.clone())
-                } else {
-                    None
-                }
-            })
-            .collect();
-    }
-    if outputs.is_empty() && !opts.preview {
-        outputs.push(PathBuf::from("out.gif"));
-    }
-    for o in &outputs {
-        encode::kind_of(o)?;
+        outputs.push(PathBuf::from("out").with_extension(settings.engine.default_extension()));
     }
     let mut renderer = Renderer::new(&settings, &base)?;
     log(&format!(

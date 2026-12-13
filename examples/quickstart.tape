@@ -1,5 +1,5 @@
 # Quickstart — minimal tape using Columns/Rows sizing and Catppuccin Mocha.
-Output public/examples/quickstart.gif
+Output public/examples/quickstart.svg
 
 Set Shell "bash"
 Set FontSize 16

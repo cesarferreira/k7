@@ -1,5 +1,5 @@
 # Keystroke HUD, row spotlight, and corner watermark
-Output public/examples/spotlight-and-hud.gif
+Output public/examples/spotlight-and-hud.svg
 Output public/examples/spotlight-and-hud.srt
 
 Set Shell "bash"

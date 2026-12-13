@@ -19,7 +19,7 @@ description: Record terminal demos as GIF, MP4, WebM or PNG from a scripted `.ta
 ## Tape skeleton
 
 ```tape
-Output demo.gif            # .gif .mp4 .webm .png .txt or frames/ ; repeat for several outputs
+Output demo.gif            # .svg .gif .mp4 .webm .png .txt or frames/ ; repeat for several outputs
 Require git                # fail early if a program is missing
 
 Set Width 1200             # whole output canvas in px (or use `Set Columns 80` / `Set Rows 24`)
@@ -71,7 +71,8 @@ Sleep 2s
 - **Frames:** `none` `minimal` `macos` `macos-seamless` `macos-light` `rings` `windows` `gnome`. For a custom frame, run `k7 frames macos > my.toml`, edit the colours, bar height and buttons, then `Set Frame "my.toml"` (resolved relative to the tape).
 - **Backgrounds:** a preset (`k7 backgrounds`), `"#1e1e2e"`, a gradient `"#ff0080 #7928ca"`, or an image path (cover-fit).
 - **Device:** `macbook`, `ipad`, `iphone`, or `browser`. Without a `Background` it defaults to `sonoma`. `Set Backdrop` colours the area around the device.
-- **Workflows:** `k7 watch demo.tape` re-records on save, `k7 studio [demo.tape|session.cast]` opens an interactive timeline scrubber & keyframe editor (or live style picker with no file), `k7 check demo.tape` verifies committed outputs in CI, `k7 compare a.tape b.tape -o out.gif` composes two tapes side by side, and `.svg` / `.cast` outputs + `.cast` inputs are supported natively.
+- **3D crawl:** `Set SpaceCrawl 26s` with `Output story.svg` projects the final visible terminal screen into space instead of playing the timeline. See `examples/space-crawl.tape`. Inspect the SVG in a browser, not `--preview`.
+- **Workflows:** `k7 watch demo.tape` re-records on save, `k7 studio [demo.tape|session.cast]` opens an interactive timeline scrubber & keyframe editor (or live style picker with no file), `k7 check demo.tape` verifies committed outputs in CI, `k7 compare a.tape b.tape -o out.svg` composes two tapes side by side without FFmpeg, and `.svg` / `.cast` outputs + `.cast` inputs are supported natively.
 - Pair `macos-light` or `paper` with a light theme such as `GitHub Light` or `Catppuccin Latte`.
 - `--set Key=Value` on the command line overrides the tape, which is handy for one tape rendered in several looks. `-o file` replaces the tape's outputs.
 
@@ -79,6 +80,6 @@ Sleep 2s
 
 - The shell starts clean: bash/zsh/fish run without user rc files and with a `> ` prompt, which is what `Wait` matches. To use another prompt, set `Set WaitPattern`. `Set Shell "nu"` (or any command) runs that program as-is.
 - Recording runs in real time, so a tape with 30s of sleeps takes about 30s.
-- GIF, MP4 and WebM need `ffmpeg` on PATH. PNG, `.txt` and frame directories do not.
+- Only MP4 and WebM require `ffmpeg` by default. Use `--engine svg` to convert tape animation outputs to SVG, `--engine native` for FFmpeg-free GIF/SVG, or `--engine ffmpeg` to require FFmpeg for GIF/video. Explicit `-o` paths must match the engine.
 - If the terminal grid is too small, the error tells you so. Raise `Width`/`Height`, or lower `FontSize`/`Padding`/`Margin`.
 - Fonts come from the system (default JetBrains Mono, falling back to any monospace font). `Set FontFamily "/path/Font.ttf"` pins a file for reproducible output.

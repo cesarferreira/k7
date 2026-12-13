@@ -21,9 +21,9 @@ pub struct Preset {
     /// Top-to-bottom base gradient.
     base: [&'static str; 2],
     /// Wave bands drawn back to front: (color, baseline 0..1, amplitude, frequency, phase, tilt).
-    waves: &'static [(&'static str, f32, f32, f32, f32, f32)],
+    pub(crate) waves: &'static [(&'static str, f32, f32, f32, f32, f32)],
     /// Soft radial glows: (color, cx, cy, radius) in 0..1 units.
-    glows: &'static [(&'static str, f32, f32, f32)],
+    pub(crate) glows: &'static [(&'static str, f32, f32, f32)],
 }
 
 impl Preset {
@@ -371,6 +371,13 @@ fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
+pub(crate) fn wave_height(x: f32, base: f32, amp: f32, freq: f32, phase: f32, tilt: f32) -> f32 {
+    let tau = std::f32::consts::TAU;
+    base + tilt * (x - 0.5)
+        + amp * (x * freq * tau + phase).sin()
+        + amp * 0.35 * (x * freq * 2.3 * tau + phase * 1.7).sin()
+}
+
 fn render_preset(pm: &mut Pixmap, p: &Preset, anim_phase: f32) {
     let c = |s: &str| Rgba::parse(s).expect("preset colors are valid");
     let top = c(p.base[0]);
@@ -408,11 +415,7 @@ fn render_preset(pm: &mut Pixmap, p: &Preset, anim_phase: f32) {
     paint(pm, |x, y| {
         let mut col = top.mix(bottom, y);
         for &(wc, base, amp, freq, phase, tilt) in &waves {
-            let tau = std::f32::consts::TAU;
-            let curve = base
-                + tilt * (x - 0.5)
-                + amp * (x * freq * tau + phase).sin()
-                + amp * 0.35 * (x * freq * 2.3 * tau + phase * 1.7).sin();
+            let curve = wave_height(x, base, amp, freq, phase, tilt);
             let inside = smoothstep(curve - edge, curve + edge, y);
             if inside > 0.0 {
                 // Lit crest fading into the band's body gives the folded-silk look.

@@ -1,0 +1,608 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="k7" viewBox="0 0 880 460" width="880" height="460" role="img"><g font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" style="font-variant-ligatures:normal"><g style="animation:k7f0 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(0.00deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(0.00deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s0" x="0" y="0"/><rect x="89.90" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f1 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(2.58deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(2.58deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s1" x="0" y="0"/><rect x="97.22" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f2 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(5.16deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(5.16deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s2" x="0" y="0"/><rect x="105.42" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f3 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(7.73deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(7.73deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s3" x="0" y="0"/><rect x="114.16" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f4 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(10.31deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(10.31deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s4" x="0" y="0"/><rect x="123.24" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f5 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(12.89deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(12.89deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s5" x="0" y="0"/><rect x="132.54" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f6 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(15.47deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(15.47deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s6" x="0" y="0"/><rect x="145.62" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f7 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(18.05deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(18.05deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s7" x="0" y="0"/><rect x="157.39" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f8 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(20.63deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(20.63deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s8" x="0" y="0"/><rect x="168.35" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f9 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(23.20deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(23.20deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s9" x="0" y="0"/><rect x="178.80" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f10 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(25.78deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(25.78deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s10" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f11 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(28.36deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(28.36deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s11" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f12 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(30.94deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(30.94deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s12" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f13 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(33.52deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(33.52deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s13" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f14 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(36.10deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(36.10deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s14" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f15 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(38.67deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(38.67deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s15" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f16 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(41.25deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(41.25deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s16" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f17 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(43.83deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(43.83deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s17" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f18 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(46.41deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(46.41deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s18" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f19 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(48.99deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(48.99deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s19" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f20 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(51.57deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(51.57deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s20" x="0" y="0"/><rect x="303.86" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f21 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(54.14deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(54.14deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s21" x="0" y="0"/><rect x="314.07" y="105.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f22 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(56.72deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(56.72deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="225.22" y="188.60" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f23 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(59.30deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(59.30deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="170.14" y="240.43" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f24 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(61.88deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(61.88deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="135.99" y="272.57" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f25 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(64.46deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(64.46deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="114.81" y="292.49" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f26 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(67.04deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(67.04deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="101.68" y="304.85" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f27 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(69.61deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(69.61deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="93.55" y="312.50" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f28 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(72.19deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(72.19deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="88.50" y="317.25" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f29 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(74.77deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(74.77deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="85.37" y="320.20" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f30 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(77.35deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(77.35deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f31 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(79.93deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(79.93deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f32 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(82.51deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(82.51deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f33 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(85.08deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(85.08deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f34 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(87.66deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(87.66deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f35 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(90.24deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(90.24deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f36 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(92.82deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(92.82deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f37 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(95.40deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(95.40deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f38 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(97.98deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(97.98deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f39 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(100.55deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(100.55deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f40 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(103.13deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(103.13deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f41 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(105.71deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(105.71deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f42 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(108.29deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(108.29deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f43 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(110.87deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(110.87deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f44 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(113.45deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(113.45deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f45 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(116.02deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(116.02deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f46 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(118.60deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(118.60deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f47 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(121.18deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(121.18deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f48 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(123.76deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(123.76deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f49 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(126.34deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(126.34deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f50 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(128.92deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(128.92deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f51 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(131.49deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(131.49deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f52 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(134.07deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(134.07deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f53 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(136.65deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(136.65deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f54 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(139.23deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(139.23deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f55 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(141.81deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(141.81deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f56 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(144.39deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(144.39deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f57 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(146.96deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(146.96deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f58 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(149.54deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(149.54deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f59 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(152.12deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(152.12deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f60 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(154.70deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(154.70deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f61 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(157.28deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(157.28deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f62 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(159.86deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(159.86deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f63 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(162.43deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(162.43deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f64 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(165.01deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(165.01deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="1.000">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f65 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(167.59deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(167.59deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="0.984">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f66 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(170.17deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(170.17deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="0.875">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f67 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(172.75deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(172.75deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g><g opacity="0.578">  <rect x="45.8" y="413.3" width="788.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+  <text x="440.0" y="436.4" text-anchor="middle" fill="#ffffff" font-size="22.0">WindowOpacity 0.78 + BackdropBlur 16 + AnimatedBackground</text>
+</g></g>
+<g style="animation:k7f68 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(175.33deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(175.33deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g></g>
+<g style="animation:k7f69 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(177.90deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(177.90deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/><rect x="80.27" y="325.00" width="9.6328125" height="22" rx="2" fill="#c0caf5" opacity=".71"/></g></g>
+<g style="animation:k7f70 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(180.48deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(180.48deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+<g style="animation:k7f71 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(183.06deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(183.06deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+<g style="animation:k7f72 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(185.64deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(185.64deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+<g style="animation:k7f73 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(188.22deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(188.22deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+<g style="animation:k7f74 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(190.79deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(190.79deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+<g style="animation:k7f75 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(193.37deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(193.37deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+<g style="animation:k7f76 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(195.95deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(195.95deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+<g style="animation:k7f77 3.9000s step-end infinite">
+<use href="#k7-bg"/>
+<g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(198.53deg)"/></g><g clip-path="url(#k7-clip0)"><g filter="url(#k7-blur)"><use href="#k7-bg"/><g clip-path="url(#k7-display)"><use href="#k7-glow" style="transform-origin:50% 50%;transform:rotate(198.53deg)"/></g></g></g><use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+</g><defs>  <linearGradient id="k7-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#081226"/><stop offset="100%" stop-color="#04060f"/></linearGradient>
+<clipPath id="k7-display"><rect x="0" y="0" width="880" height="460" rx="0"/></clipPath><g id="k7-bg"><rect x="0" y="0" width="880" height="460" rx="0" fill="url(#k7-gradient)"/></g><radialGradient id="k7-light"><stop stop-color="#81fff8" stop-opacity=".8"/><stop offset="1" stop-color="#9874ff" stop-opacity="0"/></radialGradient><g id="k7-glow"><ellipse cx="193.6" cy="165.6" rx="440" ry="391" fill="url(#k7-light)"/><path d="M0 0 Q440 644 880 0 V460 Q440 -184 0 460Z" fill="white" opacity=".12"/></g><filter id="k7-sh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="10.8" stdDeviation="12.6" flood-opacity=".45"/></filter>
+<filter id="k7-blur"><feGaussianBlur stdDeviation="16"/></filter>
+<g id="k7-s0">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k</text>
+</g>
+<clipPath id="k7-clip0"><rect x="37" y="37" width="806" height="386" rx="14"/></clipPath><g id="k7-w0" fill-opacity="0.78">
+<rect x="37.0" y="37.0" width="806.0" height="386.0" rx="14.0" fill="#1a1b26" filter="url(#k7-sh)"/>
+<g clip-path="url(#k7-clip0)">
+  <rect x="37.0" y="37.0" width="806.0" height="44.0" fill="#1a1b26"/>
+  <circle cx="57.0" cy="59.0" r="6" fill="#ff5f56"/>
+  <circle cx="77.0" cy="59.0" r="6" fill="#ffbd2e"/>
+  <circle cx="97.0" cy="59.0" r="6" fill="#27c93f"/>
+  <text x="440.0" y="63.5" text-anchor="middle" fill="#cccccc" font-size="13">k7 — glassmorphism + animated bg</text>
+</g>
+</g><g id="k7-s1">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7</text>
+</g>
+<g id="k7-s2">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 b</text>
+</g>
+<g id="k7-s3">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 ba</text>
+</g>
+<g id="k7-s4">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 bac</text>
+</g>
+<g id="k7-s5">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 back</text>
+</g>
+<g id="k7-s6">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgr</text>
+</g>
+<g id="k7-s7">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgro</text>
+</g>
+<g id="k7-s8">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrou</text>
+</g>
+<g id="k7-s9">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgroun</text>
+</g>
+<g id="k7-s10">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 background</text>
+</g>
+<g id="k7-s11">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds</text>
+</g>
+<g id="k7-s12">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds |</text>
+</g>
+<g id="k7-s13">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds |</text>
+</g>
+<g id="k7-s14">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | h</text>
+</g>
+<g id="k7-s15">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | he</text>
+</g>
+<g id="k7-s16">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | hea</text>
+</g>
+<g id="k7-s17">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | head</text>
+</g>
+<g id="k7-s18">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | head -</text>
+</g>
+<g id="k7-s19">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | head -n</text>
+</g>
+<g id="k7-s20">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | head -n</text>
+</g>
+<g id="k7-s21">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | head -n 9</text>
+</g>
+<g id="k7-s22">
+  <text x="61.0" y="122.0" fill="#bb9af7" class="b">❯</text>
+  <text x="80.3" y="122.0" fill="#c0caf5">k7 backgrounds | head -n 9</text>
+<rect x="61.0" y="127.0" width="19.3" height="22.0" fill="#2a0f7a" shape-rendering="crispEdges"/>
+<rect x="80.3" y="127.0" width="19.3" height="22.0" fill="#3b1795" shape-rendering="crispEdges"/>
+<rect x="99.5" y="127.0" width="19.3" height="22.0" fill="#4b1fb0" shape-rendering="crispEdges"/>
+<rect x="118.8" y="127.0" width="19.3" height="22.0" fill="#2f136f" shape-rendering="crispEdges"/>
+<rect x="138.1" y="127.0" width="19.3" height="22.0" fill="#12062e" shape-rendering="crispEdges"/>
+  <text x="176.6" y="144.0" fill="#c0caf5">sonoma      Deep indigo and violet waves</text>
+<rect x="61.0" y="149.0" width="19.3" height="22.0" fill="#f6a04d" shape-rendering="crispEdges"/>
+<rect x="80.3" y="149.0" width="19.3" height="22.0" fill="#f8aa54" shape-rendering="crispEdges"/>
+<rect x="99.5" y="149.0" width="19.3" height="22.0" fill="#f9b35b" shape-rendering="crispEdges"/>
+<rect x="118.8" y="149.0" width="19.3" height="22.0" fill="#ba6933" shape-rendering="crispEdges"/>
+<rect x="138.1" y="149.0" width="19.3" height="22.0" fill="#7a1f0b" shape-rendering="crispEdges"/>
+  <text x="176.6" y="166.0" fill="#c0caf5">ventura     Warm amber and orange folds</text>
+<rect x="61.0" y="171.0" width="19.3" height="22.0" fill="#0b5d8f" shape-rendering="crispEdges"/>
+<rect x="80.3" y="171.0" width="19.3" height="22.0" fill="#0d6ea0" shape-rendering="crispEdges"/>
+<rect x="99.5" y="171.0" width="19.3" height="22.0" fill="#0f7fb0" shape-rendering="crispEdges"/>
+<rect x="118.8" y="171.0" width="19.3" height="22.0" fill="#094a6f" shape-rendering="crispEdges"/>
+<rect x="138.1" y="171.0" width="19.3" height="22.0" fill="#03152e" shape-rendering="crispEdges"/>
+  <text x="176.6" y="188.0" fill="#c0caf5">ocean       Teal and deep-sea blue swells</text>
+<rect x="61.0" y="193.0" width="19.3" height="22.0" fill="#ff7eb3" shape-rendering="crispEdges"/>
+<rect x="80.3" y="193.0" width="19.3" height="22.0" fill="#ff77a2" shape-rendering="crispEdges"/>
+<rect x="99.5" y="193.0" width="19.3" height="22.0" fill="#ff6f91" shape-rendering="crispEdges"/>
+<rect x="118.8" y="193.0" width="19.3" height="22.0" fill="#ff8576" shape-rendering="crispEdges"/>
+<rect x="138.1" y="193.0" width="19.3" height="22.0" fill="#ff9a5a" shape-rendering="crispEdges"/>
+  <text x="176.6" y="210.0" fill="#c0caf5">sunset      Pink to orange dusk gradient with soft hills</text>
+<rect x="61.0" y="215.0" width="19.3" height="22.0" fill="#9fd8a8" shape-rendering="crispEdges"/>
+<rect x="80.3" y="215.0" width="19.3" height="22.0" fill="#86cd99" shape-rendering="crispEdges"/>
+<rect x="99.5" y="215.0" width="19.3" height="22.0" fill="#6cc28a" shape-rendering="crispEdges"/>
+<rect x="118.8" y="215.0" width="19.3" height="22.0" fill="#3e7f5a" shape-rendering="crispEdges"/>
+<rect x="138.1" y="215.0" width="19.3" height="22.0" fill="#103c2a" shape-rendering="crispEdges"/>
+  <text x="176.6" y="232.0" fill="#c0caf5">forest      Layered green hills</text>
+<rect x="61.0" y="237.0" width="19.3" height="22.0" fill="#081226" shape-rendering="crispEdges"/>
+<rect x="80.3" y="237.0" width="19.3" height="22.0" fill="#1b8163" shape-rendering="crispEdges"/>
+<rect x="99.5" y="237.0" width="19.3" height="22.0" fill="#2ef0a0" shape-rendering="crispEdges"/>
+<rect x="118.8" y="237.0" width="19.3" height="22.0" fill="#197b58" shape-rendering="crispEdges"/>
+<rect x="138.1" y="237.0" width="19.3" height="22.0" fill="#04060f" shape-rendering="crispEdges"/>
+  <text x="176.6" y="254.0" fill="#c0caf5">aurora      Dark night with green and violet glows</text>
+<rect x="61.0" y="259.0" width="19.3" height="22.0" fill="#3a3d45" shape-rendering="crispEdges"/>
+<rect x="80.3" y="259.0" width="19.3" height="22.0" fill="#9d9ea2" shape-rendering="crispEdges"/>
+<rect x="99.5" y="259.0" width="19.3" height="22.0" fill="#ffffff" shape-rendering="crispEdges"/>
+<rect x="118.8" y="259.0" width="19.3" height="22.0" fill="#8a8b8d" shape-rendering="crispEdges"/>
+<rect x="138.1" y="259.0" width="19.3" height="22.0" fill="#15161a" shape-rendering="crispEdges"/>
+  <text x="176.6" y="276.0" fill="#c0caf5">graphite    Neutral dark grey with a soft vignette</text>
+<rect x="61.0" y="281.0" width="19.3" height="22.0" fill="#f4f1ec" shape-rendering="crispEdges"/>
+<rect x="80.3" y="281.0" width="19.3" height="22.0" fill="#faf8f6" shape-rendering="crispEdges"/>
+<rect x="99.5" y="281.0" width="19.3" height="22.0" fill="#ffffff" shape-rendering="crispEdges"/>
+<rect x="118.8" y="281.0" width="19.3" height="22.0" fill="#eeebe7" shape-rendering="crispEdges"/>
+<rect x="138.1" y="281.0" width="19.3" height="22.0" fill="#dcd7cf" shape-rendering="crispEdges"/>
+  <text x="176.6" y="298.0" fill="#c0caf5">paper       Light warm grey, good for light themes</text>
+<rect x="61.0" y="303.0" width="19.3" height="22.0" fill="#0c3b35" shape-rendering="crispEdges"/>
+<rect x="80.3" y="303.0" width="19.3" height="22.0" fill="#104c43" shape-rendering="crispEdges"/>
+<rect x="99.5" y="303.0" width="19.3" height="22.0" fill="#135c50" shape-rendering="crispEdges"/>
+<rect x="118.8" y="303.0" width="19.3" height="22.0" fill="#0c3933" shape-rendering="crispEdges"/>
+<rect x="138.1" y="303.0" width="19.3" height="22.0" fill="#041615" shape-rendering="crispEdges"/>
+  <text x="176.6" y="320.0" fill="#c0caf5">sequoia     Deep emerald canopy and misty teal ridges</text>
+  <text x="61.0" y="342.0" fill="#bb9af7" class="b">❯</text>
+</g>
+</defs><style>#k7{white-space:pre} .b{font-weight:bold} .i{font-style:italic} .u{text-decoration:underline}@keyframes k7f0{0%{visibility:hidden}0.000000%{visibility:visible}1.282051%,100%{visibility:hidden}}
+@keyframes k7f1{0%{visibility:hidden}1.282051%{visibility:visible}2.564103%,100%{visibility:hidden}}
+@keyframes k7f2{0%{visibility:hidden}2.564103%{visibility:visible}3.846154%,100%{visibility:hidden}}
+@keyframes k7f3{0%{visibility:hidden}3.846154%{visibility:visible}5.128205%,100%{visibility:hidden}}
+@keyframes k7f4{0%{visibility:hidden}5.128205%{visibility:visible}6.410256%,100%{visibility:hidden}}
+@keyframes k7f5{0%{visibility:hidden}6.410256%{visibility:visible}7.692308%,100%{visibility:hidden}}
+@keyframes k7f6{0%{visibility:hidden}7.692308%{visibility:visible}8.974359%,100%{visibility:hidden}}
+@keyframes k7f7{0%{visibility:hidden}8.974359%{visibility:visible}10.256410%,100%{visibility:hidden}}
+@keyframes k7f8{0%{visibility:hidden}10.256410%{visibility:visible}11.538462%,100%{visibility:hidden}}
+@keyframes k7f9{0%{visibility:hidden}11.538462%{visibility:visible}12.820513%,100%{visibility:hidden}}
+@keyframes k7f10{0%{visibility:hidden}12.820513%{visibility:visible}14.102564%,100%{visibility:hidden}}
+@keyframes k7f11{0%{visibility:hidden}14.102564%{visibility:visible}15.384615%,100%{visibility:hidden}}
+@keyframes k7f12{0%{visibility:hidden}15.384615%{visibility:visible}16.666667%,100%{visibility:hidden}}
+@keyframes k7f13{0%{visibility:hidden}16.666667%{visibility:visible}17.948718%,100%{visibility:hidden}}
+@keyframes k7f14{0%{visibility:hidden}17.948718%{visibility:visible}19.230769%,100%{visibility:hidden}}
+@keyframes k7f15{0%{visibility:hidden}19.230769%{visibility:visible}20.512821%,100%{visibility:hidden}}
+@keyframes k7f16{0%{visibility:hidden}20.512821%{visibility:visible}21.794872%,100%{visibility:hidden}}
+@keyframes k7f17{0%{visibility:hidden}21.794872%{visibility:visible}23.076923%,100%{visibility:hidden}}
+@keyframes k7f18{0%{visibility:hidden}23.076923%{visibility:visible}24.358974%,100%{visibility:hidden}}
+@keyframes k7f19{0%{visibility:hidden}24.358974%{visibility:visible}25.641026%,100%{visibility:hidden}}
+@keyframes k7f20{0%{visibility:hidden}25.641026%{visibility:visible}26.923077%,100%{visibility:hidden}}
+@keyframes k7f21{0%{visibility:hidden}26.923077%{visibility:visible}28.205128%,100%{visibility:hidden}}
+@keyframes k7f22{0%{visibility:hidden}28.205128%{visibility:visible}29.487179%,100%{visibility:hidden}}
+@keyframes k7f23{0%{visibility:hidden}29.487179%{visibility:visible}30.769231%,100%{visibility:hidden}}
+@keyframes k7f24{0%{visibility:hidden}30.769231%{visibility:visible}32.051282%,100%{visibility:hidden}}
+@keyframes k7f25{0%{visibility:hidden}32.051282%{visibility:visible}33.333333%,100%{visibility:hidden}}
+@keyframes k7f26{0%{visibility:hidden}33.333333%{visibility:visible}34.615385%,100%{visibility:hidden}}
+@keyframes k7f27{0%{visibility:hidden}34.615385%{visibility:visible}35.897436%,100%{visibility:hidden}}
+@keyframes k7f28{0%{visibility:hidden}35.897436%{visibility:visible}37.179487%,100%{visibility:hidden}}
+@keyframes k7f29{0%{visibility:hidden}37.179487%{visibility:visible}38.461538%,100%{visibility:hidden}}
+@keyframes k7f30{0%{visibility:hidden}38.461538%{visibility:visible}39.743590%,100%{visibility:hidden}}
+@keyframes k7f31{0%{visibility:hidden}39.743590%{visibility:visible}41.025641%,100%{visibility:hidden}}
+@keyframes k7f32{0%{visibility:hidden}41.025641%{visibility:visible}42.307692%,100%{visibility:hidden}}
+@keyframes k7f33{0%{visibility:hidden}42.307692%{visibility:visible}43.589744%,100%{visibility:hidden}}
+@keyframes k7f34{0%{visibility:hidden}43.589744%{visibility:visible}44.871795%,100%{visibility:hidden}}
+@keyframes k7f35{0%{visibility:hidden}44.871795%{visibility:visible}46.153846%,100%{visibility:hidden}}
+@keyframes k7f36{0%{visibility:hidden}46.153846%{visibility:visible}47.435897%,100%{visibility:hidden}}
+@keyframes k7f37{0%{visibility:hidden}47.435897%{visibility:visible}48.717949%,100%{visibility:hidden}}
+@keyframes k7f38{0%{visibility:hidden}48.717949%{visibility:visible}50.000000%,100%{visibility:hidden}}
+@keyframes k7f39{0%{visibility:hidden}50.000000%{visibility:visible}51.282051%,100%{visibility:hidden}}
+@keyframes k7f40{0%{visibility:hidden}51.282051%{visibility:visible}52.564103%,100%{visibility:hidden}}
+@keyframes k7f41{0%{visibility:hidden}52.564103%{visibility:visible}53.846154%,100%{visibility:hidden}}
+@keyframes k7f42{0%{visibility:hidden}53.846154%{visibility:visible}55.128205%,100%{visibility:hidden}}
+@keyframes k7f43{0%{visibility:hidden}55.128205%{visibility:visible}56.410256%,100%{visibility:hidden}}
+@keyframes k7f44{0%{visibility:hidden}56.410256%{visibility:visible}57.692308%,100%{visibility:hidden}}
+@keyframes k7f45{0%{visibility:hidden}57.692308%{visibility:visible}58.974359%,100%{visibility:hidden}}
+@keyframes k7f46{0%{visibility:hidden}58.974359%{visibility:visible}60.256410%,100%{visibility:hidden}}
+@keyframes k7f47{0%{visibility:hidden}60.256410%{visibility:visible}61.538462%,100%{visibility:hidden}}
+@keyframes k7f48{0%{visibility:hidden}61.538462%{visibility:visible}62.820513%,100%{visibility:hidden}}
+@keyframes k7f49{0%{visibility:hidden}62.820513%{visibility:visible}64.102564%,100%{visibility:hidden}}
+@keyframes k7f50{0%{visibility:hidden}64.102564%{visibility:visible}65.384615%,100%{visibility:hidden}}
+@keyframes k7f51{0%{visibility:hidden}65.384615%{visibility:visible}66.666667%,100%{visibility:hidden}}
+@keyframes k7f52{0%{visibility:hidden}66.666667%{visibility:visible}67.948718%,100%{visibility:hidden}}
+@keyframes k7f53{0%{visibility:hidden}67.948718%{visibility:visible}69.230769%,100%{visibility:hidden}}
+@keyframes k7f54{0%{visibility:hidden}69.230769%{visibility:visible}70.512821%,100%{visibility:hidden}}
+@keyframes k7f55{0%{visibility:hidden}70.512821%{visibility:visible}71.794872%,100%{visibility:hidden}}
+@keyframes k7f56{0%{visibility:hidden}71.794872%{visibility:visible}73.076923%,100%{visibility:hidden}}
+@keyframes k7f57{0%{visibility:hidden}73.076923%{visibility:visible}74.358974%,100%{visibility:hidden}}
+@keyframes k7f58{0%{visibility:hidden}74.358974%{visibility:visible}75.641026%,100%{visibility:hidden}}
+@keyframes k7f59{0%{visibility:hidden}75.641026%{visibility:visible}76.923077%,100%{visibility:hidden}}
+@keyframes k7f60{0%{visibility:hidden}76.923077%{visibility:visible}78.205128%,100%{visibility:hidden}}
+@keyframes k7f61{0%{visibility:hidden}78.205128%{visibility:visible}79.487179%,100%{visibility:hidden}}
+@keyframes k7f62{0%{visibility:hidden}79.487179%{visibility:visible}80.769231%,100%{visibility:hidden}}
+@keyframes k7f63{0%{visibility:hidden}80.769231%{visibility:visible}82.051282%,100%{visibility:hidden}}
+@keyframes k7f64{0%{visibility:hidden}82.051282%{visibility:visible}83.333333%,100%{visibility:hidden}}
+@keyframes k7f65{0%{visibility:hidden}83.333333%{visibility:visible}84.615385%,100%{visibility:hidden}}
+@keyframes k7f66{0%{visibility:hidden}84.615385%{visibility:visible}85.897436%,100%{visibility:hidden}}
+@keyframes k7f67{0%{visibility:hidden}85.897436%{visibility:visible}87.179487%,100%{visibility:hidden}}
+@keyframes k7f68{0%{visibility:hidden}87.179487%{visibility:visible}88.461538%,100%{visibility:hidden}}
+@keyframes k7f69{0%{visibility:hidden}88.461538%{visibility:visible}89.743590%,100%{visibility:hidden}}
+@keyframes k7f70{0%{visibility:hidden}89.743590%{visibility:visible}91.025641%,100%{visibility:hidden}}
+@keyframes k7f71{0%{visibility:hidden}91.025641%{visibility:visible}92.307692%,100%{visibility:hidden}}
+@keyframes k7f72{0%{visibility:hidden}92.307692%{visibility:visible}93.589744%,100%{visibility:hidden}}
+@keyframes k7f73{0%{visibility:hidden}93.589744%{visibility:visible}94.871795%,100%{visibility:hidden}}
+@keyframes k7f74{0%{visibility:hidden}94.871795%{visibility:visible}96.153846%,100%{visibility:hidden}}
+@keyframes k7f75{0%{visibility:hidden}96.153846%{visibility:visible}97.435897%,100%{visibility:hidden}}
+@keyframes k7f76{0%{visibility:hidden}97.435897%{visibility:visible}98.717949%,100%{visibility:hidden}}
+@keyframes k7f77{0%{visibility:hidden}98.717949%{visibility:visible}100.000000%,100%{visibility:hidden}}
+</style></svg>

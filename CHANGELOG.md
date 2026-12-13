@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- Smooth AutoZoom tracking during typing, hold the shot after Enter and animate the SVG camera independently of terminal updates.
+
+- Fix hairline seams in SVG terminal block art at fractional zoom levels.
+
+- Preserve perspective during SVG tilt and resize, including projected window shadows and layered preset wallpapers.
+
+- Turn a terminal’s final screen into a looping SVG perspective crawl with `Set SpaceCrawl 26s`.
+
+- Render camera effects, live resize, smooth cursors, overlays, cards, device frames and animated backgrounds in SVG. Export synchronized side-by-side SVGs with `k7 compare`.
+
+- Choose an animation engine with `--engine` or `Set Engine`: auto, svg, native or ffmpeg.
+
 ## [0.4.0] - 2026-12-12
 
 ### 🚀 Features

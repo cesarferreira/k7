@@ -1,7 +1,7 @@
 //! Runs a tape against a real shell in a PTY and samples the screen at the
 //! configured framerate.
 
-use crate::effects::{Easing, ResizeTarget, Timeline};
+use crate::effects::{Easing, ResizeTarget, Timeline, ZoomFocus, ZoomSpec};
 use crate::render::Renderer;
 use crate::settings::Settings;
 use crate::tape::{Command, Tape, WaitScope};
@@ -10,6 +10,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use portable_pty::{CommandBuilder, PtySize, native_pty_system};
 use std::io::{Read, Write};
 use std::num::NonZeroU16;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -402,9 +403,17 @@ pub fn run(
     let (snapshots, frames) = capture
         .join()
         .map_err(|_| anyhow!("capture thread panicked"))?;
-    result?;
+    let typing_spans = result?;
     if frames.is_empty() {
         bail!("nothing was recorded (is everything inside Hide?)");
+    }
+    if !typing_spans.is_empty() {
+        timeline.set_auto_pan(typing_camera(
+            &snapshots,
+            &frames,
+            &typing_spans,
+            settings.framerate,
+        ));
     }
     if settings.smooth_cursor {
         timeline.set_cursor_positions(compute_smooth_cursor(&snapshots, &frames));
@@ -431,7 +440,8 @@ fn execute(
     timeline: &mut Timeline,
     keystroke_frames: &mut Vec<(usize, bool)>,
     log: &dyn Fn(&str),
-) -> Result<()> {
+) -> Result<Vec<Range<usize>>> {
+    let mut typing_spans = Vec::new();
     // Runtime settings take effect where they appear in the tape.
     let defaults = Settings::default();
     let mut typing = defaults.typing_speed;
@@ -457,17 +467,18 @@ fn execute(
                 _ => {}
             },
             Command::Type { text, speed } => {
-                if settings.auto_zoom && !auto_zoomed && !state.hidden.load(Ordering::SeqCst) {
-                    let frame = state.frames.load(Ordering::SeqCst);
-                    let df = duration_frames(Duration::from_millis(450), fps);
+                let follow = settings.auto_zoom && !state.hidden.load(Ordering::SeqCst);
+                let frame = state.frames.load(Ordering::SeqCst);
+                if follow && !auto_zoomed {
+                    let df = duration_frames(Duration::from_millis(700), fps);
                     timeline.push_zoom(
                         frame,
                         df,
-                        crate::effects::ZoomSpec {
-                            scale: 1.28,
-                            focus: crate::effects::ZoomFocus::Cursor,
+                        ZoomSpec {
+                            scale: 1.22,
+                            focus: ZoomFocus::Auto,
                         },
-                        Easing::EaseInOut,
+                        Easing::Linear,
                     );
                     auto_zoomed = true;
                 }
@@ -480,6 +491,9 @@ fn execute(
                     &mut human_rng,
                     keystroke_frames,
                 )?;
+                if follow {
+                    typing_spans.push(frame..state.frames.load(Ordering::SeqCst));
+                }
             }
             Command::Paste => type_text(
                 session,
@@ -523,12 +537,16 @@ fn execute(
             Command::Sleep(d) => {
                 if settings.auto_zoom && auto_zoomed && *d >= Duration::from_secs(1) {
                     let frame = state.frames.load(Ordering::SeqCst);
-                    let df = duration_frames(Duration::from_millis(500), fps);
+                    let hold = duration_frames(Duration::from_millis(200), fps);
+                    let df = duration_frames(Duration::from_millis(750), fps);
                     timeline.push_zoom(
-                        frame,
+                        frame + hold,
                         df,
-                        crate::effects::ZoomSpec::default(),
-                        Easing::EaseInOut,
+                        ZoomSpec {
+                            scale: 1.,
+                            focus: ZoomFocus::Auto,
+                        },
+                        Easing::Linear,
                     );
                     auto_zoomed = false;
                 }
@@ -540,6 +558,7 @@ fn execute(
                 let frame = state.frames.load(Ordering::SeqCst);
                 let df = duration_frames(duration.unwrap_or(transition), fps);
                 timeline.push_zoom(frame, df, *spec, easing);
+                auto_zoomed = false;
             }
             Command::Tilt { angles, duration } => {
                 let frame = state.frames.load(Ordering::SeqCst);
@@ -625,7 +644,47 @@ fn execute(
             }
         }
     }
-    Ok(())
+    Ok(typing_spans)
+}
+
+/// Track only visible typing. Output and carriage returns must not yank the
+/// camera back to the prompt. Pan is a fraction of the available crop.
+fn typing_camera(
+    snapshots: &[vt100::Screen],
+    frames: &[u32],
+    spans: &[Range<usize>],
+    fps: u32,
+) -> Vec<(f32, f32)> {
+    let mut pan = Vec::with_capacity(frames.len());
+    let mut target = (0., 0.);
+    for span in spans {
+        pan.resize(span.start.min(frames.len()), target);
+        for &idx in &frames[span.start.min(frames.len())..span.end.min(frames.len())] {
+            let screen = &snapshots[idx as usize];
+            let (row, col) = screen.cursor_position();
+            let (rows, cols) = screen.size();
+            let x = (col as f32 + 0.5) / cols.get() as f32;
+            let y = (row as f32 + 0.5) / rows.get() as f32;
+            // Keep the prompt in view until typing reaches the right third.
+            target = (
+                ((x - 0.60) / 0.40).clamp(0., 1.).powi(2),
+                ((y - 0.28) / 0.44).clamp(0., 1.),
+            );
+            pan.push(target);
+        }
+    }
+    pan.resize(frames.len(), target);
+    // Filtering in both directions gives a little look-ahead with no
+    // phase lag. Use seconds so 24 and 60 fps follow the same trajectory.
+    let gain = 1. - (-1. / (0.16 * fps as f32)).exp();
+    for _ in 0..2 {
+        for i in 1..pan.len() {
+            let (x, y) = pan[i - 1];
+            pan[i] = (x + gain * (pan[i].0 - x), y + gain * (pan[i].1 - y));
+        }
+        pan.reverse();
+    }
+    pan
 }
 
 fn type_text(
@@ -684,8 +743,10 @@ fn compute_smooth_cursor(snapshots: &[vt100::Screen], frames: &[u32]) -> Vec<(f3
                 let dc = target.1 - c;
                 if dr.abs() < 0.02 && dc.abs() < 0.02 {
                     target
+                } else if dc < -4. && (dr.abs() >= 0.5 || tc < 5) {
+                    // Do not streak backwards through the output on Enter.
+                    target
                 } else if dr.abs() > 12.0 || dc.abs() > 30.0 {
-                    // Large jump (e.g. clear screen) glides quickly rather than lagging.
                     (r + dr * 0.55, c + dc * 0.55)
                 } else {
                     (r + dr * 0.38, c + dc * 0.38)
@@ -696,4 +757,33 @@ fn compute_smooth_cursor(snapshots: &[vt100::Screen], frames: &[u32]) -> Vec<(f3
         out.push(next);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn typing_camera_ignores_output_and_eases_into_the_next_line() {
+        let mut p = vt100::Parser::new(
+            NonZeroU16::new(12).unwrap(),
+            NonZeroU16::new(80).unwrap(),
+            0,
+        );
+        let screens = ["\x1b[1;5H", "\x1b[1;77H", "\x1b[12;2H"].map(|pos| {
+            p.process(pos.as_bytes());
+            p.screen().clone()
+        });
+        for fps in [24, 60] {
+            let n = fps as usize;
+            let frames = [vec![0; n], vec![1; n], vec![2; 2 * n]].concat();
+            let track = typing_camera(&screens, &frames, &[0..2 * n, 3 * n..4 * n], fps);
+            assert_eq!(track.len(), frames.len());
+            assert!(track[0].0 < 0.01 && track[2 * n].0 > 0.7);
+            // Enter at 2s: the cursor moves immediately, but the camera holds.
+            assert!(track[2 * n].1 < 0.01 && track[4 * n - 1].1 > 0.98);
+            assert!(track.windows(2).all(|p| (p[1].0-p[0].0).abs().max((p[1].1-p[0].1).abs())<4./fps as f32));
+            assert_eq!(compute_smooth_cursor(&screens, &frames)[2 * n], (11., 1.));
+        }
+    }
 }

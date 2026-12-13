@@ -50,7 +50,7 @@ pub struct Layout {
 }
 
 #[derive(Clone)]
-enum Watermark {
+pub(crate) enum Watermark {
     Text(String),
     Image(Pixmap),
 }
@@ -487,7 +487,20 @@ impl Renderer {
         Ok((cols as u16, rows as u16))
     }
 
-    fn layout_for_window(&self, win_w: f32, win_h: f32) -> Layout {
+    pub(crate) fn watermark(&self) -> Option<&Watermark> {
+        self.watermark.as_ref()
+    }
+    pub(crate) fn notch(&self) -> Option<Bounds> {
+        self.notch
+    }
+    pub(crate) fn background(&self) -> Option<&Background> {
+        self.background_spec.as_ref()
+    }
+    pub(crate) fn image_background(&self) -> Option<&Pixmap> {
+        matches!(self.background_spec, Some(Background::Image(_))).then_some(&self.bg_layer)
+    }
+
+    pub(crate) fn layout_for_window(&self, win_w: f32, win_h: f32) -> Layout {
         let (w, h) = self.clamp_window_size(win_w, win_h);
         let s = self.layout.screen;
         let top_y = self
@@ -1050,42 +1063,12 @@ impl Renderer {
     fn composite_tilted(&self, dst: &mut Pixmap, src: &Pixmap, win: Bounds, tilt: TiltAngles) {
         let (dw, dh) = (dst.width() as i32, dst.height() as i32);
         let (sw, sh) = (src.width() as f32, src.height() as f32);
-        let cx = win.x + win.w / 2.0;
-        let cy = win.y + win.h / 2.0;
-        let dist = 1.8 * (dw.max(dh) as f32);
-
-        let rx = tilt.pitch.to_radians();
-        let ry = tilt.yaw.to_radians();
-        let rz = tilt.roll.to_radians();
-        let (sx, cxr) = rx.sin_cos();
-        let (sy, cyr) = ry.sin_cos();
-        let (sz, czr) = rz.sin_cos();
-
-        let project = |lx: f32, ly: f32| -> (f32, f32) {
-            // Apply Ry(yaw), then Rx(pitch), then Rz(roll).
-            let x1 = lx * cyr;
-            let y1 = ly;
-            let z1 = -lx * sy;
-
-            let x2 = x1;
-            let y2 = y1 * cxr - z1 * sx;
-            let z2 = y1 * sx + z1 * cxr;
-
-            let x3 = x2 * czr - y2 * sz;
-            let y3 = x2 * sz + y2 * czr;
-            let z3 = z2;
-
-            let scale = dist / (dist - z3).max(dist * 0.25);
-            (cx + x3 * scale, cy + y3 * scale)
-        };
-
-        let hw = win.w / 2.0;
-        let hh = win.h / 2.0;
+        let project = projector(win, tilt, dst.width().max(dst.height()));
         let dst_quad = [
-            project(-hw, -hh),
-            project(hw, -hh),
-            project(hw, hh),
-            project(-hw, hh),
+            project(win.x, win.y),
+            project(win.x + win.w, win.y),
+            project(win.x + win.w, win.y + win.h),
+            project(win.x, win.y + win.h),
         ];
         let src_quad = [(0.0, 0.0), (win.w, 0.0), (win.w, win.h), (0.0, win.h)];
 
@@ -1781,10 +1764,46 @@ fn draw_notch(pm: &mut Pixmap, notch: Bounds) {
     fill(pm, &p.finish().expect("notch"), Rgba(5, 5, 6, 255), None);
 }
 
-fn resolve_focus(focus: ZoomFocus, l: &Layout, screen: &vt100::Screen) -> (f32, f32) {
+/// Project absolute window coordinates using the same camera for raster and vector output.
+pub(crate) fn projector(
+    win: Bounds,
+    tilt: TiltAngles,
+    canvas_size: u32,
+) -> impl Fn(f32, f32) -> (f32, f32) {
+    let cx = win.x + win.w / 2.;
+    let cy = win.y + win.h / 2.;
+    let dist = 1.8 * canvas_size as f32;
+    let rx = tilt.pitch.to_radians();
+    let ry = tilt.yaw.to_radians();
+    let rz = tilt.roll.to_radians();
+    let (sx, cxr) = rx.sin_cos();
+    let (sy, cyr) = ry.sin_cos();
+    let (sz, czr) = rz.sin_cos();
+
+    move |x, y| {
+        let (lx, ly) = (x - cx, y - cy);
+        // Apply Ry(yaw), then Rx(pitch), then Rz(roll).
+        let x1 = lx * cyr;
+        let y1 = ly;
+        let z1 = -lx * sy;
+
+        let x2 = x1;
+        let y2 = y1 * cxr - z1 * sx;
+        let z2 = y1 * sx + z1 * cxr;
+
+        let x3 = x2 * czr - y2 * sz;
+        let y3 = x2 * sz + y2 * czr;
+        let z3 = z2;
+
+        let scale = dist / (dist - z3).max(dist * 0.25);
+        (cx + x3 * scale, cy + y3 * scale)
+    }
+}
+
+pub(crate) fn resolve_focus(focus: ZoomFocus, l: &Layout, screen: &vt100::Screen) -> (f32, f32) {
     match focus {
         ZoomFocus::Center => (l.width as f32 / 2.0, l.height as f32 / 2.0),
-        ZoomFocus::Cursor => {
+        ZoomFocus::Cursor | ZoomFocus::Auto => {
             let (crow, ccol) = screen.cursor_position();
             (
                 l.term_x + (ccol as f32 + 0.5) * l.cell_w,

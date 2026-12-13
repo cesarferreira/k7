@@ -29,8 +29,23 @@ impl Device {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum Engine {
+    Auto,
+    Svg,
+    Native,
+    Ffmpeg,
+}
+
+impl Engine {
+    pub fn default_extension(self) -> &'static str {
+        if self == Self::Svg { "svg" } else { "gif" }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Settings {
+    pub engine: Engine,
     pub shell: String,
     pub font_family: String,
     pub font_size: f32,
@@ -81,6 +96,7 @@ pub struct Settings {
     pub window_opacity: f32,
     pub backdrop_blur: f32,
     pub animated_background: bool,
+    pub space_crawl: Option<Duration>,
     pub human_typing: bool,
     pub smooth_cursor: bool,
     pub auto_zoom: bool,
@@ -95,6 +111,7 @@ impl Default for Settings {
             font_size: 22.0,
             framerate: 50,
             playback_speed: 1.0,
+            engine: Engine::Auto,
             width: 1200,
             height: 600,
             width_set: false,
@@ -139,6 +156,7 @@ impl Default for Settings {
             window_opacity: 1.0,
             backdrop_blur: 0.0,
             animated_background: false,
+            space_crawl: None,
             human_typing: false,
             smooth_cursor: false,
             auto_zoom: false,
@@ -159,6 +177,10 @@ pub const KEYS: &[(&str, &str)] = &[
     ("FontSize", "px (default 22)"),
     ("LineHeight", "multiplier (default 1.2)"),
     ("LetterSpacing", "extra px between cells (default 0)"),
+    (
+        "Engine",
+        "animation engine: auto (default), svg, native or ffmpeg",
+    ),
     ("Width", "output width in px (default 1200)"),
     ("Height", "output height in px (default 600)"),
     (
@@ -183,6 +205,10 @@ pub const KEYS: &[(&str, &str)] = &[
         "built-in frame name or path to a frame .toml (default none)",
     ),
     ("Title", "window title text"),
+    (
+        "SpaceCrawl",
+        "SVG: project final terminal rows into space over a loop duration (e.g. 24s)",
+    ),
     (
         "Background",
         "preset name, #hex, \"#a #b\" gradient, or image path",
@@ -278,7 +304,7 @@ pub const KEYS: &[(&str, &str)] = &[
     ),
     (
         "AutoZoom",
-        "automatically zoom gently onto active typing regions: true | false",
+        "follow typing, hold on Enter and ease out during Sleep >= 1s: true | false",
     ),
     (
         "Ligatures",
@@ -304,6 +330,10 @@ impl Settings {
     pub fn apply(&mut self, key: &str, value: &str) -> Result<()> {
         let v = value.trim();
         match key {
+            "Engine" => {
+                self.engine = <Engine as clap::ValueEnum>::from_str(v, true)
+                    .map_err(|_| anyhow!("Engine expects auto, svg, native or ffmpeg, got `{v}`"))?
+            }
             "Shell" => self.shell = v.into(),
             "FontFamily" => self.font_family = v.into(),
             "FontSize" => self.font_size = num(key, v)?,
@@ -399,6 +429,13 @@ impl Settings {
             "Transition" => self.transition = parse_duration(v)?,
             "Zoom" => self.zoom = ZoomSpec::parse(v)?,
             "Tilt" => self.tilt = TiltAngles::parse(v)?,
+            "SpaceCrawl" => {
+                let duration = parse_duration(v)?;
+                if duration.is_zero() {
+                    bail!("SpaceCrawl needs a positive loop duration");
+                }
+                self.space_crawl = Some(duration);
+            }
             "Caption" => {
                 self.caption = if v.is_empty() { None } else { Some(v.into()) };
             }

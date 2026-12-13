@@ -62,6 +62,8 @@ pub enum ZoomFocus {
     #[default]
     Center,
     Cursor,
+    /// Automatic typing camera. Resolved to a viewport center after capture.
+    Auto,
     /// Normalized canvas coordinates (0.0..=1.0).
     Point(f32, f32),
     /// Terminal row index (0-based), horizontally centered.
@@ -388,6 +390,7 @@ pub struct Timeline {
     cards: Vec<CardEntry>,
     animated_background: bool,
     cursor_positions: Vec<(f32, f32)>,
+    auto_pan: Vec<(f32, f32)>,
 }
 
 /// Resolved effect parameters for a single output frame.
@@ -437,6 +440,7 @@ impl Default for FrameEffects {
 pub struct EffectsCacheKey {
     zoom: i32,
     focus_t: i32,
+    focus_point: Option<(u32, u32)>,
     pitch: i32,
     yaw: i32,
     roll: i32,
@@ -468,6 +472,10 @@ impl FrameEffects {
         EffectsCacheKey {
             zoom: q(self.zoom_scale),
             focus_t: q(self.zoom_focus_t),
+            focus_point: match self.zoom_focus_to {
+                ZoomFocus::Point(x, y) => Some((x.to_bits(), y.to_bits())),
+                _ => None,
+            },
             pitch: q(self.tilt.pitch),
             yaw: q(self.tilt.yaw),
             roll: q(self.tilt.roll),
@@ -533,11 +541,16 @@ impl Timeline {
             cards: Vec::new(),
             animated_background: false,
             cursor_positions: Vec::new(),
+            auto_pan: Vec::new(),
         }
     }
 
     pub fn set_animated_background(&mut self, enabled: bool) {
         self.animated_background = enabled;
+    }
+
+    pub(crate) fn set_auto_pan(&mut self, pan: Vec<(f32, f32)>) {
+        self.auto_pan = pan;
     }
 
     pub fn set_cursor_positions(&mut self, positions: Vec<(f32, f32)>) {
@@ -563,7 +576,7 @@ impl Timeline {
         let Some(last) = self.zoom_tweens.last() else {
             return self.zoom_initial;
         };
-        let t = tween_progress(frame, last.start_frame, last.end_frame, last.easing);
+        let t = zoom_progress(last, frame);
         ZoomSpec {
             scale: lerp(last.from.scale, last.to.scale, t),
             focus: if t >= 0.5 {
@@ -717,13 +730,24 @@ impl Timeline {
         // Zoom
         let (zoom_scale, zoom_focus_from, zoom_focus_to, zoom_focus_t) =
             if let Some(tw) = active_tween(&self.zoom_tweens, frame) {
-                let t = tween_progress(frame, tw.start_frame, tw.end_frame, tw.easing);
-                (
-                    lerp(tw.from.scale, tw.to.scale, t),
-                    tw.from.focus,
-                    tw.to.focus,
-                    t.clamp(0.0, 1.0),
-                )
+                let t = zoom_progress(tw, frame);
+                if tw.to.focus == ZoomFocus::Auto
+                    && let Some(&(x, y)) = self.auto_pan.get(frame)
+                {
+                    // Ease the zoom about a stable anchor. Both renderers take a
+                    // viewport center, so map the anchor through the current crop.
+                    let scale = lerp(tw.from.scale, tw.to.scale, t);
+                    let center = |pan: f32| (0.5 + pan * (scale - 1.)) / scale;
+                    let focus = ZoomFocus::Point(center(x), center(y));
+                    (scale, focus, focus, 1.)
+                } else {
+                    (
+                        lerp(tw.from.scale, tw.to.scale, t),
+                        tw.from.focus,
+                        tw.to.focus,
+                        t.clamp(0., 1.),
+                    )
+                }
             } else {
                 (
                     self.zoom_initial.scale,
@@ -891,6 +915,15 @@ impl Timeline {
             bg_phase,
             cursor_pos,
         }
+    }
+}
+
+fn zoom_progress(tw: &Tween<ZoomSpec>, frame: usize) -> f32 {
+    let t = tween_progress(frame, tw.start_frame, tw.end_frame, tw.easing);
+    if tw.to.focus == ZoomFocus::Auto {
+        (1. - (std::f32::consts::PI * t).cos()) / 2.
+    } else {
+        t
     }
 }
 

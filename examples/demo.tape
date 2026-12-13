@@ -1,5 +1,5 @@
 # Record the README header with k7 examples/demo.tape.
-Output public/demo.gif
+Output public/demo.svg
 Require awk
 Require git
 Require head
@@ -39,7 +39,7 @@ Enter
 Wait+Screen /from tape scripts/
 Show
 Sleep 550ms
-Zoom@1100ms 1.20 center
+Zoom@1100ms 1.22 center
 Sleep 1.9s
 
 Hide

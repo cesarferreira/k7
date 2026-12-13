@@ -1,7 +1,7 @@
 <div align="center">
   <h1>k7</h1>
   <p>
-    Record terminal GIFs and videos from tape scripts
+    Record animated SVGs, GIFs and videos from terminal scripts
   </p>
 
   <p>
@@ -12,12 +12,12 @@
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   </p>
 
-  <img src="public/demo.gif" width="900" alt="The camera zooms from a MacBook into a pixel-art cassette, shows a git diff spotlight and a live terminal resize, then returns to the opening MacBook shot.">
+  <img src="public/demo.svg" width="900" alt="The camera zooms from a MacBook into a pixel-art cassette, shows a git diff spotlight and a live terminal resize, then returns to the opening MacBook shot.">
 </div>
 
 ---
 
-`k7` (say it in French: *ka-sept*, cassette) is a Rust take on [charmbracelet/vhs](https://github.com/charmbracelet/vhs). It reads the same `.tape` language, but renders natively, with no browser and no ttyd: a real shell runs in a PTY, a VT emulator tracks the screen, and frames are rasterized in Rust. It adds window frames, wallpapers, MacBook/iPad/iPhone/Browser mockups, compositor effects (zoom, 3D tilt, spotlight, keystroke HUD, watermarks), procedural typing audio, SRT/VTT/chapters export, side-by-side comparison, watch mode, and an interactive studio.
+`k7` (say it in French: *ka-sept*, cassette) is a Rust take on [charmbracelet/vhs](https://github.com/charmbracelet/vhs). It reads the same `.tape` language, but renders natively, with no browser and no ttyd: a real shell runs in a PTY, a VT emulator tracks the screen, and Rust renders the recording as animated vectors or raster frames. It adds window frames, wallpapers, MacBook/iPad/iPhone/Browser mockups, compositor effects (zoom, 3D tilt, spotlight, keystroke HUD, watermarks), procedural typing audio, SRT/VTT/chapters export, side-by-side comparison, watch mode, and an interactive studio.
 
 ## Install
 
@@ -75,7 +75,7 @@ Sleep 2s
 ```
 
 > [!TIP]
-> The full header is recorded from [`examples/demo.tape`](examples/demo.tape). Run `k7 examples/demo.tape --preview` to play it in the terminal or `make header` to regenerate the GIF.
+> The full header is recorded from [`examples/demo.tape`](examples/demo.tape). Run `k7 examples/demo.tape --preview` to play it in the terminal or `make header` to regenerate the animated SVG.
 
 ## Options
 
@@ -100,12 +100,15 @@ k7 check demo.tape
 
 # Record two tapes in parallel and compose side by side
 k7 compare a.tape b.tape -o diff.gif
+k7 compare a.tape b.tape --engine svg  # writes compare.svg
 
 # Record an interactive shell session (`--shell zsh`, `-o demo.tape`)
 k7 record > demo.tape
 
 # Override outputs (.gif .mp4 .webm .svg .cast .png .txt .srt .vtt .chapters dir/)
 k7 demo.tape -o demo.svg
+k7 demo.tape --engine svg       # demo.gif in the tape becomes demo.svg
+k7 demo.tape --engine native -o demo.gif  # force Rust GIF encoding
 
 # Override any Set from the command line
 k7 demo.tape --set Frame=gnome --set Background=ocean
@@ -129,45 +132,76 @@ Tape playback with `--preview` reports elapsed time while recording and shows th
 
 Every example below is a self-contained `.tape` in [`examples/`](examples/) — click any title to view the tape or re-record it with `k7 examples/<name>.tape`.
 
+### [The Last Uplink](examples/space-crawl.tape) — a 3D terminal crawl
+
+<img src="public/examples/space-crawl.svg" width="900" alt="The Last Uplink: cyan terminal commands and gold mission logs recede toward a blue planetary sunrise under a ringed moon.">
+
+A dead star sends a recording of tomorrow’s terminal session. The whole 26-second loop is a **31 KB SVG** — no JavaScript, video or external assets.
+
+```sh
+k7 examples/space-crawl.tape
+```
+
+To use it on your own tape, add `Set SpaceCrawl 26s` and write an `.svg`. Instead of replaying the timeline, k7 projects the **last visible terminal screen** into the distance. Keep the lines you want on screen, use blank rows for pauses, and set the first character’s ANSI color or bold style to tint a row or make it a heading. `Set Title` labels the terminal. Open the SVG in a browser; raster outputs and `--preview` still show the normal recording.
+
 ### [Quickstart](examples/quickstart.tape) — cell-based `Columns` / `Rows` sizing & Catppuccin Mocha
 
-<img src="public/examples/quickstart.gif" width="720" alt="Quickstart example with Set Columns, Set Rows, and Catppuccin Mocha">
+<img src="public/examples/quickstart.svg" width="720" alt="Quickstart example with Set Columns, Set Rows, and Catppuccin Mocha">
 
 ### [Zoom & Captions](examples/zoom-and-caption.tape) — focus pull with subtitle overlay
 
-<img src="public/examples/zoom-and-caption.gif" width="720" alt="Zoom and Caption example">
+<img src="public/examples/zoom-and-caption.svg" width="720" alt="Zoom and Caption example">
 
 ### [3D Tilt & Live Resize](examples/tilt-and-resize.tape) — perspective tilt and live PTY reflow
 
-<img src="public/examples/tilt-and-resize.gif" width="720" alt="3D Tilt and Live Resize example">
+<img src="public/examples/tilt-and-resize.svg" width="720" alt="3D Tilt and Live Resize example">
 
 ### [Scrollback](examples/scrollback.tape) — smooth `ScrollUp` / `ScrollDown` through history
 
-<img src="public/examples/scrollback.gif" width="720" alt="ScrollUp and ScrollDown example">
+<img src="public/examples/scrollback.svg" width="720" alt="ScrollUp and ScrollDown example">
 
 ### [Spotlight, Keystroke HUD & Watermark](examples/spotlight-and-hud.tape) — row dimming, live keycap badges, corner watermark & `.srt` export
 
-<img src="public/examples/spotlight-and-hud.gif" width="720" alt="Row spotlight, keystroke HUD, and watermark example">
+<img src="public/examples/spotlight-and-hud.svg" width="720" alt="Row spotlight, keystroke HUD, and watermark example">
 
-### [AutoZoom, Human Typing & Smooth Cursor](examples/auto-zoom.tape) — automatic cursor follow-zoom, humanized cadence & interpolated cursor glide
+### [AutoZoom, Human Typing & Smooth Cursor](examples/auto-zoom.tape)
 
-<img src="public/examples/auto-zoom.gif" width="720" alt="AutoZoom, HumanTyping, and SmoothCursor example">
+<img src="public/examples/auto-zoom.svg" width="720" alt="The camera follows a long command, holds as the results appear, then eases back out.">
+
+`Set AutoZoom on` follows visible typing without chasing the prompt after Enter. A `Sleep` of at least one second holds the framing for 200 ms, then eases back out over 750 ms. Use `Set SmoothCursor on` for cursor glide and `Set HumanTyping on` for varied keystroke timing.
 
 ### [Glassmorphism & Animated Background](examples/glassmorphism.tape) — frosted translucent window (`WindowOpacity` + `BackdropBlur`) over a drifting wallpaper
 
-<img src="public/examples/glassmorphism.gif" width="720" alt="Glassmorphism and AnimatedBackground example">
+<img src="public/examples/glassmorphism.svg" width="720" alt="Glassmorphism and AnimatedBackground example">
 
 ### [Title Cards, Color Emoji & Ligatures](examples/title-cards.tape) — `TitleCard` / `OutroCard` overlays, RGBA color emoji & OpenType coding ligatures
 
-<img src="public/examples/title-cards.gif" width="720" alt="TitleCard, OutroCard, color emoji, and ligatures example">
+<img src="public/examples/title-cards.svg" width="720" alt="TitleCard, OutroCard, color emoji, and ligatures example">
 
-### [Animated SVG](examples/animated-svg.tape) — pure-vector self-contained `.svg` output (22 KB, zero `ffmpeg`)
+### Choosing an animation engine
+
+For tape and cast rendering, use `--engine` or put `Set Engine svg` in a tape. The flag wins over tape settings and `--set`.
+
+| Engine | Animation outputs | Behavior |
+| --- | --- | --- |
+| `auto` (default) | SVG, GIF, MP4, WebM | Follow extensions. Prefer FFmpeg for GIF unless unavailable or `K7_NATIVE_GIF` is set. |
+| `svg` | Animated SVG | Replace GIF, MP4 and WebM extensions in tape outputs with .svg. Without outputs, write out.svg (or input.svg for input.cast). |
+| `native` | SVG, GIF | Never use FFmpeg. Reject MP4 and WebM. |
+| `ffmpeg` | GIF, MP4, WebM | Require FFmpeg for animation, even if `K7_NATIVE_GIF` is set. |
+
+Explicit `-o` paths are never renamed. Incompatible formats fail before recording. PNGs, transcripts and other non-animation outputs are unchanged.
+
+The header and all animations in this gallery use self-contained SVGs, with no JavaScript or FFmpeg. SVG follows the recording timeline for zoom, tilt, resize, smooth cursors, highlights, captions, keystrokes, watermarks and title cards. For side-by-side SVGs, use `k7 compare a.tape b.tape -o diff.svg`; the shorter recording holds its last frame until both loop.
+
+Use a modern browser for playback. Fonts, emoji and ligatures depend on the viewer. SVG shares the raster renderer’s camera projection and preset wave shapes. Text is projected one row at a time, and device frames, lighting and blur are approximations; custom background images and image watermarks are embedded as PNGs. Use GIF or video when you need the raster renderer’s exact appearance.
+
+### [Animated SVG](examples/animated-svg.tape) — pure-vector self-contained `.svg` output (zero `ffmpeg`)
 
 <img src="public/examples/animated-svg.svg" width="720" alt="Pure-vector animated SVG example">
 
 ### [Side-by-Side Comparison](examples/compare-left.tape) — `k7 compare` dark vs. light themes
 
-<img src="public/examples/compare.gif" width="720" alt="k7 compare side-by-side recording example">
+<img src="public/examples/compare.svg" width="720" alt="k7 compare side-by-side recording example">
 
 ### [Device Mockups](examples/macbook.tape) — `macbook`, `browser`, `ipad`, and `iphone`
 
