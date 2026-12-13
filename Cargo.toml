@@ -18,6 +18,7 @@ path = "src/main.rs"
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
+clap_complete = "4.6"
 fontdb = "0.24.0"
 fontdue = "0.9.5"
 gif = "0.14"

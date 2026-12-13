@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
+mod lsp;
 mod mcp;
 mod studio;
 
@@ -63,6 +64,9 @@ struct Opts {
     /// Apply a Studio edit list when rendering a .k7 recording
     #[arg(long, global = true)]
     edits: Option<PathBuf>,
+    /// Set a shell environment variable on tape recording or capture (repeatable)
+    #[arg(long = "var", global = true, value_name = "NAME=VALUE")]
+    vars: Vec<String>,
     /// Read a declarative visual profile (TOML)
     #[arg(long, global = true)]
     profile: Option<PathBuf>,
@@ -95,6 +99,18 @@ struct Opts {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
+    /// Print shell completions
+    Completions { shell: clap_complete::Shell },
+    /// Serve editor diagnostics and setting completions over stdio
+    Lsp,
+    /// Convert compatible VHS style aliases and print the tape without executing it
+    Migrate { tape: PathBuf },
+    /// Extract a PNG at a playback timestamp (seconds) from a .k7 recording
+    Thumbnail {
+        recording: PathBuf,
+        #[arg(long)]
+        at: f64,
+    },
     /// Execute a tape once and save its timeline and terminal screens (default: TAPE.k7)
     Capture {
         tape: PathBuf,
@@ -330,6 +346,74 @@ fn real_main() -> Result<()> {
         }
     }
     match cli.command {
+        Some(Cmd::Lsp) => lsp::serve(),
+        Some(Cmd::Completions { shell }) => {
+            use clap::CommandFactory;
+            clap_complete::generate(shell, &mut Cli::command(), "k7", &mut std::io::stdout());
+            Ok(())
+        }
+        Some(Cmd::Thumbnail { recording, at }) => {
+            let (rec, mut s) = k7::archive::load(&recording)?;
+            let i = (at * s.framerate as f64 * s.playback_speed as f64).floor() as usize;
+            if !at.is_finite() || at < 0. || i >= rec.frames.len() {
+                bail!("timestamp outside recording")
+            }
+            for pair in &opts.set {
+                let (k, v) = pair.split_once('=').context("expected KEY=VALUE")?;
+                s.apply(k, v)?;
+            }
+            canvas(&mut s, opts);
+            let mut renderer = Renderer::new(&s, recording.parent().unwrap_or(Path::new(".")))?;
+            let out = match opts.output.as_slice() {
+                [] => recording.with_extension("png"),
+                [p] if p.extension().is_some_and(|s| s == "png") => p.clone(),
+                _ => bail!("thumbnail expects one PNG output"),
+            };
+            encode::ensure_parent(&out)?;
+            renderer
+                .render_with_effects(
+                    &rec.snapshots[rec.frames[i] as usize],
+                    true,
+                    &rec.timeline.evaluate(i),
+                )
+                .save_png(out)?;
+            Ok(())
+        }
+        Some(Cmd::Migrate { tape }) => {
+            let text = std::fs::read_to_string(tape)?;
+            let mut parsed = Tape::parse_document(&text)?;
+            let mut lines: Vec<_> = text.split('\n').map(String::from).collect();
+            for (line, cmd) in &mut parsed.commands {
+                let Command::Set(key, value) = cmd else {
+                    continue;
+                };
+                let raw = &mut lines[*line - 1];
+                match key.as_str() {
+                    "MarginFill" => {
+                        *raw = raw.replacen("MarginFill", "Background", 1);
+                        *key = "Background".into();
+                    }
+                    "WindowBar" => {
+                        let mut s = settings::Settings::default();
+                        s.apply(key, value)?;
+                        *raw = raw.replacen("WindowBar", "Frame", 1).replacen(
+                            value.as_str(),
+                            &s.frame,
+                            1,
+                        );
+                        *value = s.frame;
+                        *key = "Frame".into();
+                    }
+                    _ => {}
+                }
+            }
+            let result = lines.join("\n");
+            if Tape::parse_document(&result)?.commands != parsed.commands {
+                bail!("cannot safely rewrite multiline settings")
+            }
+            print!("{result}");
+            Ok(())
+        }
         Some(Cmd::Mcp { recording }) => mcp::serve(recording.as_deref()),
         Some(Cmd::Init) => {
             use std::io::Write;
@@ -530,7 +614,7 @@ fn real_main() -> Result<()> {
             if out == tape {
                 bail!("refusing to overwrite the input");
             }
-            let (tape, base) = load(&tape)?;
+            let (tape, base) = load_recording(&tape, opts)?;
             let mut s = build_settings(&tape, &opts.set, &base)?;
             s.auto_zoom |= smart;
             let mut renderer = Renderer::new(&s, &base)?;
@@ -873,12 +957,31 @@ fn subcommand_first(mut args: Vec<String>) -> Vec<String> {
                 | "--format"
                 | "--profile"
                 | "--edits"
+                | "--var"
         ) {
             i += 1;
         }
         i += 1;
     }
     args
+}
+
+fn load_recording(path: &Path, opts: &Opts) -> Result<(Tape, PathBuf)> {
+    let (mut tape, base) = load(path)?;
+    for pair in &opts.vars {
+        let (name, value) = pair.split_once('=').context("--var expects NAME=VALUE")?;
+        if name.is_empty()
+            || !name
+                .bytes()
+                .enumerate()
+                .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit()))
+        {
+            bail!("invalid variable name {name}")
+        }
+        tape.commands
+            .push((0, Command::Env(name.into(), value.into())));
+    }
+    Ok((tape, base))
 }
 
 fn load(path: &Path) -> Result<(Tape, PathBuf)> {
@@ -1142,7 +1245,7 @@ fn record(path: &Path, opts: &Opts, log: &dyn Fn(&str)) -> Result<()> {
     if is_cast(path) || path.extension().is_some_and(|x| x == "k7") {
         return record_cast(path, opts, log);
     }
-    let (tape, base) = load(path)?;
+    let (tape, base) = load_recording(path, opts)?;
     let mut settings = build_settings(&tape, &opts.set, &base)?;
     if opts.optimize {
         settings.optimize = true;

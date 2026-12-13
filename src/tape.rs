@@ -249,7 +249,16 @@ impl Tape {
         Self::parse_with_base(src, Path::new("."), 0)
     }
 
+    /// In-memory editor diagnostics must never open Source paths.
+    pub fn parse_document(src: &str) -> Result<Self> {
+        Self::parse_inner(src, Path::new("."), 0, false)
+    }
+
     fn parse_with_base(src: &str, base: &Path, depth: usize) -> Result<Self> {
+        Self::parse_inner(src, base, depth, true)
+    }
+
+    fn parse_inner(src: &str, base: &Path, depth: usize, follow_sources: bool) -> Result<Self> {
         if depth > 8 {
             bail!("Source nesting too deep");
         }
@@ -267,7 +276,7 @@ impl Tape {
             let line = p.line;
             let word = p.word();
             let parsed = p
-                .command(&word, base, depth)
+                .command(&word, base, depth, follow_sources)
                 .map_err(|e| anyhow!("line {line}: {e}"))?;
             for cmd in parsed {
                 commands.push((line, cmd));
@@ -431,7 +440,13 @@ impl Parser {
         Ok(out)
     }
 
-    fn command(&mut self, word: &str, base: &Path, depth: usize) -> Result<Vec<Command>> {
+    fn command(
+        &mut self,
+        word: &str,
+        base: &Path,
+        depth: usize,
+        follow_sources: bool,
+    ) -> Result<Vec<Command>> {
         let (head, speed) = match word.split_once('@') {
             Some((h, s)) => (h, Some(parse_duration(s)?)),
             None => (word, None),
@@ -558,6 +573,9 @@ impl Parser {
             }
             "Source" => {
                 let path = base.join(self.value()?);
+                if !follow_sources {
+                    return Ok(Vec::new());
+                }
                 let src = std::fs::read_to_string(&path)
                     .with_context(|| format!("reading {}", path.display()))?;
                 let tape = Tape::parse_with_base(&src, path.parent().unwrap_or(base), depth + 1)?;
@@ -651,7 +669,7 @@ pub fn parse_duration(s: &str) -> Result<Duration> {
     if v < 0.0 {
         bail!("negative duration `{s}`");
     }
-    Ok(Duration::from_secs_f64(v * mul))
+    Duration::try_from_secs_f64(v * mul).map_err(|_| anyhow!("invalid duration `{s}`"))
 }
 
 #[cfg(test)]

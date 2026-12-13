@@ -147,6 +147,14 @@ Scrub to a frame, split, trim either edge (inclusive), or delete the selected cl
 
 `k7 render demo.k7 -o demo.mp4 --set MaxBytes=2000000` tries up to four quality levels for software MP4/WebM. Optimized GIF and hardware MP4 get one attempt. Over-budget exports fail without replacing the destination. For compatible FFmpeg builds and devices, select `--set VideoEncoder=h264_videotoolbox`, `h264_nvenc` or `h264_qsv` for MP4. Default: `libx264`.
 
+### Editor support, migration, thumbnails and benchmarks
+
+Generate completion scripts with `k7 completions bash` (also zsh, fish, PowerShell and Elvish). `k7 migrate old.tape > new.tape` rewrites VHS WindowBar and MarginFill settings in the top-level file. Validate the result before running. `k7 capture demo.tape --var PROJECT=demo` sets a child shell variable; reference `$PROJECT` in shell commands. Avoid secrets on command lines. `k7 thumbnail demo.k7 --at 1.5 -o cover.png` renders a still at 1.5 seconds.
+
+Use `k7 lsp` as a stdio language server for .tape files. It checks syntax and settings on full-document changes, skips external sources and offers setting completions. For VS Code, run `npm ci --prefix editors/vscode` with k7 on PATH, then `code --extensionDevelopmentPath="$PWD/editors/vscode" examples/quickstart.tape` in a trusted workspace.
+
+Compare end-to-end Docker GIF rendering with `docker build -t k7:roadmap .`, `docker pull ghcr.io/charmbracelet/vhs:latest` and `python3 benchmarks/compare.py --runs 5` on Linux/macOS. Pass pinned images via `--vhs` and `--k7`. The script runs the same public tape offline, discards one warm-up, and reports image IDs, elapsed time including container startup and file sizes. Renderers differ visually; this is not a quality comparison.
+
 ## Options
 
 ```bash

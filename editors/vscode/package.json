@@ -1,0 +1,35 @@
+{
+  "name": "k7-tape",
+  "displayName": "k7 Tape",
+  "description": "Diagnostics and setting completions for terminal recordings.",
+  "publisher": "cesarferreira",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:k7-tape"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "k7-tape",
+        "aliases": [
+          "k7 Tape"
+        ],
+        "extensions": [
+          ".tape"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  }
+}
