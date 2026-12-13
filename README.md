@@ -131,7 +131,7 @@ After capture, run `k7 studio --web demo.k7 -o studio.html`. Open the standalone
 
 ### Read-only MCP tools
 
-Configure a stdio client to start `k7 mcp` to list themes and presets and preview styles as PNG. `k7 mcp demo.k7` additionally grants access to inspect and export that recording as SVG text. Only select recordings you want to share with the client. Tools cannot run tapes or select arbitrary files.
+Configure a stdio client to start `k7 mcp` to list themes and presets and preview styles as PNG. `k7 mcp demo.k7` additionally grants access to inspect and export that recording as SVG text. Only select recordings you want to share with the client. Clients can check inline text with `validate_tape` (no `Source` resolution). **`k7 mcp --trusted-tape demo.tape` executes the tape and includes once at startup**, ignoring `Output` and rejecting `Screenshot`. `render_tape` returns that cached SVG. Clients cannot supply commands to execute or select files.
 
 ### Visual profiles, parallel batch export and benchmarking
 
@@ -151,7 +151,7 @@ Scrub to a frame, split, trim either edge (inclusive), or delete the selected cl
 
 Generate completion scripts with `k7 completions bash` (also zsh, fish, PowerShell and Elvish). `k7 migrate old.tape > new.tape` rewrites VHS WindowBar and MarginFill settings in the top-level file. Validate the result before running. `k7 capture demo.tape --var PROJECT=demo` sets a child shell variable; reference `$PROJECT` in shell commands. Avoid secrets on command lines. `k7 thumbnail demo.k7 --at 1.5 -o cover.png` renders a still at 1.5 seconds.
 
-Use `k7 lsp` as a stdio language server for .tape files. It checks syntax and settings on full-document changes, skips external sources and offers setting completions. For VS Code, run `npm ci --prefix editors/vscode` with k7 on PATH, then `code --extensionDevelopmentPath="$PWD/editors/vscode" examples/quickstart.tape` in a trusted workspace.
+Use `k7 lsp` as a stdio language server for .tape files. It checks syntax and settings on full-document changes, skips external sources and offers setting completions. For VS Code, run `npm ci --prefix editors/vscode` with k7 on PATH, then `code --extensionDevelopmentPath="$PWD/editors/vscode" examples/quickstart.tape` in a trusted workspace. The extension highlights tape syntax. Use **k7: Run Trusted Tape and Preview** on a saved tape for an animated SVG beside the editor. Each run requires confirmation because tapes execute shell commands.
 
 Compare end-to-end Docker GIF rendering with `docker build -t k7:roadmap .`, `docker pull ghcr.io/charmbracelet/vhs:latest` and `python3 benchmarks/compare.py --runs 5` on Linux/macOS. Pass pinned images via `--vhs` and `--k7`. The script runs the same public tape offline, discards one warm-up, and reports image IDs, elapsed time including container startup and file sizes. Renderers differ visually; this is not a quality comparison.
 

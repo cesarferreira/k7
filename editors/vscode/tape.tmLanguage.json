@@ -1,0 +1,32 @@
+{
+  "scopeName": "source.k7",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.k7",
+      "match": "^\\s*#.*$"
+    },
+    {
+      "name": "keyword.control.k7",
+      "match": "^\\s*[A-Za-z]\\w*"
+    },
+    {
+      "name": "string.quoted.double.k7",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "match": "\\\\.",
+          "name": "constant.character.escape.k7"
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.other.k7",
+      "match": "`[^`]*`|'[^']*'"
+    },
+    {
+      "name": "constant.numeric.k7",
+      "match": "\\b[0-9]+(?:\\.[0-9]+)?(?:ms|s|px)?\\b"
+    }
+  ]
+}

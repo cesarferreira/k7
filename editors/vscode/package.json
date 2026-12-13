@@ -17,6 +17,8 @@
     }
   },
   "contributes": {
+    "commands": [{ "command": "k7.preview", "title": "k7: Run Trusted Tape and Preview" }],
+    "grammars": [{ "language": "k7-tape", "scopeName": "source.k7", "path": "./tape.tmLanguage.json" }],
     "languages": [
       {
         "id": "k7-tape",

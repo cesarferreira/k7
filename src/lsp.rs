@@ -7,7 +7,7 @@ use k7::{
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
 
-fn diagnostics(text: &str) -> Vec<Value> {
+pub(super) fn diagnostics(text: &str) -> Vec<Value> {
     let check = || -> Result<()> {
         let mut settings = Settings::default();
         for (line, cmd) in Tape::parse_document(text)?.commands {

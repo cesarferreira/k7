@@ -149,7 +149,12 @@ enum Cmd {
     /// Report available shell, video encoder and default font
     Doctor,
     /// Serve read-only MCP tools over stdio; optionally expose one recording
-    Mcp { recording: Option<PathBuf> },
+    Mcp {
+        recording: Option<PathBuf>,
+        /// Execute this trusted tape once at startup and share its SVG
+        #[arg(long)]
+        trusted_tape: Option<PathBuf>,
+    },
     /// Report version and capabilities or inspect a .k7 recording
     Inspect { recording: Option<PathBuf> },
     /// Show parsed commands without executing them (may reveal private inputs)
@@ -424,7 +429,10 @@ fn real_main() -> Result<()> {
             print!("{result}");
             Ok(())
         }
-        Some(Cmd::Mcp { recording }) => mcp::serve(recording.as_deref()),
+        Some(Cmd::Mcp {
+            recording,
+            trusted_tape,
+        }) => mcp::serve(recording.as_deref(), trusted_tape.as_deref()),
         Some(Cmd::Init) => {
             use std::io::Write;
             let mut file = std::fs::File::create_new("k7.toml")?;
