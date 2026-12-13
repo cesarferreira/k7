@@ -150,20 +150,19 @@ fn ffmpeg(
                 "-vf",
                 "scale=trunc(iw/2)*2:trunc(ih/2)*2",
                 "-c:v",
-                "libx264",
+                &s.video_encoder,
                 "-pix_fmt",
                 "yuv420p",
-            ])
-            .args([
-                "-crf",
-                "18",
-                "-preset",
-                "medium",
-                "-movflags",
-                "+faststart",
-                "-r",
-            ])
-            .arg(s.framerate.to_string());
+            ]);
+            if s.video_encoder == "libx264" {
+                cmd.arg("-crf")
+                    .arg(s.crf.unwrap_or(18).to_string())
+                    .args(["-preset", "medium"]);
+            } else {
+                cmd.args(["-b:v", "6M"]);
+            }
+            cmd.args(["-movflags", "+faststart", "-r"])
+                .arg(s.framerate.to_string());
             if has_audio {
                 cmd.args(["-c:a", "aac", "-b:a", "128k", "-shortest"]);
             }
@@ -175,7 +174,7 @@ fn ffmpeg(
                 "-pix_fmt",
                 "yuv420p",
                 "-crf",
-                "30",
+                &s.crf.unwrap_or(30).to_string(),
                 "-b:v",
                 "0",
             ])
@@ -275,6 +274,59 @@ pub fn write_outputs(
     log: &dyn Fn(&str),
 ) -> Result<()> {
     validate_outputs(outputs, s.engine)?;
+    if let Some(limit) = s.max_bytes {
+        let [out] = outputs else {
+            bail!("MaxBytes expects a single GIF, MP4 or WebM output")
+        };
+        let mut trial = s.clone();
+        trial.max_bytes = None;
+        let qualities: &[Option<u8>] = match kind_of(out)? {
+            Kind::Gif => {
+                trial.optimize = true;
+                &[None]
+            }
+            Kind::Mp4 if s.video_encoder == "libx264" => &[None, Some(26), Some(34), Some(42)],
+            Kind::Mp4 => &[None],
+            Kind::Webm => &[None, Some(38), Some(46), Some(54)],
+            _ => bail!("MaxBytes expects a single GIF, MP4 or WebM output"),
+        };
+        ensure_parent(out)?;
+        // Stage beside the destination so a failed budget never replaces an existing file.
+        let dir = out.with_file_name(format!(
+            ".k7-budget-{}-{}",
+            std::process::id(),
+            out.file_name().unwrap().to_string_lossy()
+        ));
+        std::fs::create_dir(&dir)?;
+        let tmp = dir.join(out.file_name().unwrap());
+        let result = (|| -> Result<()> {
+            let mut bytes = 0;
+            for &quality in qualities {
+                trial.crf = quality;
+                write_outputs(
+                    rec,
+                    renderer,
+                    std::slice::from_ref(&tmp),
+                    &trial,
+                    base_dir,
+                    &|_| {},
+                )?;
+                bytes = std::fs::metadata(&tmp)?.len();
+                if bytes <= limit.get() {
+                    std::fs::rename(&tmp, out)?;
+                    log(&format!("wrote {} ({bytes} bytes)", out.display()));
+                    return Ok(());
+                }
+                log(&format!("{bytes} bytes exceeds budget of {limit}"));
+            }
+            bail!(
+                "last encode was {bytes} bytes, over MaxBytes={limit}; reduce resolution or duration"
+            )
+        })();
+        let _ = std::fs::remove_file(tmp);
+        let _ = std::fs::remove_dir(dir);
+        return result;
+    }
     let order = frame_order(rec, s);
     let (w, h) = (renderer.layout.width, renderer.layout.height);
 

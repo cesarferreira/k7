@@ -58,6 +58,66 @@ pub fn pace(rec: &mut Recording, max_idle: usize) {
     }
 }
 
+/// Highlight newly visible result lines, without repeatedly stopping as they scroll.
+pub fn smart(rec: &mut Recording, fps: u32) -> Result<()> {
+    pace(rec, fps as usize);
+    let status = regex::Regex::new(
+        r"(?i)^\s*(?:error|failed|failure|panic|success|passed|finished|test result)\b",
+    )?;
+    let mut frames = Vec::new();
+    let mut boundaries = vec![0];
+    let mut cues = Vec::new();
+    let mut previous = None;
+    let mut last_status = String::new();
+    let mut burst = 0usize;
+    let mut next_cue = 0;
+    let hold = fps as usize;
+    for (i, &idx) in rec.frames.iter().enumerate() {
+        let mut copies = 1;
+        let typing = rec
+            .keystroke_frames
+            .binary_search_by_key(&i, |k| k.0)
+            .is_ok();
+        if previous != Some(idx) && !typing {
+            burst += 1;
+            let screen = &rec.snapshots[idx as usize];
+            let result = screen
+                .rows(0, screen.size().1.get())
+                .enumerate()
+                .filter(|(_, line)| status.is_match(line))
+                .last();
+            if let Some((row, line)) = result
+                && line != last_status
+                && frames.len() >= next_cue
+            {
+                cues.push((frames.len(), row as u16));
+                last_status = line;
+                copies = hold;
+                next_cue = frames.len() + 2 * hold;
+            } else if burst > 4
+                && !burst.is_multiple_of(3)
+                && rec.frames.get(i + 1).is_some_and(|&next| next != idx)
+            {
+                copies = 0;
+            }
+        } else {
+            burst = 0;
+        }
+        previous = Some(idx);
+        frames.extend(std::iter::repeat_n(idx, copies));
+        boundaries.push(frames.len());
+    }
+    rec.frames = frames;
+    rec.timeline.retime(&boundaries);
+    for (i, _) in &mut rec.keystroke_frames {
+        *i = boundaries[(*i).min(boundaries.len() - 1)];
+    }
+    for (start, row) in cues {
+        rec.timeline.insert_focus(start, hold, row);
+    }
+    Ok(())
+}
+
 pub fn sensitive(custom: &[String]) -> Result<regex::Regex> {
     let mut patterns = vec![
         r"(?ix:

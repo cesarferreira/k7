@@ -3,7 +3,7 @@ use crate::effects::{
 };
 use crate::tape::parse_duration;
 use crate::theme::{Rgba, Theme};
-use anyhow::{Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use std::time::Duration;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -93,6 +93,9 @@ pub struct Settings {
     pub watermark_opacity: f32,
     pub sound: Option<String>,
     pub optimize: bool,
+    pub max_bytes: Option<std::num::NonZeroU64>,
+    pub video_encoder: String,
+    pub crf: Option<u8>,
     pub window_opacity: f32,
     pub backdrop_blur: f32,
     pub animated_background: bool,
@@ -153,6 +156,9 @@ impl Default for Settings {
             watermark_opacity: 0.65,
             sound: None,
             optimize: false,
+            max_bytes: None,
+            video_encoder: "libx264".into(),
+            crf: None,
             window_opacity: 1.0,
             backdrop_blur: 0.0,
             animated_background: false,
@@ -286,6 +292,14 @@ pub const KEYS: &[(&str, &str)] = &[
     (
         "Sound",
         "typing audio for MP4/WebM: mechanical | thock | soft | /path/to/click.wav",
+    ),
+    (
+        "MaxBytes",
+        "maximum encoded file size in bytes (one GIF, MP4 or WebM)",
+    ),
+    (
+        "VideoEncoder",
+        "MP4: libx264 (default), h264_nvenc, h264_videotoolbox or h264_qsv",
     ),
     (
         "Optimize",
@@ -492,6 +506,15 @@ impl Settings {
                     Some(v.into())
                 };
             }
+            "MaxBytes" => {
+                self.max_bytes = Some(v.parse().context("MaxBytes expects a positive integer")?)
+            }
+            "VideoEncoder" => match v {
+                "libx264" | "h264_nvenc" | "h264_videotoolbox" | "h264_qsv" => {
+                    self.video_encoder = v.to_owned()
+                }
+                _ => bail!("unsupported VideoEncoder: {v}"),
+            },
             "Optimize" => self.optimize = parse_bool(key, v)?,
             "WindowOpacity" => {
                 let op: f32 = num(key, v)?;

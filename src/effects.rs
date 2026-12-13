@@ -567,11 +567,11 @@ impl Timeline {
             cards
         );
         for track in [&mut self.cursor_positions, &mut self.auto_pan] {
-            let mut i = 0;
-            track.retain(|_| {
-                i += 1;
-                map(i) != map(i - 1)
-            });
+            *track = track
+                .iter()
+                .enumerate()
+                .flat_map(|(i, &p)| std::iter::repeat_n(p, map(i + 1) - map(i)))
+                .collect();
         }
     }
 
@@ -661,6 +661,36 @@ impl Timeline {
             lerp(last.from.0, last.to.0, t),
             lerp(last.from.1, last.to.1, t),
         )
+    }
+
+    pub(crate) fn insert_focus(&mut self, start: usize, hold: usize, row: u16) {
+        let end = start + hold;
+        let original = self
+            .zoom_tweens
+            .iter()
+            .rev()
+            .find(|tw| tw.start_frame <= start)
+            .map_or(self.zoom_initial, |tw| tw.to);
+        let target = ZoomSpec {
+            scale: 1.45,
+            focus: ZoomFocus::Row(row),
+        };
+        let duration = hold / 5;
+        self.zoom_tweens
+            .retain(|tw| tw.start_frame < start || tw.start_frame >= end);
+        for (frame, from, to) in [
+            (start, original, target),
+            (end - duration, target, original),
+        ] {
+            self.zoom_tweens.push(Tween {
+                start_frame: frame,
+                end_frame: frame + duration,
+                from,
+                to,
+                easing: Easing::Linear,
+            });
+        }
+        self.zoom_tweens.sort_by_key(|tw| tw.start_frame);
     }
 
     pub fn push_zoom(

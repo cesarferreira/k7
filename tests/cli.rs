@@ -101,6 +101,53 @@ fn adaptive_docs_run_once() {
 }
 
 #[test]
+fn smart_capture_focuses_on_results_and_preserves_output_over_budget() {
+    let dir = tmp("smart");
+    std::fs::write(
+        dir.join("smart.tape"),
+        r#"Set Framerate 10
+Set Columns 30
+Set Rows 5
+Type "sleep 0.2; echo SUCCESS"
+Enter
+Wait
+Sleep 500ms
+"#,
+    )
+    .unwrap();
+    let run = |args: &[&str]| bin().current_dir(&dir).args(args).output().unwrap();
+    let out = run(&["capture", "smart.tape", "--smart"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let (rec, _) = k7::archive::load(&dir.join("smart.k7")).unwrap();
+    assert!((0..rec.frames.len()).any(|i| matches!(
+        rec.timeline.evaluate(i).zoom_focus_to,
+        k7::effects::ZoomFocus::Row(_)
+    )));
+    std::fs::write(dir.join("out.gif"), b"previous").unwrap();
+    let out = run(&[
+        "render",
+        "smart.k7",
+        "--engine",
+        "native",
+        "--set",
+        "MaxBytes=1",
+        "-o",
+        "out.gif",
+    ]);
+    assert!(!out.status.success());
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("over MaxBytes"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(std::fs::read(dir.join("out.gif")).unwrap(), b"previous");
+}
+
+#[test]
 fn studio_edits_cut_and_retime_captions() {
     let dir = tmp("studio");
     std::fs::write(

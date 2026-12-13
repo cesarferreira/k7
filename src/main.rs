@@ -98,6 +98,9 @@ enum Cmd {
     /// Execute a tape once and save its timeline and terminal screens (default: TAPE.k7)
     Capture {
         tape: PathBuf,
+        /// Follow typing, shorten idle/scrolling output and hold on errors or successes
+        #[arg(long)]
+        smart: bool,
         /// Cap unchanged holds (milliseconds, before playback speed)
         #[arg(long)]
         max_idle: Option<std::num::NonZeroU32>,
@@ -514,6 +517,7 @@ fn real_main() -> Result<()> {
         }
         Some(Cmd::Capture {
             tape,
+            smart,
             max_idle,
             redact,
             mask,
@@ -527,7 +531,8 @@ fn real_main() -> Result<()> {
                 bail!("refusing to overwrite the input");
             }
             let (tape, base) = load(&tape)?;
-            let s = build_settings(&tape, &opts.set, &base)?;
+            let mut s = build_settings(&tape, &opts.set, &base)?;
+            s.auto_zoom |= smart;
             let mut renderer = Renderer::new(&s, &base)?;
             let pattern = (redact || !mask.is_empty())
                 .then(|| k7::archive::sensitive(&mask))
@@ -543,6 +548,9 @@ fn real_main() -> Result<()> {
             let mut rec = runner::run(&tape, &s, &mut renderer, &log)?;
             if let Some(pattern) = pattern {
                 k7::archive::redact(&mut rec, &pattern);
+            }
+            if smart {
+                k7::archive::smart(&mut rec, s.framerate)?;
             }
             if let Some(ms) = max_idle {
                 k7::archive::pace(

@@ -141,6 +141,12 @@ Configure a stdio client to start `k7 mcp` to list themes and presets and previe
 
 Scrub to a frame, split, trim either edge (inclusive), or delete the selected clip. Set a zoom and click the preview to center it. **Save edits** downloads a non-destructive decision list; run `k7 render demo.k7 --edits edit.json -o final.mp4` with the same capture. A zoom above 1× replaces the camera track with cuts; entering a caption replaces the caption track. The preview overlays edits on the original SVG, so use the CLI for an accurate final render. Original SVG includes even deleted footage. The tape editor opens and saves text locally without executing commands.
 
+### Smart capture and export limits
+
+`k7 capture demo.tape --smart` follows typing, caps static holds at one second, samples fast scrolling bursts and briefly zooms in on English result lines like `error:` or `Finished`. Use manual controls instead for precise timing. `--max-idle` applies last.
+
+`k7 render demo.k7 -o demo.mp4 --set MaxBytes=2000000` tries up to four quality levels for software MP4/WebM. Optimized GIF and hardware MP4 get one attempt. Over-budget exports fail without replacing the destination. For compatible FFmpeg builds and devices, select `--set VideoEncoder=h264_videotoolbox`, `h264_nvenc` or `h264_qsv` for MP4. Default: `libx264`.
+
 ## Options
 
 ```bash
