@@ -2,6 +2,8 @@
 //! Produces crisp, Retina-sharp, zero-JavaScript animated SVGs suitable for
 //! GitHub READMEs and documentation sites.
 
+mod crawl;
+
 use crate::effects::{CardState, CornerPosition, FrameEffects};
 use crate::encode::frame_order;
 use crate::frame::{Buttons, Side};
@@ -44,6 +46,14 @@ fn hex(c: Rgba) -> String {
 
 /// Render a recording with the same timeline and playback order as video export.
 pub fn render_svg(rec: &Recording, renderer: &Renderer, s: &Settings) -> String {
+    if let Some(duration) = s.space_crawl
+        && let Some(screen) = rec
+            .frames
+            .last()
+            .and_then(|&i| rec.snapshots.get(i as usize))
+    {
+        return crawl::render(screen, renderer, s, duration);
+    }
     let fps = (s.framerate as f64 * s.playback_speed as f64).max(1.0);
     scene(rec, renderer, s, "k7", rec.frames.len().max(1) as f64 / fps)
 }
@@ -876,6 +886,42 @@ mod tests {
     use crate::effects::Timeline;
     use std::num::NonZeroU16;
     use std::path::Path;
+
+    #[test]
+    fn space_crawl_projects_only_the_final_screen() {
+        let mut s = Settings::default();
+        assert!(s.apply("SpaceCrawl", "0s").is_err());
+        s.apply("SpaceCrawl", "12s").unwrap();
+        s.apply("PlaybackSpeed", "2").unwrap();
+        s.apply("Title", "flight <07>").unwrap();
+        let renderer = Renderer::new(&s, Path::new(".")).unwrap();
+        let mut parser =
+            vt100::Parser::new(NonZeroU16::new(8).unwrap(), NonZeroU16::new(40).unwrap(), 0);
+        parser.process(b"old frame");
+        let previous = parser.screen().clone();
+        parser.process(b"\x1b[2J\x1b[H\x1b[1;38;2;1;2;3mA & B\r\n\r\n\x1b[0m<end>");
+        let rec = Recording {
+            snapshots: vec![previous, parser.screen().clone()],
+            frames: vec![0, 1],
+            timeline: Timeline::new(
+                10,
+                Default::default(),
+                Default::default(),
+                (480., 240.),
+                None,
+                Default::default(),
+            ),
+            keystroke_frames: vec![],
+        };
+        let svg = render_svg(&rec, &renderer, &s);
+        assert!(!svg.contains("old frame"));
+        assert!(svg.contains("flight &lt;07&gt;"));
+        assert!(svg.contains(r##"fill="#010203" font-size="85.00" aria-label="A &amp; B""##));
+        assert!(svg.contains("&lt;end&gt;"));
+        assert_eq!(svg.matches("animation:flight 6s").count(), 2);
+        assert!(svg.contains("matrix(1 0 -"));
+        assert_eq!(svg, render_svg(&rec, &renderer, &s));
+    }
 
     #[test]
     fn renders_animated_svg_with_escaped_content() {

@@ -71,6 +71,7 @@ Sleep 2s
 - **Frames:** `none` `minimal` `macos` `macos-seamless` `macos-light` `rings` `windows` `gnome`. For a custom frame, run `k7 frames macos > my.toml`, edit the colours, bar height and buttons, then `Set Frame "my.toml"` (resolved relative to the tape).
 - **Backgrounds:** a preset (`k7 backgrounds`), `"#1e1e2e"`, a gradient `"#ff0080 #7928ca"`, or an image path (cover-fit).
 - **Device:** `macbook`, `ipad`, `iphone`, or `browser`. Without a `Background` it defaults to `sonoma`. `Set Backdrop` colours the area around the device.
+- **3D crawl:** `Set SpaceCrawl 26s` with `Output story.svg` projects the final visible terminal screen into space instead of playing the timeline. See `examples/space-crawl.tape`. Inspect the SVG in a browser, not `--preview`.
 - **Workflows:** `k7 watch demo.tape` re-records on save, `k7 studio [demo.tape|session.cast]` opens an interactive timeline scrubber & keyframe editor (or live style picker with no file), `k7 check demo.tape` verifies committed outputs in CI, `k7 compare a.tape b.tape -o out.svg` composes two tapes side by side without FFmpeg, and `.svg` / `.cast` outputs + `.cast` inputs are supported natively.
 - Pair `macos-light` or `paper` with a light theme such as `GitHub Light` or `Catppuccin Latte`.
 - `--set Key=Value` on the command line overrides the tape, which is handy for one tape rendered in several looks. `-o file` replaces the tape's outputs.

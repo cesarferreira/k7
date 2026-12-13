@@ -57,6 +57,7 @@ header:
 
 # Re-generate all README animations and screenshots from examples/*.tape
 gifs: install
+	k7 examples/space-crawl.tape
 	k7 examples/quickstart.tape
 	k7 examples/zoom-and-caption.tape
 	k7 examples/tilt-and-resize.tape

@@ -96,6 +96,7 @@ pub struct Settings {
     pub window_opacity: f32,
     pub backdrop_blur: f32,
     pub animated_background: bool,
+    pub space_crawl: Option<Duration>,
     pub human_typing: bool,
     pub smooth_cursor: bool,
     pub auto_zoom: bool,
@@ -155,6 +156,7 @@ impl Default for Settings {
             window_opacity: 1.0,
             backdrop_blur: 0.0,
             animated_background: false,
+            space_crawl: None,
             human_typing: false,
             smooth_cursor: false,
             auto_zoom: false,
@@ -203,6 +205,10 @@ pub const KEYS: &[(&str, &str)] = &[
         "built-in frame name or path to a frame .toml (default none)",
     ),
     ("Title", "window title text"),
+    (
+        "SpaceCrawl",
+        "SVG: project final terminal rows into space over a loop duration (e.g. 24s)",
+    ),
     (
         "Background",
         "preset name, #hex, \"#a #b\" gradient, or image path",
@@ -423,6 +429,13 @@ impl Settings {
             "Transition" => self.transition = parse_duration(v)?,
             "Zoom" => self.zoom = ZoomSpec::parse(v)?,
             "Tilt" => self.tilt = TiltAngles::parse(v)?,
+            "SpaceCrawl" => {
+                let duration = parse_duration(v)?;
+                if duration.is_zero() {
+                    bail!("SpaceCrawl needs a positive loop duration");
+                }
+                self.space_crawl = Some(duration);
+            }
             "Caption" => {
                 self.caption = if v.is_empty() { None } else { Some(v.into()) };
             }

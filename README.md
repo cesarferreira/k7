@@ -17,7 +17,7 @@
 
 ---
 
-`k7` (say it in French: *ka-sept*, cassette) is a Rust take on [charmbracelet/vhs](https://github.com/charmbracelet/vhs). It reads the same `.tape` language, but renders natively, with no browser and no ttyd: a real shell runs in a PTY, a VT emulator tracks the screen, and frames are rasterized in Rust. It adds window frames, wallpapers, MacBook/iPad/iPhone/Browser mockups, compositor effects (zoom, 3D tilt, spotlight, keystroke HUD, watermarks), procedural typing audio, SRT/VTT/chapters export, side-by-side comparison, watch mode, and an interactive studio.
+`k7` (say it in French: *ka-sept*, cassette) is a Rust take on [charmbracelet/vhs](https://github.com/charmbracelet/vhs). It reads the same `.tape` language, but renders natively, with no browser and no ttyd: a real shell runs in a PTY, a VT emulator tracks the screen, and Rust renders the recording as animated vectors or raster frames. It adds window frames, wallpapers, MacBook/iPad/iPhone/Browser mockups, compositor effects (zoom, 3D tilt, spotlight, keystroke HUD, watermarks), procedural typing audio, SRT/VTT/chapters export, side-by-side comparison, watch mode, and an interactive studio.
 
 ## Install
 
@@ -131,6 +131,18 @@ Tape playback with `--preview` reports elapsed time while recording and shows th
 ## Examples
 
 Every example below is a self-contained `.tape` in [`examples/`](examples/) — click any title to view the tape or re-record it with `k7 examples/<name>.tape`.
+
+### [The Last Uplink](examples/space-crawl.tape) — a 3D terminal crawl
+
+<img src="public/examples/space-crawl.svg" width="900" alt="The Last Uplink: cyan terminal commands and gold mission logs recede toward a blue planetary sunrise under a ringed moon.">
+
+A dead star sends a recording of tomorrow’s terminal session. The whole 26-second loop is a **31 KB SVG** — no JavaScript, video or external assets.
+
+```sh
+k7 examples/space-crawl.tape
+```
+
+To use it on your own tape, add `Set SpaceCrawl 26s` and write an `.svg`. Instead of replaying the timeline, k7 projects the **last visible terminal screen** into the distance. Keep the lines you want on screen, use blank rows for pauses, and set the first character’s ANSI color or bold style to tint a row or make it a heading. `Set Title` labels the terminal. Open the SVG in a browser; raster outputs and `--preview` still show the normal recording.
 
 ### [Quickstart](examples/quickstart.tape) — cell-based `Columns` / `Rows` sizing & Catppuccin Mocha
 
