@@ -155,6 +155,12 @@ Use `k7 lsp` as a stdio language server for .tape files. It checks syntax and se
 
 Compare end-to-end Docker GIF rendering with `docker build -t k7:roadmap .`, `docker pull ghcr.io/charmbracelet/vhs:latest` and `python3 benchmarks/compare.py --runs 5` on Linux/macOS. Pass pinned images via `--vhs` and `--k7`. The script runs the same public tape offline, discards one warm-up, and reports image IDs, elapsed time including container startup and file sizes. Renderers differ visually; this is not a quality comparison.
 
+### Community profile gallery and optional GHCR builds
+
+Run `k7 gallery --community profiles -o index.html` to build a standalone site with downloadable styles. Expand **Compare themes** to customize two browser-rendered mockups and save a PNG without running shell commands. Try `k7 preview --profile profiles/lagoon.toml`. To contribute, add a flat TOML file named with letters, digits or hyphens (≤8 KiB). Use exact built-in Theme, Frame and Background names, Margin (0–120), and FontFamily (JetBrains Mono, Fira Code or DejaVu Sans Mono). The Docker image includes all three fonts. Community profiles cannot specify assets or commands. For your own branding, add Watermark, WatermarkPosition and WatermarkOpacity in a private `--profile`.
+
+The manual **Build gallery and container** workflow uploads the static site as a workflow artifact. Only selecting **publish_image** on main pushes `ghcr.io/<owner>/k7:sha-<commit>`. No site deployment is configured.
+
 ## Options
 
 ```bash
@@ -366,7 +372,7 @@ Set Background "sonoma"
 ## Backgrounds and devices
 
 ```tape
-# Built-in presets (`k7 backgrounds` lists all 18 with color swatches)
+# Built-in presets (`k7 backgrounds` lists all 21 with color swatches)
 Set Background "sonoma"
 # Solid hex color
 Set Background "#1e1e2e"

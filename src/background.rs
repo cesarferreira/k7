@@ -50,6 +50,40 @@ pub const PRESETS: &[Preset] = &[
         ],
     },
     Preset {
+        name: "tidepool",
+        about: "Lagoon blue with sunlit turquoise ripples",
+        base: ["#063456", "#051c39"],
+        waves: &[
+            ("#107284", 0.27, 0.08, 1.1, 0.4, -0.2),
+            ("#18ada6", 0.49, 0.1, 1.4, 1.8, 0.12),
+            ("#83dac5", 0.77, 0.06, 1.8, 1.1, 0.2),
+        ],
+        glows: &[("#ffe59e77", 0.82, 0.9, 0.5)],
+    },
+    Preset {
+        name: "ember",
+        about: "Burnt orange and rose against deep plum",
+        base: ["#1a112f", "#862334"],
+        waves: &[
+            ("#bc3745", 0.58, 0.12, 1.3, 0.1, -0.3),
+            ("#ec6a38", 0.72, 0.08, 1.6, 1.9, -0.2),
+        ],
+        glows: &[
+            ("#ffbc6177", 0.92, 0.88, 0.45),
+            ("#99387788", 0.08, 0.5, 0.6),
+        ],
+    },
+    Preset {
+        name: "porcelain",
+        about: "Soft blue and apricot on warm white",
+        base: ["#dae7ff", "#fff9f2"],
+        waves: &[],
+        glows: &[
+            ("#ffb59799", 0.13, 0.9, 0.65),
+            ("#808fe577", 0.88, 0.23, 0.62),
+        ],
+    },
+    Preset {
         name: "ventura",
         about: "Warm amber and orange folds",
         base: ["#f6a04d", "#7a1f0b"],

@@ -3,5 +3,35 @@
 <style>
 body{font:16px system-ui;color:#eee;background:#121218;margin:4vw}input{padding:1em;width:100%;box-sizing:border-box;border:0;border-radius:8px;margin-bottom:2em}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}article{background:#24242d;border-radius:12px;overflow:hidden}img{width:100%}code{display:block;padding:1em;user-select:all}pre{margin:0;padding:24px;font-size:16px}i{display:inline-block;width:6.25%;height:20px;margin-top:16px}
+body{max-width:1440px;margin:4vw auto;padding:0 4vw}a{color:#c9baff}article a{display:block;padding:16px 16px 0}h1{font-size:clamp(30px,5vw,62px);letter-spacing:-.045em;margin-bottom:0}p{color:#b3b4c8;line-height:1.6;margin-bottom:2em}code{overflow-wrap:anywhere}input{background:#24242d;color:white;font:inherit}input::placeholder{color:#b3b4c8}
+details{margin:22px 0;background:#24242d;border-radius:12px;padding:18px}summary,button{cursor:pointer}section{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}section label{flex:1;min-width:210px}textarea,select,button{background:#121218;color:#eee;font:inherit;padding:10px;border-radius:8px;border:none}textarea,select,canvas{width:100%;box-sizing:border-box;margin-top:8px}textarea{font:15px monospace}button{background:#c9baff;color:#121218;margin-top:6px}canvas{border-radius:8px}
 </style>
-<h1>k7 · Style gallery</h1><input type="search" aria-label="Filter styles" placeholder="Search presets, backgrounds and themes…" oninput="for(const a of document.querySelectorAll('article')) a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())"><main>
+<h1>k7 · Style gallery</h1><p>Download a profile or select a Set line to copy into your tape. <a href="https://github.com/cesarferreira/k7#readme">Read the guide ↗</a></p>
+<details><summary>Compare themes &amp; make a terminal PNG</summary>
+<textarea rows="4" aria-label="Screenshot text" spellcheck="false">$ k7 capture demo.tape
+✓ Captured demo.k7
+$ k7 render demo.k7 -o demo.mp4</textarea>
+<section><label>Left theme<select></select><canvas width="1200" height="640"></canvas><button>Save left PNG ↓</button></label><label>Right theme<select></select><canvas width="1200" height="640"></canvas><button>Save right PNG ↓</button></label></section>
+<p>Static mockup using your browser’s monospace font. The first 11 lines are shown. No commands run.</p></details>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const themes=[...document.querySelectorAll('article pre')];
+  const text=document.querySelector('textarea');
+  document.querySelectorAll('section label').forEach((label,index)=>{
+    const select=label.querySelector('select'),canvas=label.querySelector('canvas'),ctx=canvas.getContext('2d');
+    for(const [i,theme] of themes.entries()) select.add(new Option(theme.nextElementSibling.textContent.slice(11,-1),i));
+    select.selectedIndex=index;
+    function draw(){
+      const t=themes[select.selectedIndex],colors=t.querySelectorAll('i');
+      const bg=ctx.createLinearGradient(0,0,1200,640);bg.addColorStop(0,colors[4].style.background);bg.addColorStop(1,colors[5].style.background);
+      ctx.fillStyle=bg;ctx.fillRect(0,0,1200,640);ctx.fillStyle=t.style.background;ctx.beginPath();ctx.roundRect(60,60,1080,520,22);ctx.fill();
+      ['#ff605c','#ffbd44','#00ca4e'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(98+i*32,99,10,0,Math.PI*2);ctx.fill()});
+      ctx.fillStyle=t.style.color;ctx.font='30px monospace';
+      text.value.split('\n').slice(0,11).forEach((line,i)=>ctx.fillText(line,94,158+i*39,1012));
+    }
+    text.addEventListener('input',draw);select.onchange=draw;draw();
+    label.querySelector('button').onclick=()=>{const a=document.createElement('a');a.download=select.selectedOptions[0].text+'.png';a.href=canvas.toDataURL();a.click()};
+  });
+});
+</script>
+<input type="search" aria-label="Filter styles" placeholder="Search presets, backgrounds and themes…" oninput="for(const a of document.querySelectorAll('article')) a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())"><main>

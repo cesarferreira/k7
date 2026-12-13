@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
+mod catalog;
 mod lsp;
 mod mcp;
 mod studio;
@@ -237,7 +238,11 @@ enum Cmd {
     /// List complete visual styles
     Presets,
     /// Write a searchable offline HTML style gallery (default gallery.html)
-    Gallery,
+    Gallery {
+        /// Include downloadable TOML profiles from a directory
+        #[arg(long)]
+        community: Option<PathBuf>,
+    },
     /// List background presets
     Backgrounds,
     /// List every `Set` key
@@ -288,6 +293,8 @@ fn real_main() -> Result<()> {
                     | "FontFamily"
                     | "Title"
                     | "Watermark"
+                    | "WatermarkPosition"
+                    | "WatermarkOpacity"
                     | "WindowOpacity"
                     | "BackdropBlur"
                     | "BorderRadius"
@@ -658,7 +665,7 @@ fn real_main() -> Result<()> {
             }
             Ok(())
         }
-        Some(Cmd::Gallery) => gallery(opts),
+        Some(Cmd::Gallery { community }) => gallery(opts, community.as_deref()),
         Some(Cmd::New { name }) => {
             let path = if name.extension().is_none() {
                 name.with_extension("tape")
@@ -1383,13 +1390,16 @@ fn still(settings: &settings::Settings, base: &Path) -> Result<tiny_skia::Pixmap
     Ok(renderer.render_with_effects(p.screen(), true, &fx))
 }
 
-fn gallery(opts: &Opts) -> Result<()> {
+fn gallery(opts: &Opts, community: Option<&Path>) -> Result<()> {
     use std::fmt::Write;
     let out = opts
         .output
         .first()
         .map_or(Path::new("gallery.html"), PathBuf::as_path);
     let mut html = String::from(include_str!("gallery.html"));
+    if let Some(dir) = community {
+        catalog::append(dir, &mut html)?;
+    }
     for (key, names) in [
         (
             "Preset",
@@ -1439,6 +1449,7 @@ fn gallery(opts: &Opts) -> Result<()> {
         }
     }
     encode::ensure_parent(out)?;
+    html.push_str("</main></html>");
     std::fs::write(out, html)?;
     Ok(())
 }

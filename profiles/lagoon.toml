@@ -1,0 +1,5 @@
+Theme = "Nord"
+Frame = "macos-seamless"
+Background = "tidepool"
+FontFamily = "JetBrains Mono"
+Margin = 64

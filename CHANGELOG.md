@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Community profile gallery and optional GHCR builds.
+
 - Editor support, migration, thumbnails and benchmarks.
 
 - Smart capture and export limits.

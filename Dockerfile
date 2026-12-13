@@ -8,7 +8,7 @@ RUN cargo build --locked --release --bin k7
 
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        bash ffmpeg fonts-dejavu-core fonts-noto-color-emoji \
+        bash ffmpeg fonts-dejavu-core fonts-noto-color-emoji fonts-firacode fonts-jetbrains-mono \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /src/target/release/k7 /usr/local/bin/k7
 ENV HOME=/tmp

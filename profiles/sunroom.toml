@@ -1,0 +1,5 @@
+Theme = "GitHub Light"
+Frame = "minimal"
+Background = "porcelain"
+FontFamily = "Fira Code"
+Margin = 48

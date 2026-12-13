@@ -1,0 +1,5 @@
+Theme = "Dracula+"
+Frame = "macos"
+Background = "ember"
+FontFamily = "DejaVu Sans Mono"
+Margin = 56

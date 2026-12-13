@@ -1,0 +1,44 @@
+name: Build gallery and container
+on:
+  workflow_dispatch:
+    inputs:
+      publish_image:
+        description: Push a commit-tagged image to GHCR
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build renderer
+        run: docker build -t k7:local .
+      - name: Render downloadable catalog
+        run: |
+          mkdir site
+          docker run --rm --network=none --user "$(id -u):$(id -g)" \
+            -v "$PWD/profiles:/profiles:ro" -v "$PWD/site:/work" k7:local \
+            gallery --community /profiles -o index.html
+          test -s site/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: k7-gallery
+          path: site/
+          if-no-files-found: error
+      - name: Publish immutable build tag
+        if: inputs.publish_image && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA"
+          docker tag k7:local "$image"
+          docker push "$image"
