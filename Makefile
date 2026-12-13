@@ -70,7 +70,7 @@ gifs: install
 	k7 examples/browser.tape
 	k7 examples/ipad.tape
 	k7 examples/iphone.tape
-	k7 compare examples/compare-left.tape examples/compare-right.tape -o public/examples/compare.gif --optimize
+	k7 compare examples/compare-left.tape examples/compare-right.tape -o public/examples/compare.svg
 	$(MAKE) header
 
 # Bump version, regenerate CHANGELOG.md, tag, publish, and push (requires cargo-release + git-cliff)

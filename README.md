@@ -1,7 +1,7 @@
 <div align="center">
   <h1>k7</h1>
   <p>
-    Record terminal GIFs and videos from tape scripts
+    Record animated SVGs, GIFs and videos from terminal scripts
   </p>
 
   <p>
@@ -12,7 +12,7 @@
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   </p>
 
-  <img src="public/demo.gif" width="900" alt="The camera zooms from a MacBook into a pixel-art cassette, shows a git diff spotlight and a live terminal resize, then returns to the opening MacBook shot.">
+  <img src="public/demo.svg" width="900" alt="The camera zooms from a MacBook into a pixel-art cassette, shows a git diff spotlight and a live terminal resize, then returns to the opening MacBook shot.">
 </div>
 
 ---
@@ -75,7 +75,7 @@ Sleep 2s
 ```
 
 > [!TIP]
-> The full header is recorded from [`examples/demo.tape`](examples/demo.tape). Run `k7 examples/demo.tape --preview` to play it in the terminal or `make header` to regenerate the GIF.
+> The full header is recorded from [`examples/demo.tape`](examples/demo.tape). Run `k7 examples/demo.tape --preview` to play it in the terminal or `make header` to regenerate the animated SVG.
 
 ## Options
 
@@ -100,6 +100,7 @@ k7 check demo.tape
 
 # Record two tapes in parallel and compose side by side
 k7 compare a.tape b.tape -o diff.gif
+k7 compare a.tape b.tape --engine svg  # writes compare.svg
 
 # Record an interactive shell session (`--shell zsh`, `-o demo.tape`)
 k7 record > demo.tape
@@ -137,11 +138,11 @@ Every example below is a self-contained `.tape` in [`examples/`](examples/) — 
 
 ### [Zoom & Captions](examples/zoom-and-caption.tape) — focus pull with subtitle overlay
 
-<img src="public/examples/zoom-and-caption.gif" width="720" alt="Zoom and Caption example">
+<img src="public/examples/zoom-and-caption.svg" width="720" alt="Zoom and Caption example">
 
 ### [3D Tilt & Live Resize](examples/tilt-and-resize.tape) — perspective tilt and live PTY reflow
 
-<img src="public/examples/tilt-and-resize.gif" width="720" alt="3D Tilt and Live Resize example">
+<img src="public/examples/tilt-and-resize.svg" width="720" alt="3D Tilt and Live Resize example">
 
 ### [Scrollback](examples/scrollback.tape) — smooth `ScrollUp` / `ScrollDown` through history
 
@@ -149,23 +150,23 @@ Every example below is a self-contained `.tape` in [`examples/`](examples/) — 
 
 ### [Spotlight, Keystroke HUD & Watermark](examples/spotlight-and-hud.tape) — row dimming, live keycap badges, corner watermark & `.srt` export
 
-<img src="public/examples/spotlight-and-hud.gif" width="720" alt="Row spotlight, keystroke HUD, and watermark example">
+<img src="public/examples/spotlight-and-hud.svg" width="720" alt="Row spotlight, keystroke HUD, and watermark example">
 
 ### [AutoZoom, Human Typing & Smooth Cursor](examples/auto-zoom.tape) — automatic cursor follow-zoom, humanized cadence & interpolated cursor glide
 
-<img src="public/examples/auto-zoom.gif" width="720" alt="AutoZoom, HumanTyping, and SmoothCursor example">
+<img src="public/examples/auto-zoom.svg" width="720" alt="AutoZoom, HumanTyping, and SmoothCursor example">
 
 ### [Glassmorphism & Animated Background](examples/glassmorphism.tape) — frosted translucent window (`WindowOpacity` + `BackdropBlur`) over a drifting wallpaper
 
-<img src="public/examples/glassmorphism.gif" width="720" alt="Glassmorphism and AnimatedBackground example">
+<img src="public/examples/glassmorphism.svg" width="720" alt="Glassmorphism and AnimatedBackground example">
 
 ### [Title Cards, Color Emoji & Ligatures](examples/title-cards.tape) — `TitleCard` / `OutroCard` overlays, RGBA color emoji & OpenType coding ligatures
 
-<img src="public/examples/title-cards.gif" width="720" alt="TitleCard, OutroCard, color emoji, and ligatures example">
+<img src="public/examples/title-cards.svg" width="720" alt="TitleCard, OutroCard, color emoji, and ligatures example">
 
 ### Choosing an animation engine
 
-For tape and cast rendering (not `k7 compare`), use `--engine` or put `Set Engine svg` in a tape. The flag wins over tape settings and `--set`.
+For tape and cast rendering, use `--engine` or put `Set Engine svg` in a tape. The flag wins over tape settings and `--set`.
 
 | Engine | Animation outputs | Behavior |
 | --- | --- | --- |
@@ -176,13 +177,17 @@ For tape and cast rendering (not `k7 compare`), use `--engine` or put `Set Engin
 
 Explicit `-o` paths are never renamed. Incompatible formats fail before recording. PNGs, transcripts and other non-animation outputs are unchanged.
 
-### [Animated SVG](examples/animated-svg.tape) — pure-vector self-contained `.svg` output (22 KB, zero `ffmpeg`)
+The header and every animation in this gallery use self-contained SVGs, with no JavaScript or FFmpeg. SVG follows the recording timeline for zoom, tilt, resize, smooth cursors, highlights, captions, keystrokes, watermarks and title cards. For side-by-side SVGs, use `k7 compare a.tape b.tape -o diff.svg`; the shorter recording holds its last frame until both loop.
+
+Use a modern browser for playback. Fonts, emoji, ligatures and CSS perspective depend on the viewer. Device frames, preset wallpapers and blur are approximations; custom background images and image watermarks are embedded as PNGs. Use GIF or video when you need the raster renderer’s exact appearance.
+
+### [Animated SVG](examples/animated-svg.tape) — pure-vector self-contained `.svg` output (zero `ffmpeg`)
 
 <img src="public/examples/animated-svg.svg" width="720" alt="Pure-vector animated SVG example">
 
 ### [Side-by-Side Comparison](examples/compare-left.tape) — `k7 compare` dark vs. light themes
 
-<img src="public/examples/compare.gif" width="720" alt="k7 compare side-by-side recording example">
+<img src="public/examples/compare.svg" width="720" alt="k7 compare side-by-side recording example">
 
 ### [Device Mockups](examples/macbook.tape) — `macbook`, `browser`, `ipad`, and `iphone`
 

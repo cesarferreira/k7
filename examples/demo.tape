@@ -1,5 +1,5 @@
 # Record the README header with k7 examples/demo.tape.
-Output public/demo.gif
+Output public/demo.svg
 Require awk
 Require git
 Require head

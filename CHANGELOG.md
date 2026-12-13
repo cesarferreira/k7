@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Render camera effects, live resize, smooth cursors, overlays, cards, device frames and animated backgrounds in SVG. Export synchronized side-by-side SVGs with `k7 compare`.
+
 - Choose an animation engine with `--engine` or `Set Engine`: auto, svg, native or ffmpeg.
 
 ## [0.4.0] - 2026-12-12

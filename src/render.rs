@@ -50,7 +50,7 @@ pub struct Layout {
 }
 
 #[derive(Clone)]
-enum Watermark {
+pub(crate) enum Watermark {
     Text(String),
     Image(Pixmap),
 }
@@ -487,7 +487,17 @@ impl Renderer {
         Ok((cols as u16, rows as u16))
     }
 
-    fn layout_for_window(&self, win_w: f32, win_h: f32) -> Layout {
+    pub(crate) fn watermark(&self) -> Option<&Watermark> {
+        self.watermark.as_ref()
+    }
+    pub(crate) fn notch(&self) -> Option<Bounds> {
+        self.notch
+    }
+    pub(crate) fn image_background(&self) -> Option<&Pixmap> {
+        matches!(self.background_spec, Some(Background::Image(_))).then_some(&self.bg_layer)
+    }
+
+    pub(crate) fn layout_for_window(&self, win_w: f32, win_h: f32) -> Layout {
         let (w, h) = self.clamp_window_size(win_w, win_h);
         let s = self.layout.screen;
         let top_y = self
@@ -1781,7 +1791,7 @@ fn draw_notch(pm: &mut Pixmap, notch: Bounds) {
     fill(pm, &p.finish().expect("notch"), Rgba(5, 5, 6, 255), None);
 }
 
-fn resolve_focus(focus: ZoomFocus, l: &Layout, screen: &vt100::Screen) -> (f32, f32) {
+pub(crate) fn resolve_focus(focus: ZoomFocus, l: &Layout, screen: &vt100::Screen) -> (f32, f32) {
     match focus {
         ZoomFocus::Center => (l.width as f32 / 2.0, l.height as f32 / 2.0),
         ZoomFocus::Cursor => {

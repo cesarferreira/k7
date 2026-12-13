@@ -327,6 +327,21 @@ fn compare_composes_two_tapes_to_png() {
         String::from_utf8_lossy(&res.stderr)
     );
     assert!(std::fs::metadata(&out_png).unwrap().len() > 1000);
+    let svg = bin()
+        .current_dir(&dir)
+        .args(["compare", "left.tape", "right.tape", "--engine", "svg"])
+        .output()
+        .unwrap();
+    assert!(
+        svg.status.success(),
+        "{}",
+        String::from_utf8_lossy(&svg.stderr)
+    );
+    let pair = std::fs::read_to_string(dir.join("compare.svg")).unwrap();
+    for side in ["left", "right"] {
+        assert!(pair.contains(&format!(r##"href="#{side}-s0""##)));
+        assert!(pair.contains(&format!("@keyframes {side}f0")));
+    }
 }
 
 #[test]

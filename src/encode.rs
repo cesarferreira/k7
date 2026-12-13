@@ -96,7 +96,7 @@ pub fn frame_order(rec: &Recording, s: &Settings) -> Vec<usize> {
     (0..n).map(|i| (i + offset) % n).collect()
 }
 
-fn cursor_on(frame: usize, s: &Settings) -> bool {
+pub(crate) fn cursor_on(frame: usize, s: &Settings) -> bool {
     !s.cursor_blink || (frame as u64 * 1000 / s.framerate as u64 / 500).is_multiple_of(2)
 }
 

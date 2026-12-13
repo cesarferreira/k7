@@ -101,7 +101,7 @@ enum Cmd {
         /// Tape file to watch
         tape: PathBuf,
     },
-    /// Record two tapes and compose them side by side into a single GIF/MP4/WebM/PNG
+    /// Record two tapes and compose them side by side into a single SVG/GIF/MP4/WebM/PNG
     Compare {
         /// Left-hand tape file
         left: PathBuf,
@@ -144,7 +144,13 @@ fn real_main() -> Result<()> {
     let mut cli = Cli::parse_from(subcommand_first(std::env::args().collect()));
     if let Some(engine) = &cli.opts.engine {
         if matches!(cli.command, Some(Cmd::Compare { .. })) {
-            bail!("k7 compare uses a separate renderer and does not support --engine");
+            if engine != "svg" {
+                bail!("k7 compare supports --engine svg or automatic selection by extension");
+            }
+            encode::validate_outputs(&cli.opts.output, settings::Engine::Svg)?;
+            if cli.opts.output.is_empty() && !cli.opts.preview {
+                cli.opts.output.push("compare.svg".into());
+            }
         }
         cli.opts.set.push(format!("Engine={engine}"));
     }

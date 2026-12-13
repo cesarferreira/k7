@@ -1,5 +1,5 @@
 # Automatic cursor-following zoom, humanized typing cadence, and smooth cursor glide
-Output public/examples/auto-zoom.gif
+Output public/examples/auto-zoom.svg
 
 Set Shell "bash"
 Set FontSize 16

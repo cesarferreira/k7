@@ -1,5 +1,5 @@
 # Frosted glassmorphism window over an animated wallpaper
-Output public/examples/glassmorphism.gif
+Output public/examples/glassmorphism.svg
 
 Set Shell "bash"
 Set FontSize 16

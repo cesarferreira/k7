@@ -1,199 +1,217 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 718 404" width="718" height="404" role="img">
-<defs>
-  <filter id="k7-sh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="10.8" stdDeviation="12.6" flood-color="rgba(0,0,0,0.45)"/></filter>
-  <clipPath id="k7-win"><rect x="28.0" y="28.0" width="662.0" height="348.0" rx="12.0"/></clipPath>
-  <linearGradient id="k7-bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2a0f7a"/><stop offset="100%" stop-color="#12062e"/></linearGradient>
-</defs>
-<style>
-  text { font-family: 'JetBrains Mono', 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace; font-size: 16.0px; white-space: pre; }
-  .b { font-weight: 700; }
-  .i { font-style: italic; }
-  .u { text-decoration: underline; }
-  .k7f { opacity: 0; animation-duration: 4.200s; animation-iteration-count: infinite; animation-timing-function: step-end; }
-  .f0 { animation-name: k7a0; }
-  @keyframes k7a0 { 0% { opacity: 1; } 8.3333% { opacity: 0; } 100% { opacity: 0; } }
-  .f1 { animation-name: k7a1; }
-  @keyframes k7a1 { 0% { opacity: 0; } 8.3333% { opacity: 1; } 9.5238% { opacity: 0; } 100% { opacity: 0; } }
-  .f2 { animation-name: k7a2; }
-  @keyframes k7a2 { 0% { opacity: 0; } 9.5238% { opacity: 1; } 10.7143% { opacity: 0; } 100% { opacity: 0; } }
-  .f3 { animation-name: k7a3; }
-  @keyframes k7a3 { 0% { opacity: 0; } 10.7143% { opacity: 1; } 11.9048% { opacity: 0; } 100% { opacity: 0; } }
-  .f4 { animation-name: k7a4; }
-  @keyframes k7a4 { 0% { opacity: 0; } 11.9048% { opacity: 1; } 13.0952% { opacity: 0; } 100% { opacity: 0; } }
-  .f5 { animation-name: k7a5; }
-  @keyframes k7a5 { 0% { opacity: 0; } 13.0952% { opacity: 1; } 14.2857% { opacity: 0; } 100% { opacity: 0; } }
-  .f6 { animation-name: k7a6; }
-  @keyframes k7a6 { 0% { opacity: 0; } 14.2857% { opacity: 1; } 15.4762% { opacity: 0; } 100% { opacity: 0; } }
-  .f7 { animation-name: k7a7; }
-  @keyframes k7a7 { 0% { opacity: 0; } 15.4762% { opacity: 1; } 16.6667% { opacity: 0; } 100% { opacity: 0; } }
-  .f8 { animation-name: k7a8; }
-  @keyframes k7a8 { 0% { opacity: 0; } 16.6667% { opacity: 1; } 17.8571% { opacity: 0; } 100% { opacity: 0; } }
-  .f9 { animation-name: k7a9; }
-  @keyframes k7a9 { 0% { opacity: 0; } 17.8571% { opacity: 1; } 19.0476% { opacity: 0; } 100% { opacity: 0; } }
-  .f10 { animation-name: k7a10; }
-  @keyframes k7a10 { 0% { opacity: 0; } 19.0476% { opacity: 1; } 20.2381% { opacity: 0; } 100% { opacity: 0; } }
-  .f11 { animation-name: k7a11; }
-  @keyframes k7a11 { 0% { opacity: 0; } 20.2381% { opacity: 1; } 21.4286% { opacity: 0; } 100% { opacity: 0; } }
-  .f12 { animation-name: k7a12; }
-  @keyframes k7a12 { 0% { opacity: 0; } 21.4286% { opacity: 1; } 22.6190% { opacity: 0; } 100% { opacity: 0; } }
-  .f13 { animation-name: k7a13; }
-  @keyframes k7a13 { 0% { opacity: 0; } 22.6190% { opacity: 1; } 23.8095% { opacity: 0; } 100% { opacity: 0; } }
-  .f14 { animation-name: k7a14; }
-  @keyframes k7a14 { 0% { opacity: 0; } 23.8095% { opacity: 1; } 25.0000% { opacity: 0; } 100% { opacity: 0; } }
-  .f15 { animation-name: k7a15; }
-  @keyframes k7a15 { 0% { opacity: 0; } 25.0000% { opacity: 1; } 26.1905% { opacity: 0; } 100% { opacity: 0; } }
-  .f16 { animation-name: k7a16; }
-  @keyframes k7a16 { 0% { opacity: 0; } 26.1905% { opacity: 1; } 27.3810% { opacity: 0; } 100% { opacity: 0; } }
-  .f17 { animation-name: k7a17; }
-  @keyframes k7a17 { 0% { opacity: 0; } 27.3810% { opacity: 1; } 28.5714% { opacity: 0; } 100% { opacity: 0; } }
-  .f18 { animation-name: k7a18; }
-  @keyframes k7a18 { 0% { opacity: 0; } 28.5714% { opacity: 1; } 29.7619% { opacity: 0; } 100% { opacity: 0; } }
-  .f19 { animation-name: k7a19; }
-  @keyframes k7a19 { 0% { opacity: 0; } 29.7619% { opacity: 1; } 35.7143% { opacity: 0; } 100% { opacity: 0; } }
-  .f20 { animation-name: k7a20; }
-  @keyframes k7a20 { 0% { opacity: 0; } 35.7143% { opacity: 1; } 46.4286% { opacity: 0; } 100% { opacity: 0; } }
-  .f21 { animation-name: k7a21; }
-  @keyframes k7a21 { 0% { opacity: 0; } 46.4286% { opacity: 1; } 47.6190% { opacity: 0; } 100% { opacity: 0; } }
-  .f22 { animation-name: k7a22; }
-  @keyframes k7a22 { 0% { opacity: 0; } 47.6190% { opacity: 1; } 48.8095% { opacity: 0; } 100% { opacity: 0; } }
-  .f23 { animation-name: k7a23; }
-  @keyframes k7a23 { 0% { opacity: 0; } 48.8095% { opacity: 1; } 50.0000% { opacity: 0; } 100% { opacity: 0; } }
-  .f24 { animation-name: k7a24; }
-  @keyframes k7a24 { 0% { opacity: 0; } 50.0000% { opacity: 1; } 51.1905% { opacity: 0; } 100% { opacity: 0; } }
-  .f25 { animation-name: k7a25; }
-  @keyframes k7a25 { 0% { opacity: 0; } 51.1905% { opacity: 1; } 52.3810% { opacity: 0; } 100% { opacity: 0; } }
-  .f26 { animation-name: k7a26; }
-  @keyframes k7a26 { 0% { opacity: 0; } 52.3810% { opacity: 1; } 59.5238% { opacity: 0; } 100% { opacity: 0; } }
-  .f27 { animation-name: k7a27; }
-  @keyframes k7a27 { 0% { opacity: 0; } 59.5238% { opacity: 1; } 71.4286% { opacity: 0; } 100% { opacity: 0; } }
-  .f28 { animation-name: k7a28; }
-  @keyframes k7a28 { 0% { opacity: 0; } 71.4286% { opacity: 1; } 83.3333% { opacity: 0; } 100% { opacity: 0; } }
-  .f29 { animation-name: k7a29; }
-  @keyframes k7a29 { 0% { opacity: 0; } 83.3333% { opacity: 1; } 95.2381% { opacity: 0; } 100% { opacity: 0; } }
-  .f30 { animation-name: k7a30; }
-  @keyframes k7a30 { 0% { opacity: 0; } 95.2381% { opacity: 1; } 100% { opacity: 1; } }
-</style>
-<rect width="718" height="404" fill="url(#k7-bg)"/>
+<svg xmlns="http://www.w3.org/2000/svg" id="k7" viewBox="0 0 718 404" width="718" height="404" role="img"><g font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" style="font-variant-ligatures:normal"><g style="animation:k7f0 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s0" x="0" y="0"/></g></g>
+<g style="animation:k7f1 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s1" x="0" y="0"/></g></g>
+<g style="animation:k7f2 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s2" x="0" y="0"/></g></g>
+<g style="animation:k7f3 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s3" x="0" y="0"/></g></g>
+<g style="animation:k7f4 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s4" x="0" y="0"/></g></g>
+<g style="animation:k7f5 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s5" x="0" y="0"/></g></g>
+<g style="animation:k7f6 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s6" x="0" y="0"/></g></g>
+<g style="animation:k7f7 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s7" x="0" y="0"/></g></g>
+<g style="animation:k7f8 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s8" x="0" y="0"/></g></g>
+<g style="animation:k7f9 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s9" x="0" y="0"/></g></g>
+<g style="animation:k7f10 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s10" x="0" y="0"/></g></g>
+<g style="animation:k7f11 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s11" x="0" y="0"/></g></g>
+<g style="animation:k7f12 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s12" x="0" y="0"/></g></g>
+<g style="animation:k7f13 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s13" x="0" y="0"/></g></g>
+<g style="animation:k7f14 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s14" x="0" y="0"/></g></g>
+<g style="animation:k7f15 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s15" x="0" y="0"/></g></g>
+<g style="animation:k7f16 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s16" x="0" y="0"/></g></g>
+<g style="animation:k7f17 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s17" x="0" y="0"/></g></g>
+<g style="animation:k7f18 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s18" x="0" y="0"/></g></g>
+<g style="animation:k7f19 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s19" x="0" y="0"/></g></g>
+<g style="animation:k7f20 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s20" x="0" y="0"/></g></g>
+<g style="animation:k7f21 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s21" x="0" y="0"/></g></g>
+<g style="animation:k7f22 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g></g>
+<g style="animation:k7f23 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s23" x="0" y="0"/></g></g>
+<g style="animation:k7f24 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s24" x="0" y="0"/></g></g>
+<g style="animation:k7f25 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s25" x="0" y="0"/></g></g>
+<g style="animation:k7f26 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/></g></g>
+<g style="animation:k7f27 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/></g></g>
+<g style="animation:k7f28 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/></g></g>
+<g style="animation:k7f29 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/></g></g>
+<g style="animation:k7f30 4.2000s step-end infinite">
+<use href="#k7-bg"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/></g></g>
+</g><defs>  <linearGradient id="k7-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2a0f7a"/><stop offset="100%" stop-color="#12062e"/></linearGradient>
+<clipPath id="k7-display"><rect x="0" y="0" width="718" height="404" rx="0"/></clipPath><g id="k7-bg"><rect x="0" y="0" width="718" height="404" rx="0" fill="url(#k7-gradient)"/></g><filter id="k7-sh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="10.8" stdDeviation="12.6" flood-opacity=".45"/></filter>
+<g id="k7-s0">
+  <rect x="69.3" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+  <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
+</g>
+<clipPath id="k7-clip0"><rect x="28" y="28" width="662" height="348" rx="12"/></clipPath><g id="k7-w0" fill-opacity="1">
 <rect x="28.0" y="28.0" width="662.0" height="348.0" rx="12.0" fill="#1e1e2e" filter="url(#k7-sh)"/>
-<g clip-path="url(#k7-win)">
+<g clip-path="url(#k7-clip0)">
   <rect x="28.0" y="28.0" width="662.0" height="40.0" fill="#2a2b33"/>
   <circle cx="48.0" cy="48.0" r="6" fill="#ff5f56"/>
   <circle cx="68.0" cy="48.0" r="6" fill="#ffbd2e"/>
   <circle cx="88.0" cy="48.0" r="6" fill="#27c93f"/>
 </g>
-<g class="k7f f0" clip-path="url(#k7-win)">
-  <rect x="69.3" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
-  <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
-</g>
-<g class="k7f f1" clip-path="url(#k7-win)">
+</g><g id="k7-s1">
   <rect x="88.5" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">ec</text>
 </g>
-<g class="k7f f2" clip-path="url(#k7-win)">
+<g id="k7-s2">
   <rect x="98.2" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">ech</text>
 </g>
-<g class="k7f f3" clip-path="url(#k7-win)">
+<g id="k7-s3">
   <rect x="107.8" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo</text>
 </g>
-<g class="k7f f4" clip-path="url(#k7-win)">
+<g id="k7-s4">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo</text>
 </g>
-<g class="k7f f5" clip-path="url(#k7-win)">
+<g id="k7-s5">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;</text>
 </g>
-<g class="k7f f6" clip-path="url(#k7-win)">
+<g id="k7-s6">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;H</text>
 </g>
-<g class="k7f f7" clip-path="url(#k7-win)">
+<g id="k7-s7">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;He</text>
 </g>
-<g class="k7f f8" clip-path="url(#k7-win)">
+<g id="k7-s8">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hel</text>
 </g>
-<g class="k7f f9" clip-path="url(#k7-win)">
+<g id="k7-s9">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hell</text>
 </g>
-<g class="k7f f10" clip-path="url(#k7-win)">
+<g id="k7-s10">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello</text>
 </g>
-<g class="k7f f11" clip-path="url(#k7-win)">
+<g id="k7-s11">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello f</text>
 </g>
-<g class="k7f f12" clip-path="url(#k7-win)">
+<g id="k7-s12">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello fr</text>
 </g>
-<g class="k7f f13" clip-path="url(#k7-win)">
+<g id="k7-s13">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello fro</text>
 </g>
-<g class="k7f f14" clip-path="url(#k7-win)">
+<g id="k7-s14">
   <rect x="223.4" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from</text>
 </g>
-<g class="k7f f15" clip-path="url(#k7-win)">
+<g id="k7-s15">
   <rect x="233.0" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from</text>
 </g>
-<g class="k7f f16" clip-path="url(#k7-win)">
+<g id="k7-s16">
   <rect x="242.7" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k</text>
 </g>
-<g class="k7f f17" clip-path="url(#k7-win)">
+<g id="k7-s17">
   <rect x="252.3" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7</text>
 </g>
-<g class="k7f f18" clip-path="url(#k7-win)">
+<g id="k7-s18">
   <rect x="261.9" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!</text>
 </g>
-<g class="k7f f19" clip-path="url(#k7-win)">
+<g id="k7-s19">
+  <rect x="271.6" y="90.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+  <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
+  <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
+</g>
+<g id="k7-s20">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
   <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
   <rect x="69.3" y="134.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
 </g>
-<g class="k7f f20" clip-path="url(#k7-win)">
+<g id="k7-s21">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
   <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
   <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
 </g>
-<g class="k7f f21" clip-path="url(#k7-win)">
+<g id="k7-s22">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
   <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
+  <rect x="78.9" y="134.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="151.0" fill="#cdd6f4">a</text>
 </g>
-<g class="k7f f22" clip-path="url(#k7-win)">
-  <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
-  <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
-  <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
-  <rect x="88.5" y="134.0" width="10.1" height="22.5" fill="#f5e0dc"/>
-  <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
-  <text x="69.3" y="151.0" fill="#cdd6f4">ab</text>
-</g>
-<g class="k7f f23" clip-path="url(#k7-win)">
+<g id="k7-s23">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
   <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
@@ -201,7 +219,7 @@
   <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="151.0" fill="#cdd6f4">abo</text>
 </g>
-<g class="k7f f24" clip-path="url(#k7-win)">
+<g id="k7-s24">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
   <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
@@ -209,7 +227,7 @@
   <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="151.0" fill="#cdd6f4">abou</text>
 </g>
-<g class="k7f f25" clip-path="url(#k7-win)">
+<g id="k7-s25">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
   <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
@@ -217,7 +235,7 @@
   <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="151.0" fill="#cdd6f4">about</text>
 </g>
-<g class="k7f f26" clip-path="url(#k7-win)">
+<g id="k7-s26">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
   <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
@@ -232,7 +250,7 @@
   <rect x="69.3" y="222.0" width="10.1" height="22.5" fill="#f5e0dc"/>
   <text x="50.0" y="239.0" fill="#f5c2e7" class="b">❯</text>
 </g>
-<g class="k7f f27" clip-path="url(#k7-win)">
+<g id="k7-s27">
   <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
   <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
   <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
@@ -246,48 +264,35 @@
   <text x="69.3" y="217.0" fill="#cdd6f4">Zoom, 3D tilt, captions &amp; live resize</text>
   <text x="50.0" y="239.0" fill="#f5c2e7" class="b">❯</text>
 </g>
-<g class="k7f f28" clip-path="url(#k7-win)">
-  <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
-  <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
-  <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
-  <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
-  <text x="69.3" y="151.0" fill="#cdd6f4">about</text>
-  <text x="50.0" y="173.0" fill="#a6e3a1">✓</text>
-  <text x="69.3" y="173.0" fill="#cdd6f4">VHS-compatible .tape</text>
-  <text x="50.0" y="195.0" fill="#94e2d5">✓</text>
-  <text x="69.3" y="195.0" fill="#cdd6f4">Single Rust binary</text>
-  <text x="50.0" y="217.0" fill="#f5c2e7">✓</text>
-  <text x="69.3" y="217.0" fill="#cdd6f4">Zoom, 3D tilt, captions &amp; live resize</text>
-  <rect x="69.3" y="222.0" width="10.1" height="22.5" fill="#f5e0dc"/>
-  <text x="50.0" y="239.0" fill="#f5c2e7" class="b">❯</text>
-</g>
-<g class="k7f f29" clip-path="url(#k7-win)">
-  <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
-  <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
-  <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
-  <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
-  <text x="69.3" y="151.0" fill="#cdd6f4">about</text>
-  <text x="50.0" y="173.0" fill="#a6e3a1">✓</text>
-  <text x="69.3" y="173.0" fill="#cdd6f4">VHS-compatible .tape</text>
-  <text x="50.0" y="195.0" fill="#94e2d5">✓</text>
-  <text x="69.3" y="195.0" fill="#cdd6f4">Single Rust binary</text>
-  <text x="50.0" y="217.0" fill="#f5c2e7">✓</text>
-  <text x="69.3" y="217.0" fill="#cdd6f4">Zoom, 3D tilt, captions &amp; live resize</text>
-  <text x="50.0" y="239.0" fill="#f5c2e7" class="b">❯</text>
-</g>
-<g class="k7f f30" clip-path="url(#k7-win)">
-  <text x="50.0" y="107.0" fill="#f5c2e7" class="b">❯</text>
-  <text x="69.3" y="107.0" fill="#cdd6f4">echo &#39;Hello from k7!&#39;</text>
-  <text x="50.0" y="129.0" fill="#cdd6f4">Hello from k7!</text>
-  <text x="50.0" y="151.0" fill="#f5c2e7" class="b">❯</text>
-  <text x="69.3" y="151.0" fill="#cdd6f4">about</text>
-  <text x="50.0" y="173.0" fill="#a6e3a1">✓</text>
-  <text x="69.3" y="173.0" fill="#cdd6f4">VHS-compatible .tape</text>
-  <text x="50.0" y="195.0" fill="#94e2d5">✓</text>
-  <text x="69.3" y="195.0" fill="#cdd6f4">Single Rust binary</text>
-  <text x="50.0" y="217.0" fill="#f5c2e7">✓</text>
-  <text x="69.3" y="217.0" fill="#cdd6f4">Zoom, 3D tilt, captions &amp; live resize</text>
-  <rect x="69.3" y="222.0" width="10.1" height="22.5" fill="#f5e0dc"/>
-  <text x="50.0" y="239.0" fill="#f5c2e7" class="b">❯</text>
-</g>
-</svg>
+</defs><style>#k7{white-space:pre} .b{font-weight:bold} .i{font-style:italic} .u{text-decoration:underline}@keyframes k7f0{0%{visibility:hidden}0.000000%{visibility:visible}8.333333%,100%{visibility:hidden}}
+@keyframes k7f1{0%{visibility:hidden}8.333333%{visibility:visible}9.523810%,100%{visibility:hidden}}
+@keyframes k7f2{0%{visibility:hidden}9.523810%{visibility:visible}10.714286%,100%{visibility:hidden}}
+@keyframes k7f3{0%{visibility:hidden}10.714286%{visibility:visible}11.904762%,100%{visibility:hidden}}
+@keyframes k7f4{0%{visibility:hidden}11.904762%{visibility:visible}13.095238%,100%{visibility:hidden}}
+@keyframes k7f5{0%{visibility:hidden}13.095238%{visibility:visible}14.285714%,100%{visibility:hidden}}
+@keyframes k7f6{0%{visibility:hidden}14.285714%{visibility:visible}15.476190%,100%{visibility:hidden}}
+@keyframes k7f7{0%{visibility:hidden}15.476190%{visibility:visible}16.666667%,100%{visibility:hidden}}
+@keyframes k7f8{0%{visibility:hidden}16.666667%{visibility:visible}17.857143%,100%{visibility:hidden}}
+@keyframes k7f9{0%{visibility:hidden}17.857143%{visibility:visible}19.047619%,100%{visibility:hidden}}
+@keyframes k7f10{0%{visibility:hidden}19.047619%{visibility:visible}20.238095%,100%{visibility:hidden}}
+@keyframes k7f11{0%{visibility:hidden}20.238095%{visibility:visible}21.428571%,100%{visibility:hidden}}
+@keyframes k7f12{0%{visibility:hidden}21.428571%{visibility:visible}22.619048%,100%{visibility:hidden}}
+@keyframes k7f13{0%{visibility:hidden}22.619048%{visibility:visible}23.809524%,100%{visibility:hidden}}
+@keyframes k7f14{0%{visibility:hidden}23.809524%{visibility:visible}25.000000%,100%{visibility:hidden}}
+@keyframes k7f15{0%{visibility:hidden}25.000000%{visibility:visible}26.190476%,100%{visibility:hidden}}
+@keyframes k7f16{0%{visibility:hidden}26.190476%{visibility:visible}27.380952%,100%{visibility:hidden}}
+@keyframes k7f17{0%{visibility:hidden}27.380952%{visibility:visible}28.571429%,100%{visibility:hidden}}
+@keyframes k7f18{0%{visibility:hidden}28.571429%{visibility:visible}29.761905%,100%{visibility:hidden}}
+@keyframes k7f19{0%{visibility:hidden}29.761905%{visibility:visible}30.952381%,100%{visibility:hidden}}
+@keyframes k7f20{0%{visibility:hidden}30.952381%{visibility:visible}35.714286%,100%{visibility:hidden}}
+@keyframes k7f21{0%{visibility:hidden}35.714286%{visibility:visible}47.619048%,100%{visibility:hidden}}
+@keyframes k7f22{0%{visibility:hidden}47.619048%{visibility:visible}48.809524%,100%{visibility:hidden}}
+@keyframes k7f23{0%{visibility:hidden}48.809524%{visibility:visible}50.000000%,100%{visibility:hidden}}
+@keyframes k7f24{0%{visibility:hidden}50.000000%{visibility:visible}51.190476%,100%{visibility:hidden}}
+@keyframes k7f25{0%{visibility:hidden}51.190476%{visibility:visible}52.380952%,100%{visibility:hidden}}
+@keyframes k7f26{0%{visibility:hidden}52.380952%{visibility:visible}59.523810%,100%{visibility:hidden}}
+@keyframes k7f27{0%{visibility:hidden}59.523810%{visibility:visible}71.428571%,100%{visibility:hidden}}
+@keyframes k7f28{0%{visibility:hidden}71.428571%{visibility:visible}83.333333%,100%{visibility:hidden}}
+@keyframes k7f29{0%{visibility:hidden}83.333333%{visibility:visible}95.238095%,100%{visibility:hidden}}
+@keyframes k7f30{0%{visibility:hidden}95.238095%{visibility:visible}100.000000%,100%{visibility:hidden}}
+</style></svg>

@@ -1,5 +1,5 @@
 # Zoom & Captions — non-blocking camera focus pull with bottom subtitle overlay.
-Output public/examples/zoom-and-caption.gif
+Output public/examples/zoom-and-caption.svg
 
 Set Shell "bash"
 Set FontSize 16

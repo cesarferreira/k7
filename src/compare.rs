@@ -132,12 +132,25 @@ pub fn run(opts: CompareOpts) -> Result<()> {
         compose_side_by_side(&pml, &pmr, opts.gap, bg)
     };
 
-    let sample = render_pair(0, &mut ren_l, &mut ren_r);
-    let (w, h) = (sample.width(), sample.height());
+    let w = (ren_l.layout.width + opts.gap + ren_r.layout.width).next_multiple_of(2);
+    let h = ren_l
+        .layout
+        .height
+        .max(ren_r.layout.height)
+        .next_multiple_of(2);
 
     if let Some(out) = &opts.output {
         encode::ensure_parent(out)?;
         match encode::kind_of(out)? {
+            Kind::Svg => {
+                let svg = crate::svg::comparison(
+                    (&rec_l, &ren_l, &set_l),
+                    (&rec_r, &ren_r, &set_r),
+                    opts.gap,
+                    total_secs,
+                );
+                std::fs::write(out, svg)?;
+            }
             Kind::Png => {
                 let last = render_pair(total_frames - 1, &mut ren_l, &mut ren_r);
                 last.save_png(out)?;
@@ -229,7 +242,7 @@ pub fn run(opts: CompareOpts) -> Result<()> {
                     );
                 }
             }
-            _ => bail!("`k7 compare` supports gif, mp4, webm, or png outputs"),
+            _ => bail!("`k7 compare` supports svg, gif, mp4, webm, or png outputs"),
         }
         if !quiet {
             eprintln!("  wrote {} ({w}x{h}, {total_frames} frames)", out.display());
