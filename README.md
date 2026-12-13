@@ -125,6 +125,10 @@ After `Wait`, use `Assert /passed/` or `AssertNot /failed/` to test the visible 
 
 `k7 doctor` checks tool paths and font selection. `k7 explain demo.tape` prints parsed commands (including potentially sensitive inputs) without running them; `k7 lint demo.tape` flags long sleeps and suspicious input. `k7 fmt demo.tape` normalizes whitespace to stdout after checking parsed commands. `k7 inspect [demo.k7] --json` reports capabilities or recording metadata. `validate`, `themes`, `presets`, `settings`, `frames` and `backgrounds` also support `--json`.
 
+### Offline browser studio
+
+After capture, run `k7 studio --web demo.k7 -o studio.html`. Open the standalone page to switch between five pre-rendered styles, scrub, play and download animated SVGs. It needs no server or network. The page embeds all five recordings; treat it like the source recording.
+
 ## Options
 
 ```bash

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Offline browser studio.
+
 - Developer diagnostics and JSON catalogs.
 
 - Screen assertions and regex camera targets.

@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>k7 Studio</title>
+<style>
+*{box-sizing:border-box}body{background:#101116;color:#f0f0fa;margin:0 auto;max-width:1240px;padding:3vw;font:16px system-ui}header,footer,nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}h1{font-size:24px}a,button{color:inherit;background:#282b38;border:none;border-radius:10px;font:inherit;padding:12px 18px;cursor:pointer;text-decoration:none}a,button[aria-pressed=true]{background:#c6b6ff;color:#171321}main{background:#08090e;border-radius:18px;margin:20px 0;display:grid;place-items:center;height:58vh}img{width:100%;height:58vh;object-fit:contain}input{flex:1;accent-color:#bb9eff}output{font-variant-numeric:tabular-nums}pre{color:#c6b6ff;user-select:all}
+</style>
+<header><h1>k7 Studio</h1><a id="save">Download SVG ↓</a></header>
+<nav aria-label="Visual presets"></nav><main><img alt="Recording preview"></main>
+<footer><button id="toggle">Pause</button><input aria-label="Playback position" type="range" min="0" step="0.01" value="0"><output></output></footer><pre></pre>
+<script>
+const clips=CLIPS_JSON, duration=SECONDS_JSON;
+const $=selector=>document.querySelector(selector), bar=$('input'), image=$('img'), download=$('#save');
+let playing=true, offset=0, started=0, source='', current='';
+bar.max=duration;
+function url(svg){return URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))}
+function time(){return playing?(offset+(performance.now()-started)/1000)%duration:offset}
+function show(){
+  started=performance.now();
+  const css=`<style>*{animation-delay:-${offset}s!important;animation-play-state:${playing?'running':'paused'}!important}</style>`;
+  URL.revokeObjectURL(image.src);
+  image.src=url(source.replace('</svg>',css+'</svg>'));
+  $('#toggle').textContent=playing?'Pause':'Play';
+}
+function select(name){
+  offset=time();current=name;
+  source=new TextDecoder().decode(Uint8Array.from(atob(clips[name]),x=>x.charCodeAt(0)));
+  URL.revokeObjectURL(download.href);download.href=url(source);download.download=name+'.svg';
+  for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',b.textContent===name);
+  $('pre').textContent=`Set Preset "${name}"`;
+  show();
+}
+for(const name of Object.keys(clips)){
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(name);$('nav').append(b);
+}
+bar.oninput=()=>{offset=Number(bar.value);playing=false;show()};
+$('#toggle').onclick=()=>{offset=time();playing=!playing;show()};
+function tick(){const t=time();if(playing)bar.value=t;$('output').value=`${t.toFixed(2)} / ${duration.toFixed(2)} s`;requestAnimationFrame(tick)}
+started=performance.now();select('cinematic');tick();
+</script></html>

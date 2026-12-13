@@ -155,6 +155,9 @@ enum Cmd {
     },
     /// Interactive live studio (alias for `k7 preview --interactive`)
     Studio {
+        /// Generate a standalone browser studio from a .k7 recording
+        #[arg(long)]
+        web: bool,
         /// Take initial settings from this tape
         tape: Option<PathBuf>,
     },
@@ -513,7 +516,36 @@ fn real_main() -> Result<()> {
                 preview(tape.as_deref(), opts, &log)
             }
         }
-        Some(Cmd::Studio { tape }) => match tape {
+        Some(Cmd::Studio { tape, web: true }) => {
+            let path = tape.context("studio --web requires a .k7 recording; see k7 capture")?;
+            let (rec, s) = k7::archive::load(&path)?;
+            let mut clips = std::collections::BTreeMap::new();
+            for (name, ..) in settings::PRESETS {
+                let mut style = s.clone();
+                style.apply("Preset", name)?;
+                let renderer = Renderer::new(&style, Path::new("."))?;
+                let svg = k7::svg::render_svg(&rec, &renderer, &style);
+                clips.insert(name, preview::base64_encode(svg.as_bytes()));
+            }
+            let duration =
+                rec.frames.len() as f64 / (s.framerate as f64 * s.playback_speed as f64).max(1.);
+            let page = include_str!("studio.html")
+                .replace("SECONDS_JSON", &duration.to_string())
+                .replace("CLIPS_JSON", &serde_json::to_string(&clips)?);
+            let out = opts
+                .output
+                .first()
+                .cloned()
+                .unwrap_or_else(|| path.with_extension("studio.html"));
+            if out.extension().is_none_or(|ext| ext != "html") {
+                bail!("studio --web writes .html files");
+            }
+            encode::ensure_parent(&out)?;
+            std::fs::write(&out, page)?;
+            log(&format!("open {} in your browser", out.display()));
+            Ok(())
+        }
+        Some(Cmd::Studio { tape, web: false }) => match tape {
             None => {
                 let settings =
                     build_settings(&Tape { commands: vec![] }, &opts.set, Path::new("."))?;
