@@ -76,6 +76,9 @@ struct Opts {
     #[arg(long, global = true)]
     optimize: bool,
 
+    /// Return structured data for catalog, inspection and validation commands
+    #[arg(long, global = true)]
+    json: bool,
     /// Only print errors
     #[arg(short, long, global = true)]
     quiet: bool,
@@ -111,6 +114,16 @@ enum Cmd {
         #[arg(long, default_value = "docs/assets")]
         out_dir: PathBuf,
     },
+    /// Report available shell, video encoder and default font
+    Doctor,
+    /// Report version and capabilities or inspect a .k7 recording
+    Inspect { recording: Option<PathBuf> },
+    /// Show parsed commands without executing them (may reveal private inputs)
+    Explain { tape: PathBuf },
+    /// Check for long fixed waits and potentially sensitive text
+    Lint { tape: PathBuf },
+    /// Normalize trailing whitespace and line endings; print to stdout
+    Fmt { tape: PathBuf },
     /// Create a starter tape file
     New { name: PathBuf },
     /// Record an interactive terminal session into a `.tape` file (stdout or `-o file.tape`)
@@ -222,7 +235,108 @@ fn real_main() -> Result<()> {
             eprintln!("{m}");
         }
     };
+    if opts.json {
+        use serde_json::json;
+        let data = match &cli.command {
+            Some(Cmd::Themes { action: None }) => json!(theme::names().collect::<Vec<_>>()),
+            Some(Cmd::Settings) => json!(settings::KEYS),
+            Some(Cmd::Frames { export: None }) => json!(frame::BUILTIN),
+            Some(Cmd::Backgrounds) => json!(
+                background::PRESETS
+                    .iter()
+                    .map(|p| p.name)
+                    .collect::<Vec<_>>()
+            ),
+            Some(Cmd::Presets) => json!(settings::PRESETS.iter().map(|p| p.0).collect::<Vec<_>>()),
+            Some(Cmd::Inspect { .. } | Cmd::Validate { .. }) => serde_json::Value::Null,
+            _ => bail!("--json supports inspect, validate and listing commands"),
+        };
+        if !data.is_null() {
+            println!("{data}");
+            return Ok(());
+        }
+    }
     match cli.command {
+        Some(Cmd::Doctor) => {
+            for name in ["bash", "ffmpeg", "gifsicle"] {
+                println!(
+                    "{name}: {}",
+                    which::which(name)
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_else(|_| "not found".into())
+                );
+            }
+            let s = settings::Settings::default();
+            println!(
+                "font: {}",
+                k7::font::Fonts::new(&s.font_family, s.font_size)?.family_name()
+            );
+            Ok(())
+        }
+        Some(Cmd::Inspect { recording }) => {
+            use serde_json::json;
+            let data = if let Some(path) = recording {
+                let (rec, s) = k7::archive::load(&path)?;
+                json!({"frames":rec.frames.len(),"snapshots":rec.snapshots.len(),"fps":s.framerate,"columns":s.columns,"rows":s.rows,"playback_speed":s.playback_speed})
+            } else {
+                json!({"version":env!("CARGO_PKG_VERSION"),"themes":theme::names().count(),"backgrounds":background::PRESETS.len(),"presets":settings::PRESETS.len()})
+            };
+            println!(
+                "{}",
+                if opts.json {
+                    data.to_string()
+                } else {
+                    serde_json::to_string_pretty(&data)?
+                }
+            );
+            Ok(())
+        }
+        Some(Cmd::Explain { tape }) => {
+            for (line, c) in load(&tape)?.0.commands {
+                println!("{line:4} {c:?}");
+            }
+            Ok(())
+        }
+        Some(Cmd::Fmt { tape }) => {
+            let before = Tape::load(&tape)?;
+            let text = std::fs::read_to_string(&tape)?;
+            let formatted = text
+                .lines()
+                .map(str::trim_end)
+                .collect::<Vec<_>>()
+                .join("\n");
+            let after = Tape::parse(&formatted)?;
+            if before.commands != after.commands {
+                bail!("formatting would change tape semantics");
+            }
+            println!("{formatted}");
+            Ok(())
+        }
+        Some(Cmd::Lint { tape }) => {
+            let (t, base) = load(&tape)?;
+            build_settings(&t, &opts.set, &base)?;
+            let sensitive = k7::archive::sensitive(&[])?;
+            let mut warnings = 0;
+            for (line, c) in t.commands {
+                let warning = match c {
+                    Command::Sleep(d) if d >= Duration::from_secs(3) => {
+                        "long fixed wait; consider Wait+Screen"
+                    }
+                    Command::Type { text, .. } | Command::Env(_, text)
+                        if sensitive.is_match(&text) =>
+                    {
+                        "possibly sensitive input"
+                    }
+                    _ => continue,
+                };
+                warnings += 1;
+                eprintln!("line {line}: {warning}");
+            }
+            if warnings > 0 {
+                bail!("{warnings} lint warning(s)");
+            }
+            Ok(())
+        }
         None => {
             let Some(path) = cli.tape else {
                 bail!("no tape given; try `k7 new demo.tape` or `k7 --help`");
@@ -346,16 +460,25 @@ fn real_main() -> Result<()> {
         ),
         Some(Cmd::Validate { tapes }) => {
             let mut failed = 0;
+            let mut reports = Vec::new();
             for t in &tapes {
                 match load(t)
                     .and_then(|(tape, base)| build_settings(&tape, &opts.set, &base).map(|_| ()))
                 {
+                    Ok(()) if opts.json => reports.push(serde_json::json!({"path":t,"valid":true})),
                     Ok(()) => log(&format!("ok {}", t.display())),
                     Err(e) => {
                         failed += 1;
-                        eprintln!("error: {}: {e:#}", t.display());
+                        if opts.json {
+                            reports.push(serde_json::json!({"path":t,"valid":false,"error":format!("{e:#}")}));
+                        } else {
+                            eprintln!("error: {}: {e:#}", t.display());
+                        }
                     }
                 }
+            }
+            if opts.json {
+                println!("{}", serde_json::to_string(&reports)?);
             }
             if failed > 0 {
                 bail!("{failed} tape(s) invalid");

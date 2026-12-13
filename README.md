@@ -121,6 +121,10 @@ Run `k7 capture demo.tape -o demo.k7` then `k7 render demo.k7 --preset cinematic
 
 After `Wait`, use `Assert /passed/` or `AssertNot /failed/` to test the visible screen immediately. `Focus@300ms /passed/` zooms to 1.5× and `Spotlight /passed/` highlights the last matching visible row. Missing targets fail the run. `Hold 1s` is an alias for `Sleep 1s`.
 
+### Developer diagnostics and JSON catalogs
+
+`k7 doctor` checks tool paths and font selection. `k7 explain demo.tape` prints parsed commands (including potentially sensitive inputs) without running them; `k7 lint demo.tape` flags long sleeps and suspicious input. `k7 fmt demo.tape` normalizes whitespace to stdout after checking parsed commands. `k7 inspect [demo.k7] --json` reports capabilities or recording metadata. `validate`, `themes`, `presets`, `settings`, `frames` and `backgrounds` also support `--json`.
+
 ## Options
 
 ```bash
