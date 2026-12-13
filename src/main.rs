@@ -12,6 +12,8 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
+mod mcp;
+
 const SKILL: &str = include_str!("../skills/k7/SKILL.md");
 
 #[derive(Parser, Debug)]
@@ -116,6 +118,8 @@ enum Cmd {
     },
     /// Report available shell, video encoder and default font
     Doctor,
+    /// Serve read-only MCP tools over stdio; optionally expose one recording
+    Mcp { recording: Option<PathBuf> },
     /// Report version and capabilities or inspect a .k7 recording
     Inspect { recording: Option<PathBuf> },
     /// Show parsed commands without executing them (may reveal private inputs)
@@ -260,6 +264,7 @@ fn real_main() -> Result<()> {
         }
     }
     match cli.command {
+        Some(Cmd::Mcp { recording }) => mcp::serve(recording.as_deref()),
         Some(Cmd::Doctor) => {
             for name in ["bash", "ffmpeg", "gifsicle"] {
                 println!(

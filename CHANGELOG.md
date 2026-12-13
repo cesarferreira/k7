@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Read-only MCP tools.
+
 - Offline browser studio.
 
 - Developer diagnostics and JSON catalogs.

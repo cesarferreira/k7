@@ -129,6 +129,10 @@ After `Wait`, use `Assert /passed/` or `AssertNot /failed/` to test the visible 
 
 After capture, run `k7 studio --web demo.k7 -o studio.html`. Open the standalone page to switch between five pre-rendered styles, scrub, play and download animated SVGs. It needs no server or network. The page embeds all five recordings; treat it like the source recording.
 
+### Read-only MCP tools
+
+Configure a stdio client to start `k7 mcp` to list themes and presets and preview styles as PNG. `k7 mcp demo.k7` additionally grants access to inspect and export that recording as SVG text. Only select recordings you want to share with the client. Tools cannot run tapes or select arbitrary files.
+
 ## Options
 
 ```bash
