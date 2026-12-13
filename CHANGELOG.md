@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Fix hairline seams in SVG terminal block art at fractional zoom levels.
+
 - Preserve perspective during SVG tilt and resize, including projected window shadows and layered preset wallpapers.
 
 - Turn a terminal’s final screen into a looping SVG perspective crawl with `Set SpaceCrawl 26s`.

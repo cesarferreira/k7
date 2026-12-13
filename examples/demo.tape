@@ -39,7 +39,7 @@ Enter
 Wait+Screen /from tape scripts/
 Show
 Sleep 550ms
-Zoom@1100ms 1.20 center
+Zoom@1100ms 1.22 center
 Sleep 1.9s
 
 Hide

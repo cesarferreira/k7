@@ -803,6 +803,16 @@ fn svg_background_def(out: &mut String, renderer: &Renderer, id: &str) -> String
     format!("url(#{id}-gradient)")
 }
 
+// Use identical absolute edges for adjacent cells and both layers of block art.
+// Rounding widths separately or padding backgrounds lets a seam show through at zoom.
+fn cell_rect(out: &mut String, x: f32, y: f32, right: f32, bottom: f32, color: Rgba) {
+    let _ = writeln!(
+        out,
+        r#"<path d="M{x:.3} {y:.3}H{right:.3}V{bottom:.3}H{x:.3}Z" fill="{}" shape-rendering="crispEdges"/>"#,
+        hex(color)
+    );
+}
+
 fn write_screen_svg(
     out: &mut String,
     screen: &vt100::Screen,
@@ -859,12 +869,13 @@ fn write_screen_svg(
                 }
                 (Some(s), other) => {
                     let x = l.term_x + s as f32 * l.cell_w;
-                    let rw = (col - s) as f32 * l.cell_w + 0.5;
-                    let _ = writeln!(
+                    cell_rect(
                         out,
-                        r#"  <rect x="{x:.1}" y="{y:.1}" width="{rw:.1}" height="{:.1}" fill="{}"/>"#,
-                        l.cell_h + 0.5,
-                        hex(run_bg)
+                        x,
+                        y,
+                        l.term_x + col as f32 * l.cell_w,
+                        y + l.cell_h,
+                        run_bg,
                     );
                     if let Some(c) = other {
                         run_start = Some(col);
@@ -956,13 +967,16 @@ fn write_screen_svg(
             }
             let x = l.term_x + start_col as f32 * l.cell_w;
             if block {
-                let by = if ch == "▄" { y + l.cell_h / 2. } else { y };
-                let bh = if ch == "█" { l.cell_h } else { l.cell_h / 2. };
-                let _ = writeln!(
+                let mid = y + l.cell_h / 2.;
+                let top = if ch == "▄" { mid } else { y };
+                let bottom = if ch == "▀" { mid } else { y + l.cell_h };
+                cell_rect(
                     out,
-                    r#"<rect x="{x:.1}" y="{by:.1}" width="{:.1}" height="{bh:.1}" fill="{}" shape-rendering="crispEdges"/>"#,
-                    (col - start_col) as f32 * l.cell_w,
-                    hex(style.0)
+                    x,
+                    top,
+                    l.term_x + col as f32 * l.cell_w,
+                    bottom,
+                    style.0,
                 );
                 continue;
             }
@@ -1001,6 +1015,26 @@ mod tests {
     use crate::effects::Timeline;
     use std::num::NonZeroU16;
     use std::path::Path;
+
+    #[test]
+    fn half_blocks_and_backgrounds_share_pixel_edges() {
+        let s = Settings::default();
+        let mut layout = Renderer::new(&s, Path::new(".")).unwrap().layout;
+        layout.term_x = 0.;
+        layout.term_y = 0.;
+        layout.cell_w = 13.246;
+        layout.cell_h = 31.;
+        let mut parser =
+            vt100::Parser::new(NonZeroU16::new(2).unwrap(), NonZeroU16::new(8).unwrap(), 0);
+        parser.process("\x1b[48;2;169;153;222m▀\x1b[48;2;48;41;74m▀".as_bytes());
+        let mut svg = String::new();
+        write_screen_svg(&mut svg, parser.screen(), false, &layout, &s.theme, None);
+        // Two adjacent backgrounds under a single foreground run, as in cassette.sh.
+        assert!(svg.contains("M0.000 0.000H13.246V31.000"));
+        assert!(svg.contains("M13.246 0.000H26.492V31.000"));
+        assert!(svg.contains("M0.000 0.000H26.492V15.500"));
+        assert_eq!(svg.matches("crispEdges").count(), 3);
+    }
 
     #[test]
     fn space_crawl_projects_only_the_final_screen() {
@@ -1123,7 +1157,8 @@ mod tests {
         assert!(svg.contains("@keyframes"));
         assert!(svg.contains("&lt;hello&gt; &amp; world"));
         assert!(svg.contains("done!"));
-        assert_eq!(svg.matches("crispEdges").count(), 3);
+        // Three block runs plus one cursor background in each snapshot.
+        assert_eq!(svg.matches("crispEdges").count(), 5);
 
         // Effects must advance even when every frame shares a single terminal snapshot.
         use crate::effects::{Easing, HighlightSpec, TiltAngles, ZoomSpec};
