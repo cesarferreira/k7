@@ -194,18 +194,6 @@ fn ffmpeg(
         .with_context(|| format!("starting ffmpeg for {}", path.display()))
 }
 
-/// Raw RGBA (straight alpha) for ffmpeg; our canvases are opaque except a
-/// transparent Backdrop, which only survives in PNG.
-fn rgba(pm: &tiny_skia::Pixmap) -> Vec<u8> {
-    pm.pixels()
-        .iter()
-        .flat_map(|p| {
-            let c = p.demultiply();
-            [c.red(), c.green(), c.blue(), c.alpha()]
-        })
-        .collect()
-}
-
 /// Pure-Rust streaming GIF encoder with duplicate-frame coalescing.
 /// Used automatically when `ffmpeg` is not installed (or when `K7_NATIVE_GIF=1`).
 struct NativeGif {
@@ -394,7 +382,8 @@ pub fn write_outputs(
 
     if !procs.is_empty() || !native_gifs.is_empty() || !frame_dirs.is_empty() {
         type FrameKey = (u32, bool, EffectsCacheKey);
-        let need_pm = !frame_dirs.is_empty();
+        let need_rgba = !procs.is_empty() || !native_gifs.is_empty();
+        let need_png = !frame_dirs.is_empty();
         let mut prev_key: Option<FrameKey> = None;
 
         // Render in bounded chunks of 64 frames so memory stays capped while
@@ -415,23 +404,29 @@ pub fn write_outputs(
                 }
             }
 
-            let rendered: Vec<(Vec<u8>, Option<tiny_skia::Pixmap>)> = unique
+            let rendered = unique
                 .par_iter()
                 .map_init(
                     || renderer.clone(),
                     |r, (key, fi)| {
                         let fx = rec.timeline.evaluate(*fi);
                         let pm = r.render_with_effects(&rec.snapshots[key.0 as usize], key.1, &fx);
-                        let raw = rgba(&pm);
-                        (raw, need_pm.then_some(pm))
+                        // Compress once per distinct frame, not once per file or playback tick.
+                        let png = need_png.then(|| pm.encode_png()).transpose()?;
+                        let raw = if need_rgba {
+                            pm.take_demultiplied()
+                        } else {
+                            Vec::new()
+                        };
+                        Ok((raw, png))
                     },
                 )
-                .collect();
+                .collect::<Result<Vec<_>>>()?;
 
             for (offset, key) in chunk_keys.into_iter().enumerate() {
                 let n = chunk_idx * 64 + offset;
                 let same_as_prev = prev_key.as_ref() == Some(&key);
-                let (raw, pm) = &rendered[seen[&key]];
+                let (raw, png) = &rendered[seen[&key]];
                 prev_key = Some(key);
                 for (path, _, child) in &mut procs {
                     let stdin = child.stdin.as_mut().expect("piped stdin");
@@ -445,9 +440,9 @@ pub fn write_outputs(
                 for ng in &mut native_gifs {
                     ng.push(raw, same_as_prev)?;
                 }
-                if let Some(pm) = pm {
+                if let Some(png) = png {
                     for dir in &frame_dirs {
-                        pm.save_png(dir.join(format!("frame-{:05}.png", n + 1)))?;
+                        std::fs::write(dir.join(format!("frame-{:05}.png", n + 1)), png)?;
                     }
                 }
             }

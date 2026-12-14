@@ -99,6 +99,52 @@ fn docs_check_preserves_baselines() {
 }
 
 #[test]
+fn frame_export_preserves_repeats_and_changes_across_chunks() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("demo.cast"),
+        r#"{"version":2,"width":20,"height":5}
+[0,"o","first"]
+[1.3,"o"," second"]
+"#,
+    )
+    .unwrap();
+    let out = bin()
+        .current_dir(dir.path())
+        .args([
+            "demo.cast",
+            "--set",
+            "Framerate=50",
+            "--set",
+            "CursorBlink=false",
+        ])
+        .args([
+            "--engine", "native", "-o", "frames", "-o", "demo.gif", "-o", "last.png",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let frames = dir.path().join("frames");
+    let frame = |n| std::fs::read(frames.join(format!("frame-{n:05}.png"))).unwrap();
+    assert_eq!(frames.read_dir().unwrap().count(), 90);
+    assert_eq!(frame(1), frame(65));
+    assert_ne!(frame(65), frame(66));
+    assert_eq!(
+        frame(66),
+        std::fs::read(dir.path().join("last.png")).unwrap()
+    );
+    let gif = std::fs::File::open(dir.path().join("demo.gif")).unwrap();
+    let mut decoder = gif::DecodeOptions::new().read_info(gif).unwrap();
+    assert_eq!(decoder.read_next_frame().unwrap().unwrap().delay, 130);
+    assert_eq!(decoder.read_next_frame().unwrap().unwrap().delay, 50);
+    assert!(decoder.read_next_frame().unwrap().is_none());
+}
+
+#[test]
 fn vertical_import_keeps_wide_rows() {
     let dir = tmp("vertical");
     let line = "x".repeat(118) + "!";
