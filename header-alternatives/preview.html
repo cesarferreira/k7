@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>k7 — README Header Alternatives</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+    }
+    body.light {
+      --bg: #ffffff;
+      --card: #f6f8fa;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s, color 0.2s;
+    }
+    header {
+      max-width: 960px;
+      margin: 0 auto 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 24px; }
+    .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0; font-size: 18px; }
+    .tags { color: var(--muted); font-size: 13px; }
+    img {
+      display: block;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>k7 — 25 README Header Alternatives</h1>
+      <p class="sub">Toggle GitHub Dark / Light to see how each GIF sits on the README.</p>
+    </div>
+    <button onclick="document.body.classList.toggle('light')">Toggle Dark / Light GitHub</button>
+  </header>
+  <main>
+    <section>
+      <div class="meta">
+        <h2>01 — Frosted Glass &amp; Animated Aurora</h2>
+        <span class="tags">Glassmorphism · AnimatedBackground · Keystrokes HUD · Spotlight · <code>01-glass-aurora.tape</code></span>
+      </div>
+      <img src="01-glass-aurora.gif" alt="Frosted glassmorphism and animated aurora demo" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>02 — Studio MacBook Product Shot</h2>
+        <span class="tags">MacBook Device · Zoom · Spotlight · 3D Tilt · Live PTY Resize · Watermark · <code>02-studio-macbook.tape</code></span>
+      </div>
+      <img src="02-studio-macbook.gif" alt="MacBook studio demo with 3D tilt and live resize" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>03 — Product Launch Reel</h2>
+        <span class="tags">TitleCard · AutoZoom · HumanTyping · Ligatures &amp; Color Emoji · OutroCard · <code>03-product-launch.tape</code></span>
+      </div>
+      <img src="03-product-launch.gif" alt="Product launch trailer with title cards, autozoom, and emoji" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>04 — Light Editorial</h2>
+        <span class="tags">GitHub Light · macos-light · Porcelain · Spotlight + Zoom · Live <code>k7 demo.tape</code> · <code>04-light-editorial.tape</code></span>
+      </div>
+      <img src="04-light-editorial.gif" alt="Light mode editorial demo running k7 live" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>05 — Side-by-Side Compare (Dark vs Light)</h2>
+        <span class="tags"><code>k7 compare</code> · Tokyo Night + Cyberpunk vs Catppuccin Latte + Sakura · <code>05-compare-*.tape</code></span>
+      </div>
+      <img src="05-cyber-compare.gif" alt="Side-by-side dark and light theme comparison" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>06 — Browser Docs Mockup (Capture &amp; Render)</h2>
+        <span class="tags">Device <code>browser</code> · Nord · Nordic · Offline <code>k7 capture</code> → <code>k7 render --preset apple</code> · <code>06-browser-docs.tape</code></span>
+      </div>
+      <img src="06-browser-docs.gif" alt="Browser window mockup showing capture once and re-render offline" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>07 — iPad Pro &amp; Scrollback History</h2>
+        <span class="tags">Device <code>ipad</code> · Rose Pine · Monterey · <code>k7 backgrounds</code> Swatches · ScrollUp/ScrollDown · <code>07-ipad-pro.tape</code></span>
+      </div>
+      <img src="07-ipad-pro.gif" alt="iPad Pro mockup scrolling through k7 wallpaper swatches" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>08 — Stealth Hacker Terminal</h2>
+        <span class="tags">Matrix · Rings · Obsidian · Keystrokes HUD · Watermark · <code>k7 doctor</code> &amp; <code>k7 audit</code> · <code>08-hacker-matrix.tape</code></span>
+      </div>
+      <img src="08-hacker-matrix.gif" alt="Matrix green-on-black hacker terminal running k7 doctor and audit" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>09 — Warm Ember 3D Tilt &amp; Glass</h2>
+        <span class="tags">Gruvbox Dark · Ember · Glassmorphism · AnimatedBackground · 3D Tilt Sweep · Spring Easing · <code>09-ember-tilt.tape</code></span>
+      </div>
+      <img src="09-ember-tilt.gif" alt="3D tilted frosted glass window over warm ember background" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>10 — Retro Synthwave Cassette Hero</h2>
+        <span class="tags">Synthwave · Rings · Cyberpunk · AnimatedBackground · Spinning Pixel Cassette · Zoom · <code>10-synthwave-cassette.tape</code></span>
+      </div>
+      <img src="10-synthwave-cassette.gif" alt="Retro synthwave spinning pixel-art cassette hero" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>11 — Linux / GNOME Native</h2>
+        <span class="tags">One Dark · <code>gnome</code> Frame · Forest · Keystrokes HUD · <code>k7 frames</code> &amp; <code>k7 inspect --json</code> · <code>11-gnome-linux.tape</code></span>
+      </div>
+      <img src="11-gnome-linux.gif" alt="Ubuntu GNOME window over forest wallpaper" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>12 — Windows 11 &amp; VHS Migration</h2>
+        <span class="tags">Ayu Mirage · <code>windows</code> Frame · Desert · <code>k7 migrate</code> + <code>k7 validate</code> · <code>12-windows-fluent.tape</code></span>
+      </div>
+      <img src="12-windows-fluent.gif" alt="Windows 11 terminal migrating a VHS tape to k7" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>13 — Tidepool Live PTY Reflow</h2>
+        <span class="tags">Monokai Pro · Animated Tidepool · Format Matrix · Live <code>Resize</code> (SIGWINCH) · <code>13-tidepool-resize.tape</code></span>
+      </div>
+      <img src="13-tidepool-resize.gif" alt="Live PTY resize over animated tidepool background" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>14 — Minimalist Lavender</h2>
+        <span class="tags">Rose Pine Dawn · <code>minimal</code> (No Chrome) · Lavender · AutoZoom · HumanTyping · <code>14-lavender-minimal.tape</code></span>
+      </div>
+      <img src="14-lavender-minimal.gif" alt="Minimalist pastel lavender terminal with AutoZoom" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>15 — Split Workflow (Tape → Render)</h2>
+        <span class="tags"><code>k7 compare</code> · Midnight (<code>demo.tape</code>) vs Gruvbox + Ventura (live <code>k7</code> run) · <code>15-compare-*.tape</code></span>
+      </div>
+      <img src="15-split-workflows.gif" alt="Side-by-side split showing tape script on left and k7 render on right" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>16 — Kanagawa Ocean Glass</h2>
+        <span class="tags">Kanagawa · Animated Ocean · Glassmorphism · <code>k7 explain</code> · Spotlight + Zoom · <code>16-kanagawa-ocean.tape</code></span>
+      </div>
+      <img src="16-kanagawa-ocean.gif" alt="Kanagawa frosted glass over animated ocean running k7 explain" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>17 — Sunset Frosted Glass &amp; Progress Bar</h2>
+        <span class="tags">Horizon · Rings · Animated Sunset · Glassmorphism · Spring Easing · Live ANSI Progress Bar · <code>17-sunset-glass-card.tape</code></span>
+      </div>
+      <img src="17-sunset-glass-card.gif" alt="Horizon frosted glass card over animated sunset with progress bar" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>18 — Swiss Monochrome Noir</h2>
+        <span class="tags">TitleCard · Snazzy · <code>minimal</code> · Graphite Vignette · Watermark · Spotlight + Zoom · <code>18-graphite-noir.tape</code></span>
+      </div>
+      <img src="18-graphite-noir.gif" alt="Minimalist dark graphite noir demo with title card and watermark" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>19 — Editorial Solarized Paper</h2>
+        <span class="tags">Solarized Light · <code>macos-light</code> · Paper · AutoZoom · Keystrokes HUD · <code>k7 fmt</code> + <code>k7 validate</code> · <code>19-solarized-paper.tape</code></span>
+      </div>
+      <img src="19-solarized-paper.gif" alt="Solarized Light on paper wallpaper with AutoZoom formatting a tape" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>20 — MacBook Sonoma Cassette Hero</h2>
+        <span class="tags">Device <code>macbook</code> · TokyoNight Storm · Sonoma · Spinning Cassette + Zoom → <code>k7 new</code> · <code>20-sonoma-macbook-cassette.tape</code></span>
+      </div>
+      <img src="20-sonoma-macbook-cassette.gif" alt="MacBook mockup on Sonoma waves with spinning cassette and quickstart" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>21 — Electric Custom Gradient &amp; 3D Tilt</h2>
+        <span class="tags">Cobalt2 · Custom Hex Gradient <code>#0ea5e9 #7c3aed</code> · 3D Tilt · Keystrokes HUD · Cargo Test Vibe · <code>21-cobalt-gradient.tape</code></span>
+      </div>
+      <img src="21-cobalt-gradient.gif" alt="Cobalt2 over custom cyan-to-violet gradient with 3D tilt" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>22 — iPhone Pocket Terminal</h2>
+        <span class="tags">Device <code>iphone</code> · MaterialOcean · Big Sur · ANSI Palette Bar · Vertical Hero · <code>22-iphone-pocket.tape</code></span>
+      </div>
+      <img src="22-iphone-pocket.gif" style="max-width: 380px;" alt="iPhone device mockup showing vertical k7 terminal" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>23 — Alabaster Swiss Minimal (53 KB)</h2>
+        <span class="tags">Alabaster · <code>Frame "none"</code> · Custom Pastel Gradient · HumanTyping · <code>k7 new</code> → <code>validate</code> → <code>k7</code> · <code>23-alabaster-swiss.tape</code></span>
+      </div>
+      <img src="23-alabaster-swiss.gif" alt="Borderless Alabaster light terminal over soft pastel gradient" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>24 — Iceberg Typing &amp; Keystrokes HUD</h2>
+        <span class="tags">iceberg-dark · Nordic · HumanTyping + Backspace Typo Fix · Live Keystrokes HUD · <code>24-iceberg-keystrokes.tape</code></span>
+      </div>
+      <img src="24-iceberg-keystrokes.gif" alt="Iceberg dark terminal demonstrating human typing, typo correction, and Keystrokes HUD" />
+    </section>
+
+    <section>
+      <div class="meta">
+        <h2>25 — Cross-Platform Frames (macOS vs Windows 11)</h2>
+        <span class="tags"><code>k7 compare</code> · Catppuccin Macchiato + Sequoia vs PaleNight + Windows 11 + Desert · <code>25-compare-*.tape</code></span>
+      </div>
+      <img src="25-compare-os-frames.gif" alt="Side-by-side comparison of macOS seamless frame and Windows 11 frame" />
+    </section>
+  </main>
+</body>
+</html>
