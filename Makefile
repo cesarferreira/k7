@@ -1,4 +1,4 @@
-.PHONY: all build build-release install clean test ci check fmt lint run demo header gifs release
+.PHONY: all build build-release install clean test ci check fmt lint run demo header screenshots gifs release
 
 LEVEL ?= minor
 
@@ -55,8 +55,15 @@ demo: install
 header:
 	k7 examples/demo.tape
 
-# Re-generate all README animations and screenshots from examples/*.tape
+# Standalone README images not exported by the example tapes.
+screenshots:
+	sh examples/studio-screenshot.sh
+	k7 preview -s Width=1600 -s Height=1000 -s Device=macbook -s Frame=macos-seamless \
+		-s Background=sonoma -s 'Backdrop=#f2f2f7' -s Title=k7 -o public/screenshot.png
+
+# Regenerate all README animations and screenshots.
 gifs: install
+	$(MAKE) screenshots
 	k7 examples/space-crawl.tape
 	k7 examples/quickstart.tape
 	k7 examples/zoom-and-caption.tape

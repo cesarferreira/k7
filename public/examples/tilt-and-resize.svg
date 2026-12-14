@@ -119,7 +119,7 @@
 <use href="#k7-wave3" y="-3.8" opacity=".032"/><use href="#k7-wave3" y="-7.7" opacity=".032"/><use href="#k7-wave3" y="-11.5" opacity=".032"/><use href="#k7-wave3" y="-15.3" opacity=".032"/><use href="#k7-wave3" y="-19.2" opacity=".032"/><use href="#k7-wave3" y="-23.0" opacity=".032"/><use href="#k7-wave3" y="0.0" fill="#5c3558"/><use href="#k7-wave3" y="3.5" fill="#5a3356"/><use href="#k7-wave3" y="6.9" fill="#593354"/><use href="#k7-wave3" y="10.4" fill="#573152"/><use href="#k7-wave3" y="13.8" fill="#553051"/><use href="#k7-wave3" y="17.2" fill="#532e50"/><use href="#k7-wave3" y="20.7" fill="#532d4e"/><use href="#k7-wave3" y="24.1" fill="#512c4c"/><use href="#k7-wave3" y="27.6" fill="#4f2a4a"/><use href="#k7-wave3" y="31.1" fill="#4d2949"/><use href="#k7-wave3" y="34.5" fill="#4c2748"/><use href="#k7-wave3" y="38.0" fill="#4a2646"/><use href="#k7-wave3" y="41.4" fill="#492544"/><use href="#k7-wave3" y="44.9" fill="#472343"/><use href="#k7-wave3" y="48.3" fill="#462242"/><use href="#k7-wave3" y="51.8" fill="#442140"/><use href="#k7-wave3" y="55.2" fill="#43203f"/><use href="#k7-wave3" y="58.6" fill="#411f3d"/><use href="#k7-wave3" y="62.1" fill="#401e3c"/><use href="#k7-wave3" y="65.6" fill="#3f1d3b"/><use href="#k7-wave3" y="69.0" fill="#3d1c39"/><use href="#k7-wave3" y="72.5" fill="#3b1b37"/><use href="#k7-wave3" y="75.9" fill="#3b1937"/><use href="#k7-wave3" y="79.3" fill="#391835"/><use href="#k7-wave3" y="82.8" fill="#381734"/><radialGradient id="k7-halo0"><stop offset="0.000" stop-color="#fff2b0" stop-opacity="0.533"/><stop offset="0.167" stop-color="#fff2b0" stop-opacity="0.370"/><stop offset="0.333" stop-color="#fff2b0" stop-opacity="0.237"/><stop offset="0.500" stop-color="#fff2b0" stop-opacity="0.133"/><stop offset="0.667" stop-color="#fff2b0" stop-opacity="0.059"/><stop offset="0.833" stop-color="#fff2b0" stop-opacity="0.015"/><stop offset="1.000" stop-color="#fff2b0" stop-opacity="0.000"/></radialGradient><circle cx="400" cy="161" r="161" fill="url(#k7-halo0)"/>
 </g></g></g><filter id="k7-sh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12.0"/></filter>
 <g id="k7-s0">
-<g id="k7-s0-r0">  <rect x="71.3" y="92.0" width="10.1" height="22.5" fill="#524f67"/>
+<g id="k7-s0-r0"><path d="M71.266 92.000H80.898V114.000H71.266Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="109.0" fill="#c4a7e7" class="b">❯</text>
 </g></g>
 <path id="k7-body0" d="M42.00,30.00L758.00,30.00Q770.00,30.00 770.00,42.00L770.00,418.00Q770.00,430.00 758.00,430.00L42.00,430.00Q30.00,430.00 30.00,418.00L30.00,42.00Q30.00,30.00 42.00,30.00Z"/><clipPath id="k7-clip0"><use href="#k7-body0"/></clipPath><g id="k7-w0">
@@ -128,27 +128,27 @@
   <circle cx="71.0" cy="50.0" r="6.5" fill="#febc2e"/>
   <circle cx="92.0" cy="50.0" r="6.5" fill="#28c840"/>
 </g><use href="#k7-body0" fill="none" stroke="#00000099" stroke-width="2"/></g></g><g id="k7-s1">
-<g id="k7-s1-r0">  <rect x="80.9" y="92.0" width="10.1" height="22.5" fill="#524f67"/>
+<g id="k7-s1-r0"><path d="M80.898 92.000H90.531V114.000H80.898Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="109.0" fill="#c4a7e7" class="b">❯</text>
   <text x="71.3" y="109.0" fill="#e0def4">k</text>
 </g></g>
 <g id="k7-s2">
-<g id="k7-s2-r0">  <rect x="90.5" y="92.0" width="10.1" height="22.5" fill="#524f67"/>
+<g id="k7-s2-r0"><path d="M90.531 92.000H100.164V114.000H90.531Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="109.0" fill="#c4a7e7" class="b">❯</text>
   <text x="71.3" y="109.0" fill="#e0def4">k7</text>
 </g></g>
 <g id="k7-s3">
-<g id="k7-s3-r0">  <rect x="100.2" y="92.0" width="10.1" height="22.5" fill="#524f67"/>
+<g id="k7-s3-r0"><path d="M100.164 92.000H109.797V114.000H100.164Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="109.0" fill="#c4a7e7" class="b">❯</text>
   <text x="71.3" y="109.0" fill="#e0def4">k7_</text>
 </g></g>
 <g id="k7-s4">
-<g id="k7-s4-r0">  <rect x="109.8" y="92.0" width="10.1" height="22.5" fill="#524f67"/>
+<g id="k7-s4-r0"><path d="M109.797 92.000H119.430V114.000H109.797Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="109.0" fill="#c4a7e7" class="b">❯</text>
   <text x="71.3" y="109.0" fill="#e0def4">k7_i</text>
 </g></g>
 <g id="k7-s5">
-<g id="k7-s5-r0">  <rect x="119.4" y="92.0" width="10.1" height="22.5" fill="#524f67"/>
+<g id="k7-s5-r0"><path d="M119.430 92.000H129.062V114.000H119.430Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="109.0" fill="#c4a7e7" class="b">❯</text>
   <text x="71.3" y="109.0" fill="#e0def4">k7_in</text>
 </g></g>
@@ -165,8 +165,8 @@
   <text x="71.3" y="109.0" fill="#e0def4">k7_info</text>
 </g><g id="k7-s8-r1">  <text x="52.0" y="131.0" fill="#c4a7e7" class="b">◆ k7</text>
   <text x="109.8" y="131.0" fill="#e0def4">terminal recorder</text>
-</g><g id="k7-s8-r2">  <text x="52.0" y="153.0" fill="#6e6a86">──────────────────────────────</text>
-</g><g id="k7-s8-r3">  <text x="52.0" y="175.0" fill="#31748f">●</text>
+</g><g id="k7-s8-r2">  <text x="52.0" y="153.0" fill="#706e86">──────────────────────────────</text>
+</g><g id="k7-s8-r3">  <text x="52.0" y="175.0" fill="#9ccfd8">●</text>
   <text x="71.3" y="175.0" fill="#e0def4">3D perspective tilt</text>
 </g><g id="k7-s8-r4">  <text x="52.0" y="197.0" fill="#ebbcba">●</text>
   <text x="71.3" y="197.0" fill="#e0def4">Live PTY window resize</text>
@@ -179,14 +179,14 @@
   <text x="71.3" y="109.0" fill="#e0def4">k7_info</text>
 </g><g id="k7-s9-r1">  <text x="52.0" y="131.0" fill="#c4a7e7" class="b">◆ k7</text>
   <text x="109.8" y="131.0" fill="#e0def4">terminal recorder</text>
-</g><g id="k7-s9-r2">  <text x="52.0" y="153.0" fill="#6e6a86">──────────────────────────────</text>
-</g><g id="k7-s9-r3">  <text x="52.0" y="175.0" fill="#31748f">●</text>
+</g><g id="k7-s9-r2">  <text x="52.0" y="153.0" fill="#706e86">──────────────────────────────</text>
+</g><g id="k7-s9-r3">  <text x="52.0" y="175.0" fill="#9ccfd8">●</text>
   <text x="71.3" y="175.0" fill="#e0def4">3D perspective tilt</text>
 </g><g id="k7-s9-r4">  <text x="52.0" y="197.0" fill="#ebbcba">●</text>
   <text x="71.3" y="197.0" fill="#e0def4">Live PTY window resize</text>
 </g><g id="k7-s9-r5">  <text x="52.0" y="219.0" fill="#f6c177">●</text>
   <text x="71.3" y="219.0" fill="#e0def4">Zero GPU required</text>
-</g><g id="k7-s9-r6">  <rect x="71.3" y="224.0" width="10.1" height="22.5" fill="#524f67"/>
+</g><g id="k7-s9-r6"><path d="M71.266 224.000H80.898V246.000H71.266Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="241.0" fill="#c4a7e7" class="b">❯</text>
 </g></g>
 <path id="k7-body1" d="M41.97,29.99L758.00,30.00Q770.00,30.00 770.00,42.00L769.97,417.99Q769.97,429.99 757.97,429.99L42.00,430.00Q30.00,430.00 30.00,418.00L29.97,41.99Q29.97,29.99 41.97,29.99Z"/><clipPath id="k7-clip1"><use href="#k7-body1"/></clipPath><g id="k7-w1">
@@ -264,14 +264,14 @@
   <text x="71.3" y="109.0" fill="#e0def4">k7_info</text>
 </g><g id="k7-s10-r1">  <text x="52.0" y="131.0" fill="#c4a7e7" class="b">◆ k7</text>
   <text x="109.8" y="131.0" fill="#e0def4">terminal recorder</text>
-</g><g id="k7-s10-r2">  <text x="52.0" y="153.0" fill="#6e6a86">──────────────────────────────</text>
-</g><g id="k7-s10-r3">  <text x="52.0" y="175.0" fill="#31748f">●</text>
+</g><g id="k7-s10-r2">  <text x="52.0" y="153.0" fill="#706e86">──────────────────────────────</text>
+</g><g id="k7-s10-r3">  <text x="52.0" y="175.0" fill="#9ccfd8">●</text>
   <text x="71.3" y="175.0" fill="#e0def4">3D perspective tilt</text>
 </g><g id="k7-s10-r4">  <text x="52.0" y="197.0" fill="#ebbcba">●</text>
   <text x="71.3" y="197.0" fill="#e0def4">Live PTY window resize</text>
 </g><g id="k7-s10-r5">  <text x="52.0" y="219.0" fill="#f6c177">●</text>
   <text x="71.3" y="219.0" fill="#e0def4">Zero GPU required</text>
-</g><g id="k7-s10-r6">  <rect x="71.3" y="224.0" width="10.1" height="22.5" fill="#524f67"/>
+</g><g id="k7-s10-r6"><path d="M71.266 224.000H80.898V246.000H71.266Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="241.0" fill="#c4a7e7" class="b">❯</text>
 </g></g>
 <path id="k7-body15" d="M26.46,30.61L754.19,27.85Q765.79,27.81 765.27,39.87L749.53,399.76Q749.05,410.78 737.96,411.14L44.43,433.35Q32.16,433.74 31.63,422.18L14.14,43.39Q13.55,30.66 26.46,30.61Z"/><clipPath id="k7-clip15"><use href="#k7-body15"/></clipPath><g id="k7-w15">
@@ -319,8 +319,8 @@
   <text x="71.3" y="109.0" fill="#e0def4">k7_info</text>
 </g><g id="k7-s11-r1">  <text x="52.0" y="131.0" fill="#c4a7e7" class="b">◆ k7</text>
   <text x="109.8" y="131.0" fill="#e0def4">terminal recorder</text>
-</g><g id="k7-s11-r2">  <text x="52.0" y="153.0" fill="#6e6a86">──────────────────────────────</text>
-</g><g id="k7-s11-r3">  <text x="52.0" y="175.0" fill="#31748f">●</text>
+</g><g id="k7-s11-r2">  <text x="52.0" y="153.0" fill="#706e86">──────────────────────────────</text>
+</g><g id="k7-s11-r3">  <text x="52.0" y="175.0" fill="#9ccfd8">●</text>
   <text x="71.3" y="175.0" fill="#e0def4">3D perspective tilt</text>
 </g><g id="k7-s11-r4">  <text x="52.0" y="197.0" fill="#ebbcba">●</text>
   <text x="71.3" y="197.0" fill="#e0def4">Live PTY window resize</text>
@@ -358,14 +358,14 @@
   <text x="71.3" y="109.0" fill="#e0def4">k7_info</text>
 </g><g id="k7-s12-r1">  <text x="52.0" y="131.0" fill="#c4a7e7" class="b">◆ k7</text>
   <text x="109.8" y="131.0" fill="#e0def4">terminal recorder</text>
-</g><g id="k7-s12-r2">  <text x="52.0" y="153.0" fill="#6e6a86">──────────────────────────────</text>
-</g><g id="k7-s12-r3">  <text x="52.0" y="175.0" fill="#31748f">●</text>
+</g><g id="k7-s12-r2">  <text x="52.0" y="153.0" fill="#706e86">──────────────────────────────</text>
+</g><g id="k7-s12-r3">  <text x="52.0" y="175.0" fill="#9ccfd8">●</text>
   <text x="71.3" y="175.0" fill="#e0def4">3D perspective tilt</text>
 </g><g id="k7-s12-r4">  <text x="52.0" y="197.0" fill="#ebbcba">●</text>
   <text x="71.3" y="197.0" fill="#e0def4">Live PTY window resize</text>
 </g><g id="k7-s12-r5">  <text x="52.0" y="219.0" fill="#f6c177">●</text>
   <text x="71.3" y="219.0" fill="#e0def4">Zero GPU required</text>
-</g><g id="k7-s12-r6">  <rect x="71.3" y="224.0" width="10.1" height="22.5" fill="#524f67"/>
+</g><g id="k7-s12-r6"><path d="M71.266 224.000H80.898V246.000H71.266Z" fill="#ffffff" shape-rendering="crispEdges"/>
   <text x="52.0" y="241.0" fill="#c4a7e7" class="b">❯</text>
 </g></g>
 <path id="k7-body28" d="M134.02,91.92L656.48,87.67Q668.17,87.58 667.78,99.55L659.80,347.28Q659.44,358.52 648.13,358.84L143.01,372.95Q130.82,373.29 130.43,361.63L121.82,104.47Q121.40,92.02 134.02,91.92Z"/><clipPath id="k7-clip28"><use href="#k7-body28"/></clipPath><g id="k7-w28">
@@ -408,8 +408,8 @@
   <text x="71.3" y="109.0" fill="#e0def4">k7_info</text>
 </g><g id="k7-s13-r1">  <text x="52.0" y="131.0" fill="#c4a7e7" class="b">◆ k7</text>
   <text x="109.8" y="131.0" fill="#e0def4">terminal recorder</text>
-</g><g id="k7-s13-r2">  <text x="52.0" y="153.0" fill="#6e6a86">──────────────────────────────</text>
-</g><g id="k7-s13-r3">  <text x="52.0" y="175.0" fill="#31748f">●</text>
+</g><g id="k7-s13-r2">  <text x="52.0" y="153.0" fill="#706e86">──────────────────────────────</text>
+</g><g id="k7-s13-r3">  <text x="52.0" y="175.0" fill="#9ccfd8">●</text>
   <text x="71.3" y="175.0" fill="#e0def4">3D perspective tilt</text>
 </g><g id="k7-s13-r4">  <text x="52.0" y="197.0" fill="#ebbcba">●</text>
   <text x="71.3" y="197.0" fill="#e0def4">Live PTY window resize</text>

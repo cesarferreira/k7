@@ -68,6 +68,8 @@ Sleep 2s
 > [!TIP]
 > The hero animation above is recorded from [`examples/demo.tape`](examples/demo.tape) (`k7 examples/demo.tape --preview` to play inline, `make header` to regenerate).
 
+Run `make gifs` to install the local build and regenerate all README images, or `make screenshots` for just the MacBook preview and Web Studio screenshot using the installed `k7`. Only the Studio screenshot needs a browser: run `npm install -g agent-browser && agent-browser install` once.
+
 ## Examples
 
 Every animation below is a **self-contained SVG** rendered from its `.tape` in [`examples/`](examples/) — click any title to view the script or run `k7 examples/<name>.tape`.

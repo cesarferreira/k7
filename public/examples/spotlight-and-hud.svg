@@ -1,530 +1,439 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="k7" viewBox="0 0 920 480" width="920" height="480" role="img"><g font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" style="font-variant-ligatures:normal"><g style="animation:k7f0 5.0200s step-end infinite">
-<use href="#k7-bg"/>
+<svg xmlns="http://www.w3.org/2000/svg" id="k7" viewBox="0 0 920 480" width="920" height="480" role="img"><g font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" style="font-variant-ligatures:normal"><use href="#k7-bg"/>
+<g style="animation:k7f0 5.0200s step-end infinite">
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s0" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f1 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s1" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f2 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s2" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f3 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s3" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f4 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s4" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f5 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s5" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f6 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s6" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f7 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s7" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f8 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s8" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f9 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s9" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f10 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s10" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f11 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s11" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f12 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s12" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f13 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s13" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f14 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s14" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f15 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s15" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f16 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s16" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f17 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s17" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f18 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s18" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f19 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s19" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f20 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s20" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f21 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s21" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f22 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s22" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f23 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s23" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f24 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s24" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f25 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s25" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f26 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f27 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/></g><g opacity="1.000">  <rect x="250.6" y="433.3" width="418.8" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Keystroke HUD + Row Spotlight</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f28 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.158"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.298">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.158"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="0.298">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f29 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.298"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.529">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.298"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="0.529">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f30 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.421"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.704">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.421"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="0.704">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f31 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.529"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.829">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.529"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="0.829">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f32 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.623"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.912">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="0.623"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="0.912">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f33 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.704"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.963">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.704"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="0.963">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f34 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.772"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.989">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.772"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="0.989">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f35 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.829"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.999">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.829"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="0.999">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f36 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.875"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.875"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f37 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.912"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.912"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f38 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.941"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.941"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f39 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.963"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.963"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f40 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.979"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.979"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f41 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.989"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.989"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f42 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.995"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.995"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f43 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.999"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="0.999"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f44 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f45 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f46 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="1.000"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f47 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.996"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f48 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.988"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f49 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.971"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f50 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.943"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f51 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.902"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f52 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.844"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f53 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.767"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f54 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.668"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f55 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.545"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f56 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.394"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f57 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><g opacity="0.213"><rect x="806" y="426" width="94" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="853" y="448" font-size="16" text-anchor="middle" fill="white">↵ Enter</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f58 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f59 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V187H38Z M38 215h844V442H38Z"/><rect x="52" y="187" width="3.5" height="28" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,187.00 38.00,187.00ZM38.00,215.00L882.00,215.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,187.00L53.75,187.00Q55.50,187.00 55.50,188.75L55.50,213.25Q55.50,215.00 53.75,215.00L53.75,215.00Q52.00,215.00 52.00,213.25L52.00,188.75Q52.00,187.00 53.75,187.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="296.8" y="433.3" width="326.4" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Spotlight a single row</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f60 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V180.06653H38Z M38 218.46674h844V442H38Z"/><rect x="52" y="180.06653" width="3.5" height="38.400208" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.298">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,180.07 38.00,180.07ZM38.00,218.47L882.00,218.47 882.00,442.00 38.00,442.00Z"/><path d="M53.75,180.07L53.75,180.07Q55.50,180.07 55.50,181.82L55.50,216.72Q55.50,218.47 53.75,218.47L53.75,218.47Q52.00,218.47 52.00,216.72L52.00,181.82Q52.00,180.07 53.75,180.07Z" fill="#f5e0dc"/></g></g><g opacity="0.298">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f61 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V173.90262H38Z M38 221.5487h844V442H38Z"/><rect x="52" y="173.90262" width="3.5" height="47.646088" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.529">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,173.90 38.00,173.90ZM38.00,221.55L882.00,221.55 882.00,442.00 38.00,442.00Z"/><path d="M53.75,173.90L53.75,173.90Q55.50,173.90 55.50,175.65L55.50,219.80Q55.50,221.55 53.75,221.55L53.75,221.55Q52.00,221.55 52.00,219.80L52.00,175.65Q52.00,173.90 53.75,173.90Z" fill="#f5e0dc"/></g></g><g opacity="0.529">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f62 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V168.46295H38Z M38 224.26852h844V442H38Z"/><rect x="52" y="168.46295" width="3.5" height="55.805573" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.704">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,168.46 38.00,168.46ZM38.00,224.27L882.00,224.27 882.00,442.00 38.00,442.00Z"/><path d="M53.75,168.46L53.75,168.46Q55.50,168.46 55.50,170.21L55.50,222.52Q55.50,224.27 53.75,224.27L53.75,224.27Q52.00,224.27 52.00,222.52L52.00,170.21Q52.00,168.46 53.75,168.46Z" fill="#f5e0dc"/></g></g><g opacity="0.704">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f63 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V163.70233H38Z M38 226.64883h844V442H38Z"/><rect x="52" y="163.70233" width="3.5" height="62.946503" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.829">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,163.70 38.00,163.70ZM38.00,226.65L882.00,226.65 882.00,442.00 38.00,442.00Z"/><path d="M53.75,163.70L53.75,163.70Q55.50,163.70 55.50,165.45L55.50,224.90Q55.50,226.65 53.75,226.65L53.75,226.65Q52.00,226.65 52.00,224.90L52.00,165.45Q52.00,163.70 53.75,163.70Z" fill="#f5e0dc"/></g></g><g opacity="0.829">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f64 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V159.57544H38Z M38 228.71228h844V442H38Z"/><rect x="52" y="159.57544" width="3.5" height="69.13684" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.912">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,159.58 38.00,159.58ZM38.00,228.71L882.00,228.71 882.00,442.00 38.00,442.00Z"/><path d="M53.75,159.58L53.75,159.58Q55.50,159.58 55.50,161.33L55.50,226.96Q55.50,228.71 53.75,228.71L53.75,228.71Q52.00,228.71 52.00,226.96L52.00,161.33Q52.00,159.58 53.75,159.58Z" fill="#f5e0dc"/></g></g><g opacity="0.912">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f65 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V156.03703H38Z M38 230.48148h844V442H38Z"/><rect x="52" y="156.03703" width="3.5" height="74.44444" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.963">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,156.04 38.00,156.04ZM38.00,230.48L882.00,230.48 882.00,442.00 38.00,442.00Z"/><path d="M53.75,156.04L53.75,156.04Q55.50,156.04 55.50,157.79L55.50,228.73Q55.50,230.48 53.75,230.48L53.75,230.48Q52.00,230.48 52.00,228.73L52.00,157.79Q52.00,156.04 53.75,156.04Z" fill="#f5e0dc"/></g></g><g opacity="0.963">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f66 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V153.04184H38Z M38 231.97908h844V442H38Z"/><rect x="52" y="153.04184" width="3.5" height="78.93724" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.989">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,153.04 38.00,153.04ZM38.00,231.98L882.00,231.98 882.00,442.00 38.00,442.00Z"/><path d="M53.75,153.04L53.75,153.04Q55.50,153.04 55.50,154.79L55.50,230.23Q55.50,231.98 53.75,231.98L53.75,231.98Q52.00,231.98 52.00,230.23L52.00,154.79Q52.00,153.04 53.75,153.04Z" fill="#f5e0dc"/></g></g><g opacity="0.989">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f67 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V150.54459H38Z M38 233.2277h844V442H38Z"/><rect x="52" y="150.54459" width="3.5" height="82.68312" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.999">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,150.54 38.00,150.54ZM38.00,233.23L882.00,233.23 882.00,442.00 38.00,442.00Z"/><path d="M53.75,150.54L53.75,150.54Q55.50,150.54 55.50,152.29L55.50,231.48Q55.50,233.23 53.75,233.23L53.75,233.23Q52.00,233.23 52.00,231.48L52.00,152.29Q52.00,150.54 53.75,150.54Z" fill="#f5e0dc"/></g></g><g opacity="0.999">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f68 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V148.5H38Z M38 234.25h844V442H38Z"/><rect x="52" y="148.5" width="3.5" height="85.75" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,148.50 38.00,148.50ZM38.00,234.25L882.00,234.25 882.00,442.00 38.00,442.00Z"/><path d="M53.75,148.50L53.75,148.50Q55.50,148.50 55.50,150.25L55.50,232.50Q55.50,234.25 53.75,234.25L53.75,234.25Q52.00,234.25 52.00,232.50L52.00,150.25Q52.00,148.50 53.75,148.50Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f69 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V146.86282H38Z M38 235.06859h844V442H38Z"/><rect x="52" y="146.86282" width="3.5" height="88.205765" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,146.86 38.00,146.86ZM38.00,235.07L882.00,235.07 882.00,442.00 38.00,442.00Z"/><path d="M53.75,146.86L53.75,146.86Q55.50,146.86 55.50,148.61L55.50,233.32Q55.50,235.07 53.75,235.07L53.75,235.07Q52.00,235.07 52.00,233.32L52.00,148.61Q52.00,146.86 53.75,146.86Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f70 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V145.5878H38Z M38 235.7061h844V442H38Z"/><rect x="52" y="145.5878" width="3.5" height="90.1183" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,145.59 38.00,145.59ZM38.00,235.71L882.00,235.71 882.00,442.00 38.00,442.00Z"/><path d="M53.75,145.59L53.75,145.59Q55.50,145.59 55.50,147.34L55.50,233.96Q55.50,235.71 53.75,235.71L53.75,235.71Q52.00,235.71 52.00,233.96L52.00,147.34Q52.00,145.59 53.75,145.59Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f71 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V144.62962H38Z M38 236.18518h844V442H38Z"/><rect x="52" y="144.62962" width="3.5" height="91.55556" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,144.63 38.00,144.63ZM38.00,236.19L882.00,236.19 882.00,442.00 38.00,442.00Z"/><path d="M53.75,144.63L53.75,144.63Q55.50,144.63 55.50,146.38L55.50,234.44Q55.50,236.19 53.75,236.19L53.75,236.19Q52.00,236.19 52.00,234.44L52.00,146.38Q52.00,144.63 53.75,144.63Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f72 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V143.94307H38Z M38 236.52847h844V442H38Z"/><rect x="52" y="143.94307" width="3.5" height="92.5854" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.94 38.00,143.94ZM38.00,236.53L882.00,236.53 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.94L53.75,143.94Q55.50,143.94 55.50,145.69L55.50,234.78Q55.50,236.53 53.75,236.53L53.75,236.53Q52.00,236.53 52.00,234.78L52.00,145.69Q52.00,143.94 53.75,143.94Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f73 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V143.48285H38Z M38 236.75858h844V442H38Z"/><rect x="52" y="143.48285" width="3.5" height="93.27573" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.48 38.00,143.48ZM38.00,236.76L882.00,236.76 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.48L53.75,143.48Q55.50,143.48 55.50,145.23L55.50,235.01Q55.50,236.76 53.75,236.76L53.75,236.76Q52.00,236.76 52.00,235.01L52.00,145.23Q52.00,143.48 53.75,143.48Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f74 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V143.2037H38Z M38 236.89815h844V442H38Z"/><rect x="52" y="143.2037" width="3.5" height="93.69444" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.20 38.00,143.20ZM38.00,236.90L882.00,236.90 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.20L53.75,143.20Q55.50,143.20 55.50,144.95L55.50,235.15Q55.50,236.90 53.75,236.90L53.75,236.90Q52.00,236.90 52.00,235.15L52.00,144.95Q52.00,143.20 53.75,143.20Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f75 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V143.06036H38Z M38 236.96982h844V442H38Z"/><rect x="52" y="143.06036" width="3.5" height="93.909454" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.06 38.00,143.06ZM38.00,236.97L882.00,236.97 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.06L53.75,143.06Q55.50,143.06 55.50,144.81L55.50,235.22Q55.50,236.97 53.75,236.97L53.75,236.97Q52.00,236.97 52.00,235.22L52.00,144.81Q52.00,143.06 53.75,143.06Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f76 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V143.00754H38Z M38 236.99622h844V442H38Z"/><rect x="52" y="143.00754" width="3.5" height="93.98868" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.01 38.00,143.01ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.01L53.75,143.01Q55.50,143.01 55.50,144.76L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.76Q52.00,143.01 53.75,143.01Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f77 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s27" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f78 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s26" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><use href="#k7-mark"/></g>
 <g style="animation:k7f79 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="1.000"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f80 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.842"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.999">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.842"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="0.999">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f81 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.702"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.989">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.702"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="0.989">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f82 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.579"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.963">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.579"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="0.963">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f83 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.471"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.912">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.471"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="0.912">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f84 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.377"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.829">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/><g opacity="0.377"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="0.829">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f85 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.296"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.704">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.296"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="0.704">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f86 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.228"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.529">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.228"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="0.529">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f87 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.171"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="0.298">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.171"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="0.298">  <rect x="277.0" y="433.3" width="366.0" height="35.2" rx="10" fill="rgba(17,17,24,0.824)"/>
   <text x="460.0" y="456.4" text-anchor="middle" fill="#ffffff" font-size="22.0">Highlight a range of rows</text>
 </g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f88 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.125"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.125"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f89 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.088"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.088"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f90 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.059"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.059"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f91 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.037"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.037"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f92 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.021"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.021"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f93 5.0200s step-end infinite">
-<use href="#k7-bg"/>
-<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.011"><path opacity=".57" d="M38 78h844V143H38Z M38 237h844V442H38Z"/><rect x="52" y="143" width="3.5" height="94" rx="1.75" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
+<use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/><g opacity="0.011"><path opacity=".57" d="M38.00,78.00L882.00,78.00 882.00,143.00 38.00,143.00ZM38.00,237.00L882.00,237.00 882.00,442.00 38.00,442.00Z"/><path d="M53.75,143.00L53.75,143.00Q55.50,143.00 55.50,144.75L55.50,235.25Q55.50,237.00 53.75,237.00L53.75,237.00Q52.00,237.00 52.00,235.25L52.00,144.75Q52.00,143.00 53.75,143.00Z" fill="#f5e0dc"/></g></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f94 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s29" x="0" y="0"/></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
 <g style="animation:k7f95 5.0200s step-end infinite">
-<use href="#k7-bg"/>
 <use href="#k7-w0"/><g clip-path="url(#k7-clip0)"><use href="#k7-s28" x="0" y="0"/></g><g opacity="1.000"><rect x="816" y="426" width="84" height="34" rx="8" fill="#12121c" stroke="#858593"/><text x="858" y="448" font-size="16" text-anchor="middle" fill="white">Ctrl+L</text></g><use href="#k7-mark"/></g>
-</g><defs>  <linearGradient id="k7-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2a0f7a"/><stop offset="100%" stop-color="#12062e"/></linearGradient>
-<clipPath id="k7-display"><rect x="0" y="0" width="920" height="480" rx="0"/></clipPath><g id="k7-bg"><rect x="0" y="0" width="920" height="480" rx="0" fill="url(#k7-gradient)"/></g><filter id="k7-sh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="10.8" stdDeviation="12.6" flood-opacity=".45"/></filter>
+</g><defs><linearGradient id="k7-gradient" x2="0%" y2="100%"><stop stop-color="#2a0f7a"/><stop offset="1" stop-color="#12062e"/></linearGradient>
+<clipPath id="k7-display"><rect x="0" y="0" width="920" height="480" rx="0"/></clipPath><g id="k7-bg"><rect x="0" y="0" width="920" height="480" rx="0" fill="url(#k7-gradient)"/><g clip-path="url(#k7-display)"><g transform="translate(0 0)"><defs><path id="k7-wave0" d="M0.0,106.4 9.6,113.7 19.2,120.5 28.8,126.8 38.3,132.5 47.9,137.5 57.5,141.8 67.1,145.3 76.7,148.0 86.2,150.0 95.8,151.3 105.4,151.9 115.0,152.0 124.6,151.5 134.2,150.5 143.8,149.2 153.3,147.7 162.9,146.0 172.5,144.2 182.1,142.5 191.7,140.9 201.2,139.4 210.8,138.2 220.4,137.2 230.0,136.6 239.6,136.2 249.2,136.1 258.8,136.3 268.3,136.7 277.9,137.3 287.5,138.1 297.1,138.8 306.7,139.6 316.2,140.3 325.8,140.7 335.4,141.0 345.0,140.9 354.6,140.4 364.2,139.6 373.8,138.3 383.3,136.5 392.9,134.3 402.5,131.6 412.1,128.6 421.7,125.2 431.2,121.5 440.8,117.6 450.4,113.6 460.0,109.6 469.6,105.7 479.2,102.1 488.8,98.7 498.3,95.8 507.9,93.4 517.5,91.7 527.1,90.6 536.7,90.3 546.2,90.8 555.8,92.2 565.4,94.4 575.0,97.4 584.6,101.2 594.2,105.7 603.8,111.0 613.3,116.8 622.9,123.1 632.5,129.8 642.1,136.8 651.7,144.0 661.2,151.3 670.8,158.4 680.4,165.4 690.0,172.2 699.6,178.6 709.2,184.6 718.8,190.1 728.3,195.0 737.9,199.5 747.5,203.4 757.1,206.7 766.7,209.6 776.2,212.0 785.8,214.0 795.4,215.7 805.0,217.1 814.6,218.3 824.2,219.4 833.8,220.5 843.3,221.6 852.9,222.9 862.5,224.3 872.1,225.9 881.7,227.8 891.2,230.0 900.8,232.4 910.4,235.0 920.0,237.9 V528H0Z"/></defs>
+<use href="#k7-wave0" y="-4.0" opacity=".032"/><use href="#k7-wave0" y="-8.0" opacity=".032"/><use href="#k7-wave0" y="-12.0" opacity=".032"/><use href="#k7-wave0" y="-16.0" opacity=".032"/><use href="#k7-wave0" y="-20.0" opacity=".032"/><use href="#k7-wave0" y="-24.0" opacity=".032"/><use href="#k7-wave0" y="0.0" fill="#5d35b8"/><use href="#k7-wave0" y="3.6" fill="#5b33b6"/><use href="#k7-wave0" y="7.2" fill="#5a33b3"/><use href="#k7-wave0" y="10.8" fill="#5831b1"/><use href="#k7-wave0" y="14.4" fill="#5630af"/><use href="#k7-wave0" y="18.0" fill="#542ead"/><use href="#k7-wave0" y="21.6" fill="#532dab"/><use href="#k7-wave0" y="25.2" fill="#522ca9"/><use href="#k7-wave0" y="28.8" fill="#502aa6"/><use href="#k7-wave0" y="32.4" fill="#4e29a4"/><use href="#k7-wave0" y="36.0" fill="#4d27a2"/><use href="#k7-wave0" y="39.6" fill="#4b269f"/><use href="#k7-wave0" y="43.2" fill="#4a259e"/><use href="#k7-wave0" y="46.8" fill="#48239c"/><use href="#k7-wave0" y="50.4" fill="#472299"/><use href="#k7-wave0" y="54.0" fill="#452197"/><use href="#k7-wave0" y="57.6" fill="#442095"/><use href="#k7-wave0" y="61.2" fill="#421f92"/><use href="#k7-wave0" y="64.8" fill="#411e91"/><use href="#k7-wave0" y="68.4" fill="#3f1d8f"/><use href="#k7-wave0" y="72.0" fill="#3e1c8c"/><use href="#k7-wave0" y="75.6" fill="#3c1b8a"/><use href="#k7-wave0" y="79.2" fill="#3b1988"/><use href="#k7-wave0" y="82.8" fill="#3a1886"/><use href="#k7-wave0" y="86.4" fill="#381784"/><defs><path id="k7-wave1" d="M0.0,226.7 9.6,222.4 19.2,217.9 28.8,213.5 38.3,209.3 47.9,205.6 57.5,202.4 67.1,199.7 76.7,197.7 86.2,196.3 95.8,195.5 105.4,195.0 115.0,194.9 124.6,194.9 134.2,194.9 143.8,194.8 153.3,194.3 162.9,193.4 172.5,192.0 182.1,190.0 191.7,187.5 201.2,184.5 210.8,181.1 220.4,177.4 230.0,173.6 239.6,169.9 249.2,166.6 258.8,163.7 268.3,161.6 277.9,160.4 287.5,160.4 297.1,161.5 306.7,163.8 316.2,167.5 325.8,172.4 335.4,178.4 345.0,185.4 354.6,193.2 364.2,201.7 373.8,210.4 383.3,219.3 392.9,228.0 402.5,236.3 412.1,243.9 421.7,250.8 431.2,256.8 440.8,261.7 450.4,265.5 460.0,268.3 469.6,270.1 479.2,271.1 488.8,271.3 498.3,271.0 507.9,270.3 517.5,269.5 527.1,268.6 536.7,267.8 546.2,267.3 555.8,267.2 565.4,267.5 575.0,268.2 584.6,269.2 594.2,270.5 603.8,271.9 613.3,273.4 622.9,274.7 632.5,275.6 642.1,276.0 651.7,275.8 661.2,274.7 670.8,272.8 680.4,270.0 690.0,266.3 699.6,261.7 709.2,256.4 718.8,250.4 728.3,244.1 737.9,237.6 747.5,231.1 757.1,224.9 766.7,219.3 776.2,214.5 785.8,210.6 795.4,207.9 805.0,206.5 814.6,206.3 824.2,207.5 833.8,210.0 843.3,213.7 852.9,218.4 862.5,223.9 872.1,230.1 881.7,236.7 891.2,243.5 900.8,250.3 910.4,256.8 920.0,262.9 V528H0Z"/></defs>
+<use href="#k7-wave1" y="-4.0" opacity=".032"/><use href="#k7-wave1" y="-8.0" opacity=".032"/><use href="#k7-wave1" y="-12.0" opacity=".032"/><use href="#k7-wave1" y="-16.0" opacity=".032"/><use href="#k7-wave1" y="-20.0" opacity=".032"/><use href="#k7-wave1" y="-24.0" opacity=".032"/><use href="#k7-wave1" y="0.0" fill="#7940d6"/><use href="#k7-wave1" y="3.6" fill="#773ed3"/><use href="#k7-wave1" y="7.2" fill="#763dd1"/><use href="#k7-wave1" y="10.8" fill="#733cce"/><use href="#k7-wave1" y="14.4" fill="#713acc"/><use href="#k7-wave1" y="18.0" fill="#7039ca"/><use href="#k7-wave1" y="21.6" fill="#6e37c7"/><use href="#k7-wave1" y="25.2" fill="#6c36c5"/><use href="#k7-wave1" y="28.8" fill="#6a34c2"/><use href="#k7-wave1" y="32.4" fill="#6833c0"/><use href="#k7-wave1" y="36.0" fill="#6731be"/><use href="#k7-wave1" y="39.6" fill="#6530bb"/><use href="#k7-wave1" y="43.2" fill="#632fb9"/><use href="#k7-wave1" y="46.8" fill="#622eb6"/><use href="#k7-wave1" y="50.4" fill="#602cb4"/><use href="#k7-wave1" y="54.0" fill="#5f2bb2"/><use href="#k7-wave1" y="57.6" fill="#5d2ab0"/><use href="#k7-wave1" y="61.2" fill="#5b28ad"/><use href="#k7-wave1" y="64.8" fill="#5927ab"/><use href="#k7-wave1" y="68.4" fill="#5726a8"/><use href="#k7-wave1" y="72.0" fill="#5625a6"/><use href="#k7-wave1" y="75.6" fill="#5424a4"/><use href="#k7-wave1" y="79.2" fill="#5223a1"/><use href="#k7-wave1" y="82.8" fill="#51219f"/><use href="#k7-wave1" y="86.4" fill="#50209d"/><defs><path id="k7-wave2" d="M0.0,326.5 9.6,325.5 19.2,324.6 28.8,323.9 38.3,323.2 47.9,322.6 57.5,321.9 67.1,321.3 76.7,320.5 86.2,319.7 95.8,318.7 105.4,317.5 115.0,316.2 124.6,314.8 134.2,313.2 143.8,311.4 153.3,309.5 162.9,307.5 172.5,305.5 182.1,303.4 191.7,301.3 201.2,299.3 210.8,297.5 220.4,295.7 230.0,294.3 239.6,293.0 249.2,292.1 258.8,291.5 268.3,291.3 277.9,291.5 287.5,292.2 297.1,293.2 306.7,294.7 316.2,296.6 325.8,298.9 335.4,301.5 345.0,304.5 354.6,307.8 364.2,311.3 373.8,315.0 383.3,318.8 392.9,322.6 402.5,326.5 412.1,330.2 421.7,333.9 431.2,337.3 440.8,340.4 450.4,343.3 460.0,345.8 469.6,347.9 479.2,349.6 488.8,350.8 498.3,351.7 507.9,352.0 517.5,352.0 527.1,351.5 536.7,350.6 546.2,349.4 555.8,347.8 565.4,346.0 575.0,344.0 584.6,341.8 594.2,339.5 603.8,337.1 613.3,334.7 622.9,332.3 632.5,330.0 642.1,327.8 651.7,325.7 661.2,323.8 670.8,322.1 680.4,320.5 690.0,319.1 699.6,317.9 709.2,316.8 718.8,315.8 728.3,315.0 737.9,314.2 747.5,313.4 757.1,312.6 766.7,311.7 776.2,310.7 785.8,309.6 795.4,308.3 805.0,306.8 814.6,305.1 824.2,303.1 833.8,300.8 843.3,298.3 852.9,295.5 862.5,292.4 872.1,289.1 881.7,285.6 891.2,281.9 900.8,278.2 910.4,274.3 920.0,270.4 V528H0Z"/></defs>
+<use href="#k7-wave2" y="-4.0" opacity=".032"/><use href="#k7-wave2" y="-8.0" opacity=".032"/><use href="#k7-wave2" y="-12.0" opacity=".032"/><use href="#k7-wave2" y="-16.0" opacity=".032"/><use href="#k7-wave2" y="-20.0" opacity=".032"/><use href="#k7-wave2" y="-24.0" opacity=".032"/><use href="#k7-wave2" y="0.0" fill="#9752e3"/><use href="#k7-wave2" y="3.6" fill="#9450e1"/><use href="#k7-wave2" y="7.2" fill="#934fde"/><use href="#k7-wave2" y="10.8" fill="#904edc"/><use href="#k7-wave2" y="14.4" fill="#8f4cda"/><use href="#k7-wave2" y="18.0" fill="#8c4ad6"/><use href="#k7-wave2" y="21.6" fill="#8b48d4"/><use href="#k7-wave2" y="25.2" fill="#8847d2"/><use href="#k7-wave2" y="28.8" fill="#8746cf"/><use href="#k7-wave2" y="32.4" fill="#8444cd"/><use href="#k7-wave2" y="36.0" fill="#8342ca"/><use href="#k7-wave2" y="39.6" fill="#8041c8"/><use href="#k7-wave2" y="43.2" fill="#7f40c6"/><use href="#k7-wave2" y="46.8" fill="#7d3ec3"/><use href="#k7-wave2" y="50.4" fill="#7b3dc0"/><use href="#k7-wave2" y="54.0" fill="#793bbe"/><use href="#k7-wave2" y="57.6" fill="#773abc"/><use href="#k7-wave2" y="61.2" fill="#7539b9"/><use href="#k7-wave2" y="64.8" fill="#7337b7"/><use href="#k7-wave2" y="68.4" fill="#7136b4"/><use href="#k7-wave2" y="72.0" fill="#7034b2"/><use href="#k7-wave2" y="75.6" fill="#6d33af"/><use href="#k7-wave2" y="79.2" fill="#6c32ad"/><use href="#k7-wave2" y="82.8" fill="#6a31aa"/><use href="#k7-wave2" y="86.4" fill="#682fa8"/><defs><path id="k7-wave3" d="M0.0,417.2 9.6,415.3 19.2,413.3 28.8,411.4 38.3,409.8 47.9,408.7 57.5,408.3 67.1,408.7 76.7,409.9 86.2,412.1 95.8,415.2 105.4,419.1 115.0,423.6 124.6,428.5 134.2,433.5 143.8,438.4 153.3,442.8 162.9,446.6 172.5,449.4 182.1,451.2 191.7,451.7 201.2,451.1 210.8,449.2 220.4,446.2 230.0,442.4 239.6,437.7 249.2,432.7 258.8,427.4 268.3,422.1 277.9,417.0 287.5,412.3 297.1,408.2 306.7,404.6 316.2,401.6 325.8,399.1 335.4,397.0 345.0,395.2 354.6,393.4 364.2,391.5 373.8,389.3 383.3,386.7 392.9,383.6 402.5,380.0 412.1,375.9 421.7,371.4 431.2,366.6 440.8,361.8 450.4,357.1 460.0,352.8 469.6,349.2 479.2,346.4 488.8,344.6 498.3,344.0 507.9,344.6 517.5,346.4 527.1,349.3 536.7,353.1 546.2,357.6 555.8,362.6 565.4,367.8 575.0,372.9 584.6,377.6 594.2,381.7 603.8,385.0 613.3,387.4 622.9,388.9 632.5,389.3 642.1,388.8 651.7,387.6 661.2,385.7 670.8,383.5 680.4,381.0 690.0,378.6 699.6,376.2 709.2,374.2 718.8,372.6 728.3,371.3 737.9,370.3 747.5,369.6 757.1,369.0 766.7,368.3 776.2,367.3 785.8,365.8 795.4,363.7 805.0,360.9 814.6,357.2 824.2,352.6 833.8,347.2 843.3,341.1 852.9,334.5 862.5,327.5 872.1,320.5 881.7,313.8 891.2,307.5 900.8,302.0 910.4,297.5 920.0,294.1 V528H0Z"/></defs>
+<use href="#k7-wave3" y="-4.0" opacity=".032"/><use href="#k7-wave3" y="-8.0" opacity=".032"/><use href="#k7-wave3" y="-12.0" opacity=".032"/><use href="#k7-wave3" y="-16.0" opacity=".032"/><use href="#k7-wave3" y="-20.0" opacity=".032"/><use href="#k7-wave3" y="-24.0" opacity=".032"/><use href="#k7-wave3" y="0.0" fill="#50299d"/><use href="#k7-wave3" y="3.6" fill="#4f289a"/><use href="#k7-wave3" y="7.2" fill="#4d2699"/><use href="#k7-wave3" y="10.8" fill="#4c2597"/><use href="#k7-wave3" y="14.4" fill="#4a2395"/><use href="#k7-wave3" y="18.0" fill="#482293"/><use href="#k7-wave3" y="21.6" fill="#472190"/><use href="#k7-wave3" y="25.2" fill="#46208f"/><use href="#k7-wave3" y="28.8" fill="#441e8c"/><use href="#k7-wave3" y="32.4" fill="#421d8b"/><use href="#k7-wave3" y="36.0" fill="#411c88"/><use href="#k7-wave3" y="39.6" fill="#401b87"/><use href="#k7-wave3" y="43.2" fill="#3e1984"/><use href="#k7-wave3" y="46.8" fill="#3d1883"/><use href="#k7-wave3" y="50.4" fill="#3b1781"/><use href="#k7-wave3" y="54.0" fill="#39167f"/><use href="#k7-wave3" y="57.6" fill="#38157d"/><use href="#k7-wave3" y="61.2" fill="#37147b"/><use href="#k7-wave3" y="64.8" fill="#361379"/><use href="#k7-wave3" y="68.4" fill="#341277"/><use href="#k7-wave3" y="72.0" fill="#331175"/><use href="#k7-wave3" y="75.6" fill="#311073"/><use href="#k7-wave3" y="79.2" fill="#310f71"/><use href="#k7-wave3" y="82.8" fill="#2f0e6f"/><use href="#k7-wave3" y="86.4" fill="#2e0d6e"/><defs><path id="k7-wave4" d="M0.0,459.8 9.6,461.7 19.2,463.1 28.8,463.9 38.3,464.2 47.9,464.1 57.5,463.5 67.1,462.5 76.7,461.2 86.2,459.7 95.8,458.0 105.4,456.2 115.0,454.4 124.6,452.7 134.2,451.1 143.8,449.7 153.3,448.4 162.9,447.4 172.5,446.6 182.1,446.0 191.7,445.6 201.2,445.4 210.8,445.2 220.4,445.1 230.0,444.9 239.6,444.7 249.2,444.4 258.8,443.8 268.3,443.0 277.9,442.0 287.5,440.7 297.1,439.1 306.7,437.2 316.2,435.0 325.8,432.7 335.4,430.2 345.0,427.6 354.6,425.1 364.2,422.6 373.8,420.2 383.3,418.1 392.9,416.4 402.5,415.0 412.1,414.1 421.7,413.7 431.2,413.9 440.8,414.6 450.4,415.9 460.0,417.7 469.6,420.1 479.2,422.9 488.8,426.1 498.3,429.5 507.9,433.3 517.5,437.1 527.1,441.0 536.7,444.8 546.2,448.5 555.8,452.0 565.4,455.2 575.0,458.1 584.6,460.6 594.2,462.7 603.8,464.4 613.3,465.7 622.9,466.7 632.5,467.3 642.1,467.7 651.7,467.9 661.2,467.9 670.8,467.8 680.4,467.8 690.0,467.8 699.6,467.8 709.2,468.0 718.8,468.4 728.3,468.9 737.9,469.6 747.5,470.5 757.1,471.5 766.7,472.5 776.2,473.6 785.8,474.7 795.4,475.6 805.0,476.4 814.6,476.9 824.2,477.1 833.8,477.0 843.3,476.5 852.9,475.5 862.5,474.1 872.1,472.3 881.7,470.0 891.2,467.3 900.8,464.3 910.4,461.0 920.0,457.6 V528H0Z"/></defs>
+<use href="#k7-wave4" y="-4.0" opacity=".032"/><use href="#k7-wave4" y="-8.0" opacity=".032"/><use href="#k7-wave4" y="-12.0" opacity=".032"/><use href="#k7-wave4" y="-16.0" opacity=".032"/><use href="#k7-wave4" y="-20.0" opacity=".032"/><use href="#k7-wave4" y="-24.0" opacity=".032"/><use href="#k7-wave4" y="0.0" fill="#311f59"/><use href="#k7-wave4" y="3.6" fill="#301e57"/><use href="#k7-wave4" y="7.2" fill="#2e1c55"/><use href="#k7-wave4" y="10.8" fill="#2d1b53"/><use href="#k7-wave4" y="14.4" fill="#2b1a51"/><use href="#k7-wave4" y="18.0" fill="#2a1951"/><use href="#k7-wave4" y="21.6" fill="#28174f"/><use href="#k7-wave4" y="25.2" fill="#27164d"/><use href="#k7-wave4" y="28.8" fill="#26154b"/><use href="#k7-wave4" y="32.4" fill="#24144a"/><use href="#k7-wave4" y="36.0" fill="#231349"/><use href="#k7-wave4" y="39.6" fill="#221147"/><use href="#k7-wave4" y="43.2" fill="#201045"/><use href="#k7-wave4" y="46.8" fill="#1f0f43"/><use href="#k7-wave4" y="50.4" fill="#1f0e43"/><use href="#k7-wave4" y="54.0" fill="#1e0d41"/><use href="#k7-wave4" y="57.6" fill="#1c0c3f"/><use href="#k7-wave4" y="61.2" fill="#1b0b3e"/><use href="#k7-wave4" y="64.8" fill="#1a0a3d"/><use href="#k7-wave4" y="68.4" fill="#19093b"/><use href="#k7-wave4" y="72.0" fill="#18083a"/><use href="#k7-wave4" y="75.6" fill="#170738"/><use href="#k7-wave4" y="79.2" fill="#160638"/><use href="#k7-wave4" y="82.8" fill="#150536"/><use href="#k7-wave4" y="86.4" fill="#140535"/><radialGradient id="k7-halo0"><stop offset="0.000" stop-color="#c04dff" stop-opacity="0.333"/><stop offset="0.167" stop-color="#c04dff" stop-opacity="0.231"/><stop offset="0.333" stop-color="#c04dff" stop-opacity="0.148"/><stop offset="0.500" stop-color="#c04dff" stop-opacity="0.083"/><stop offset="0.667" stop-color="#c04dff" stop-opacity="0.037"/><stop offset="0.833" stop-color="#c04dff" stop-opacity="0.009"/><stop offset="1.000" stop-color="#c04dff" stop-opacity="0.000"/></radialGradient><circle cx="782" cy="72" r="264" fill="url(#k7-halo0)"/>
+<radialGradient id="k7-halo1"><stop offset="0.000" stop-color="#3b6bff" stop-opacity="0.267"/><stop offset="0.167" stop-color="#3b6bff" stop-opacity="0.185"/><stop offset="0.333" stop-color="#3b6bff" stop-opacity="0.119"/><stop offset="0.500" stop-color="#3b6bff" stop-opacity="0.067"/><stop offset="0.667" stop-color="#3b6bff" stop-opacity="0.030"/><stop offset="0.833" stop-color="#3b6bff" stop-opacity="0.007"/><stop offset="1.000" stop-color="#3b6bff" stop-opacity="0.000"/></radialGradient><circle cx="92" cy="432" r="240" fill="url(#k7-halo1)"/>
+</g></g></g><filter id="k7-sh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12.0"/></filter>
 <g id="k7-mark"><text x="846" y="34" font-size="14" font-weight="bold" fill="white" opacity="0.65">k7.dev</text></g><g id="k7-s0">
-  <rect x="90.9" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M90.898 102.000H100.531V124.000H90.898Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k</text>
 </g>
-<clipPath id="k7-clip0"><rect x="38" y="38" width="844" height="404" rx="12"/></clipPath><g id="k7-w0" fill-opacity="1">
-<rect x="38.0" y="38.0" width="844.0" height="404.0" rx="12.0" fill="#1e1e2e" filter="url(#k7-sh)"/>
-<g clip-path="url(#k7-clip0)">
-  <rect x="38.0" y="38.0" width="844.0" height="40.0" fill="#2a2b33"/>
-  <circle cx="58.0" cy="58.0" r="6" fill="#ff5f56"/>
-  <circle cx="78.0" cy="58.0" r="6" fill="#ffbd2e"/>
-  <circle cx="98.0" cy="58.0" r="6" fill="#27c93f"/>
-  <text x="460.0" y="62.5" text-anchor="middle" fill="#c9c9d1" font-size="13">k7 — spotlight + keystroke HUD</text>
-</g>
-</g><g id="k7-s1">
-  <rect x="100.5" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path id="k7-body0" d="M50.00,38.00L870.00,38.00Q882.00,38.00 882.00,50.00L882.00,430.00Q882.00,442.00 870.00,442.00L50.00,442.00Q38.00,442.00 38.00,430.00L38.00,50.00Q38.00,38.00 50.00,38.00Z"/><clipPath id="k7-clip0"><use href="#k7-body0"/></clipPath><g id="k7-w0">
+<use href="#k7-body0" transform="translate(-0 18)" fill="rgba(0,0,0,0.533)" filter="url(#k7-sh)"/>
+<use href="#k7-body0" fill="#1e1e2e" fill-opacity="1"/><g clip-path="url(#k7-clip0)"><path d="M38.00,38.00L882.00,38.00 882.00,78.00 38.00,78.00Z" fill="#2a2b33" fill-opacity="1"/><path d="M38.00,77.00L882.00,77.00 882.00,78.00 38.00,78.00Z" fill="#0b0b0f"/><g transform="matrix(1.000000 0.000000 0.000000 1.000000 0.000 0.000)">  <circle cx="58.0" cy="58.0" r="6.5" fill="#ff5f57"/>
+  <circle cx="79.0" cy="58.0" r="6.5" fill="#febc2e"/>
+  <circle cx="100.0" cy="58.0" r="6.5" fill="#28c840"/>
+</g>  <text transform="matrix(1.000000 0.000000 0.000000 1.000000 0.000 0.000)" x="460.0" y="62.5" text-anchor="middle" fill="#c9c9d1" font-size="13">k7 — spotlight + keystroke HUD</text>
+<use href="#k7-body0" fill="none" stroke="#00000099" stroke-width="2"/></g></g><g id="k7-s1">
+<path d="M100.531 102.000H110.164V124.000H100.531Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7</text>
 </g>
 <g id="k7-s2">
-  <rect x="110.2" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M110.164 102.000H119.797V124.000H110.164Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7</text>
 </g>
 <g id="k7-s3">
-  <rect x="119.8" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M119.797 102.000H129.430V124.000H119.797Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 b</text>
 </g>
 <g id="k7-s4">
-  <rect x="129.4" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M129.430 102.000H139.062V124.000H129.430Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 ba</text>
 </g>
 <g id="k7-s5">
-  <rect x="139.1" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M139.062 102.000H148.695V124.000H139.062Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 bac</text>
 </g>
 <g id="k7-s6">
-  <rect x="148.7" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M148.695 102.000H158.328V124.000H148.695Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 back</text>
 </g>
 <g id="k7-s7">
-  <rect x="158.3" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M158.328 102.000H167.961V124.000H158.328Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backg</text>
 </g>
 <g id="k7-s8">
-  <rect x="168.0" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M167.961 102.000H177.594V124.000H167.961Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgr</text>
 </g>
 <g id="k7-s9">
-  <rect x="177.6" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M177.594 102.000H187.227V124.000H177.594Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgro</text>
 </g>
 <g id="k7-s10">
-  <rect x="187.2" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M187.227 102.000H196.859V124.000H187.227Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgrou</text>
 </g>
@@ -573,176 +482,176 @@
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgrounds | head</text>
 </g>
 <g id="k7-s22">
-  <rect x="302.8" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M302.820 102.000H312.453V124.000H302.820Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgrounds | head -</text>
 </g>
 <g id="k7-s23">
-  <rect x="312.5" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M312.453 102.000H322.086V124.000H312.453Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgrounds | head -n</text>
 </g>
 <g id="k7-s24">
-  <rect x="322.1" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M322.086 102.000H331.719V124.000H322.086Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgrounds | head -n</text>
 </g>
 <g id="k7-s25">
-  <rect x="331.7" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M331.719 102.000H341.352V124.000H331.719Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgrounds | head -n 9</text>
 </g>
 <g id="k7-s26">
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgrounds | head -n 9</text>
-<rect x="62.0" y="124.0" width="19.3" height="22.0" fill="#2a0f7a" shape-rendering="crispEdges"/>
-<rect x="81.3" y="124.0" width="19.3" height="22.0" fill="#3b1795" shape-rendering="crispEdges"/>
-<rect x="100.5" y="124.0" width="19.3" height="22.0" fill="#4b1fb0" shape-rendering="crispEdges"/>
-<rect x="119.8" y="124.0" width="19.3" height="22.0" fill="#2f136f" shape-rendering="crispEdges"/>
-<rect x="139.1" y="124.0" width="19.3" height="22.0" fill="#12062e" shape-rendering="crispEdges"/>
+<path d="M62.000 124.000H81.266V146.000H62.000Z" fill="#2a0f7a" shape-rendering="crispEdges"/>
+<path d="M81.266 124.000H100.531V146.000H81.266Z" fill="#3b1795" shape-rendering="crispEdges"/>
+<path d="M100.531 124.000H119.797V146.000H100.531Z" fill="#4b1fb0" shape-rendering="crispEdges"/>
+<path d="M119.797 124.000H139.062V146.000H119.797Z" fill="#2f136f" shape-rendering="crispEdges"/>
+<path d="M139.062 124.000H158.328V146.000H139.062Z" fill="#12062e" shape-rendering="crispEdges"/>
   <text x="177.6" y="141.0" fill="#cdd6f4">sonoma      Deep indigo and violet waves</text>
-<rect x="62.0" y="146.0" width="19.3" height="22.0" fill="#f6a04d" shape-rendering="crispEdges"/>
-<rect x="81.3" y="146.0" width="19.3" height="22.0" fill="#f8aa54" shape-rendering="crispEdges"/>
-<rect x="100.5" y="146.0" width="19.3" height="22.0" fill="#f9b35b" shape-rendering="crispEdges"/>
-<rect x="119.8" y="146.0" width="19.3" height="22.0" fill="#ba6933" shape-rendering="crispEdges"/>
-<rect x="139.1" y="146.0" width="19.3" height="22.0" fill="#7a1f0b" shape-rendering="crispEdges"/>
-  <text x="177.6" y="163.0" fill="#cdd6f4">ventura     Warm amber and orange folds</text>
-<rect x="62.0" y="168.0" width="19.3" height="22.0" fill="#0b5d8f" shape-rendering="crispEdges"/>
-<rect x="81.3" y="168.0" width="19.3" height="22.0" fill="#0d6ea0" shape-rendering="crispEdges"/>
-<rect x="100.5" y="168.0" width="19.3" height="22.0" fill="#0f7fb0" shape-rendering="crispEdges"/>
-<rect x="119.8" y="168.0" width="19.3" height="22.0" fill="#094a6f" shape-rendering="crispEdges"/>
-<rect x="139.1" y="168.0" width="19.3" height="22.0" fill="#03152e" shape-rendering="crispEdges"/>
-  <text x="177.6" y="185.0" fill="#cdd6f4">ocean       Teal and deep-sea blue swells</text>
-<rect x="62.0" y="190.0" width="19.3" height="22.0" fill="#ff7eb3" shape-rendering="crispEdges"/>
-<rect x="81.3" y="190.0" width="19.3" height="22.0" fill="#ff77a2" shape-rendering="crispEdges"/>
-<rect x="100.5" y="190.0" width="19.3" height="22.0" fill="#ff6f91" shape-rendering="crispEdges"/>
-<rect x="119.8" y="190.0" width="19.3" height="22.0" fill="#ff8576" shape-rendering="crispEdges"/>
-<rect x="139.1" y="190.0" width="19.3" height="22.0" fill="#ff9a5a" shape-rendering="crispEdges"/>
-  <text x="177.6" y="207.0" fill="#cdd6f4">sunset      Pink to orange dusk gradient with soft hills</text>
-<rect x="62.0" y="212.0" width="19.3" height="22.0" fill="#9fd8a8" shape-rendering="crispEdges"/>
-<rect x="81.3" y="212.0" width="19.3" height="22.0" fill="#86cd99" shape-rendering="crispEdges"/>
-<rect x="100.5" y="212.0" width="19.3" height="22.0" fill="#6cc28a" shape-rendering="crispEdges"/>
-<rect x="119.8" y="212.0" width="19.3" height="22.0" fill="#3e7f5a" shape-rendering="crispEdges"/>
-<rect x="139.1" y="212.0" width="19.3" height="22.0" fill="#103c2a" shape-rendering="crispEdges"/>
-  <text x="177.6" y="229.0" fill="#cdd6f4">forest      Layered green hills</text>
-<rect x="62.0" y="234.0" width="19.3" height="22.0" fill="#081226" shape-rendering="crispEdges"/>
-<rect x="81.3" y="234.0" width="19.3" height="22.0" fill="#1b8163" shape-rendering="crispEdges"/>
-<rect x="100.5" y="234.0" width="19.3" height="22.0" fill="#2ef0a0" shape-rendering="crispEdges"/>
-<rect x="119.8" y="234.0" width="19.3" height="22.0" fill="#197b58" shape-rendering="crispEdges"/>
-<rect x="139.1" y="234.0" width="19.3" height="22.0" fill="#04060f" shape-rendering="crispEdges"/>
-  <text x="177.6" y="251.0" fill="#cdd6f4">aurora      Dark night with green and violet glows</text>
-<rect x="62.0" y="256.0" width="19.3" height="22.0" fill="#3a3d45" shape-rendering="crispEdges"/>
-<rect x="81.3" y="256.0" width="19.3" height="22.0" fill="#9d9ea2" shape-rendering="crispEdges"/>
-<rect x="100.5" y="256.0" width="19.3" height="22.0" fill="#ffffff" shape-rendering="crispEdges"/>
-<rect x="119.8" y="256.0" width="19.3" height="22.0" fill="#8a8b8d" shape-rendering="crispEdges"/>
-<rect x="139.1" y="256.0" width="19.3" height="22.0" fill="#15161a" shape-rendering="crispEdges"/>
-  <text x="177.6" y="273.0" fill="#cdd6f4">graphite    Neutral dark grey with a soft vignette</text>
-<rect x="62.0" y="278.0" width="19.3" height="22.0" fill="#f4f1ec" shape-rendering="crispEdges"/>
-<rect x="81.3" y="278.0" width="19.3" height="22.0" fill="#faf8f6" shape-rendering="crispEdges"/>
-<rect x="100.5" y="278.0" width="19.3" height="22.0" fill="#ffffff" shape-rendering="crispEdges"/>
-<rect x="119.8" y="278.0" width="19.3" height="22.0" fill="#eeebe7" shape-rendering="crispEdges"/>
-<rect x="139.1" y="278.0" width="19.3" height="22.0" fill="#dcd7cf" shape-rendering="crispEdges"/>
-  <text x="177.6" y="295.0" fill="#cdd6f4">paper       Light warm grey, good for light themes</text>
-<rect x="62.0" y="300.0" width="19.3" height="22.0" fill="#0c3b35" shape-rendering="crispEdges"/>
-<rect x="81.3" y="300.0" width="19.3" height="22.0" fill="#104c43" shape-rendering="crispEdges"/>
-<rect x="100.5" y="300.0" width="19.3" height="22.0" fill="#135c50" shape-rendering="crispEdges"/>
-<rect x="119.8" y="300.0" width="19.3" height="22.0" fill="#0c3933" shape-rendering="crispEdges"/>
-<rect x="139.1" y="300.0" width="19.3" height="22.0" fill="#041615" shape-rendering="crispEdges"/>
-  <text x="177.6" y="317.0" fill="#cdd6f4">sequoia     Deep emerald canopy and misty teal ridges</text>
-  <rect x="81.3" y="322.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M62.000 146.000H81.266V168.000H62.000Z" fill="#063456" shape-rendering="crispEdges"/>
+<path d="M81.266 146.000H100.531V168.000H81.266Z" fill="#0b536d" shape-rendering="crispEdges"/>
+<path d="M100.531 146.000H119.797V168.000H100.531Z" fill="#107284" shape-rendering="crispEdges"/>
+<path d="M119.797 146.000H139.062V168.000H119.797Z" fill="#0b475f" shape-rendering="crispEdges"/>
+<path d="M139.062 146.000H158.328V168.000H139.062Z" fill="#051c39" shape-rendering="crispEdges"/>
+  <text x="177.6" y="163.0" fill="#cdd6f4">tidepool    Lagoon blue with sunlit turquoise ripples</text>
+<path d="M62.000 168.000H81.266V190.000H62.000Z" fill="#1a112f" shape-rendering="crispEdges"/>
+<path d="M81.266 168.000H100.531V190.000H81.266Z" fill="#6b243a" shape-rendering="crispEdges"/>
+<path d="M100.531 168.000H119.797V190.000H100.531Z" fill="#bc3745" shape-rendering="crispEdges"/>
+<path d="M119.797 168.000H139.062V190.000H119.797Z" fill="#a12d3d" shape-rendering="crispEdges"/>
+<path d="M139.062 168.000H158.328V190.000H139.062Z" fill="#862334" shape-rendering="crispEdges"/>
+  <text x="177.6" y="185.0" fill="#cdd6f4">ember       Burnt orange and rose against deep plum</text>
+<path d="M62.000 190.000H81.266V212.000H62.000Z" fill="#dae7ff" shape-rendering="crispEdges"/>
+<path d="M81.266 190.000H100.531V212.000H81.266Z" fill="#edcecb" shape-rendering="crispEdges"/>
+<path d="M100.531 190.000H119.797V212.000H100.531Z" fill="#ffb597" shape-rendering="crispEdges"/>
+<path d="M119.797 190.000H139.062V212.000H119.797Z" fill="#ffd7c5" shape-rendering="crispEdges"/>
+<path d="M139.062 190.000H158.328V212.000H139.062Z" fill="#fff9f2" shape-rendering="crispEdges"/>
+  <text x="177.6" y="207.0" fill="#cdd6f4">porcelain   Soft blue and apricot on warm white</text>
+<path d="M62.000 212.000H81.266V234.000H62.000Z" fill="#f6a04d" shape-rendering="crispEdges"/>
+<path d="M81.266 212.000H100.531V234.000H81.266Z" fill="#f8aa54" shape-rendering="crispEdges"/>
+<path d="M100.531 212.000H119.797V234.000H100.531Z" fill="#f9b35b" shape-rendering="crispEdges"/>
+<path d="M119.797 212.000H139.062V234.000H119.797Z" fill="#ba6933" shape-rendering="crispEdges"/>
+<path d="M139.062 212.000H158.328V234.000H139.062Z" fill="#7a1f0b" shape-rendering="crispEdges"/>
+  <text x="177.6" y="229.0" fill="#cdd6f4">ventura     Warm amber and orange folds</text>
+<path d="M62.000 234.000H81.266V256.000H62.000Z" fill="#0b5d8f" shape-rendering="crispEdges"/>
+<path d="M81.266 234.000H100.531V256.000H81.266Z" fill="#0d6ea0" shape-rendering="crispEdges"/>
+<path d="M100.531 234.000H119.797V256.000H100.531Z" fill="#0f7fb0" shape-rendering="crispEdges"/>
+<path d="M119.797 234.000H139.062V256.000H119.797Z" fill="#094a6f" shape-rendering="crispEdges"/>
+<path d="M139.062 234.000H158.328V256.000H139.062Z" fill="#03152e" shape-rendering="crispEdges"/>
+  <text x="177.6" y="251.0" fill="#cdd6f4">ocean       Teal and deep-sea blue swells</text>
+<path d="M62.000 256.000H81.266V278.000H62.000Z" fill="#ff7eb3" shape-rendering="crispEdges"/>
+<path d="M81.266 256.000H100.531V278.000H81.266Z" fill="#ff77a2" shape-rendering="crispEdges"/>
+<path d="M100.531 256.000H119.797V278.000H100.531Z" fill="#ff6f91" shape-rendering="crispEdges"/>
+<path d="M119.797 256.000H139.062V278.000H119.797Z" fill="#ff8576" shape-rendering="crispEdges"/>
+<path d="M139.062 256.000H158.328V278.000H139.062Z" fill="#ff9a5a" shape-rendering="crispEdges"/>
+  <text x="177.6" y="273.0" fill="#cdd6f4">sunset      Pink to orange dusk gradient with soft hills</text>
+<path d="M62.000 278.000H81.266V300.000H62.000Z" fill="#9fd8a8" shape-rendering="crispEdges"/>
+<path d="M81.266 278.000H100.531V300.000H81.266Z" fill="#86cd99" shape-rendering="crispEdges"/>
+<path d="M100.531 278.000H119.797V300.000H100.531Z" fill="#6cc28a" shape-rendering="crispEdges"/>
+<path d="M119.797 278.000H139.062V300.000H119.797Z" fill="#3e7f5a" shape-rendering="crispEdges"/>
+<path d="M139.062 278.000H158.328V300.000H139.062Z" fill="#103c2a" shape-rendering="crispEdges"/>
+  <text x="177.6" y="295.0" fill="#cdd6f4">forest      Layered green hills</text>
+<path d="M62.000 300.000H81.266V322.000H62.000Z" fill="#081226" shape-rendering="crispEdges"/>
+<path d="M81.266 300.000H100.531V322.000H81.266Z" fill="#1b8163" shape-rendering="crispEdges"/>
+<path d="M100.531 300.000H119.797V322.000H100.531Z" fill="#2ef0a0" shape-rendering="crispEdges"/>
+<path d="M119.797 300.000H139.062V322.000H119.797Z" fill="#197b58" shape-rendering="crispEdges"/>
+<path d="M139.062 300.000H158.328V322.000H139.062Z" fill="#04060f" shape-rendering="crispEdges"/>
+  <text x="177.6" y="317.0" fill="#cdd6f4">aurora      Dark night with green and violet glows</text>
+<path d="M81.266 322.000H90.898V344.000H81.266Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="339.0" fill="#f5c2e7" class="b">❯</text>
 </g>
 <g id="k7-s27">
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
   <text x="81.3" y="119.0" fill="#cdd6f4">k7 backgrounds | head -n 9</text>
-<rect x="62.0" y="124.0" width="19.3" height="22.0" fill="#2a0f7a" shape-rendering="crispEdges"/>
-<rect x="81.3" y="124.0" width="19.3" height="22.0" fill="#3b1795" shape-rendering="crispEdges"/>
-<rect x="100.5" y="124.0" width="19.3" height="22.0" fill="#4b1fb0" shape-rendering="crispEdges"/>
-<rect x="119.8" y="124.0" width="19.3" height="22.0" fill="#2f136f" shape-rendering="crispEdges"/>
-<rect x="139.1" y="124.0" width="19.3" height="22.0" fill="#12062e" shape-rendering="crispEdges"/>
+<path d="M62.000 124.000H81.266V146.000H62.000Z" fill="#2a0f7a" shape-rendering="crispEdges"/>
+<path d="M81.266 124.000H100.531V146.000H81.266Z" fill="#3b1795" shape-rendering="crispEdges"/>
+<path d="M100.531 124.000H119.797V146.000H100.531Z" fill="#4b1fb0" shape-rendering="crispEdges"/>
+<path d="M119.797 124.000H139.062V146.000H119.797Z" fill="#2f136f" shape-rendering="crispEdges"/>
+<path d="M139.062 124.000H158.328V146.000H139.062Z" fill="#12062e" shape-rendering="crispEdges"/>
   <text x="177.6" y="141.0" fill="#cdd6f4">sonoma      Deep indigo and violet waves</text>
-<rect x="62.0" y="146.0" width="19.3" height="22.0" fill="#f6a04d" shape-rendering="crispEdges"/>
-<rect x="81.3" y="146.0" width="19.3" height="22.0" fill="#f8aa54" shape-rendering="crispEdges"/>
-<rect x="100.5" y="146.0" width="19.3" height="22.0" fill="#f9b35b" shape-rendering="crispEdges"/>
-<rect x="119.8" y="146.0" width="19.3" height="22.0" fill="#ba6933" shape-rendering="crispEdges"/>
-<rect x="139.1" y="146.0" width="19.3" height="22.0" fill="#7a1f0b" shape-rendering="crispEdges"/>
-  <text x="177.6" y="163.0" fill="#cdd6f4">ventura     Warm amber and orange folds</text>
-<rect x="62.0" y="168.0" width="19.3" height="22.0" fill="#0b5d8f" shape-rendering="crispEdges"/>
-<rect x="81.3" y="168.0" width="19.3" height="22.0" fill="#0d6ea0" shape-rendering="crispEdges"/>
-<rect x="100.5" y="168.0" width="19.3" height="22.0" fill="#0f7fb0" shape-rendering="crispEdges"/>
-<rect x="119.8" y="168.0" width="19.3" height="22.0" fill="#094a6f" shape-rendering="crispEdges"/>
-<rect x="139.1" y="168.0" width="19.3" height="22.0" fill="#03152e" shape-rendering="crispEdges"/>
-  <text x="177.6" y="185.0" fill="#cdd6f4">ocean       Teal and deep-sea blue swells</text>
-<rect x="62.0" y="190.0" width="19.3" height="22.0" fill="#ff7eb3" shape-rendering="crispEdges"/>
-<rect x="81.3" y="190.0" width="19.3" height="22.0" fill="#ff77a2" shape-rendering="crispEdges"/>
-<rect x="100.5" y="190.0" width="19.3" height="22.0" fill="#ff6f91" shape-rendering="crispEdges"/>
-<rect x="119.8" y="190.0" width="19.3" height="22.0" fill="#ff8576" shape-rendering="crispEdges"/>
-<rect x="139.1" y="190.0" width="19.3" height="22.0" fill="#ff9a5a" shape-rendering="crispEdges"/>
-  <text x="177.6" y="207.0" fill="#cdd6f4">sunset      Pink to orange dusk gradient with soft hills</text>
-<rect x="62.0" y="212.0" width="19.3" height="22.0" fill="#9fd8a8" shape-rendering="crispEdges"/>
-<rect x="81.3" y="212.0" width="19.3" height="22.0" fill="#86cd99" shape-rendering="crispEdges"/>
-<rect x="100.5" y="212.0" width="19.3" height="22.0" fill="#6cc28a" shape-rendering="crispEdges"/>
-<rect x="119.8" y="212.0" width="19.3" height="22.0" fill="#3e7f5a" shape-rendering="crispEdges"/>
-<rect x="139.1" y="212.0" width="19.3" height="22.0" fill="#103c2a" shape-rendering="crispEdges"/>
-  <text x="177.6" y="229.0" fill="#cdd6f4">forest      Layered green hills</text>
-<rect x="62.0" y="234.0" width="19.3" height="22.0" fill="#081226" shape-rendering="crispEdges"/>
-<rect x="81.3" y="234.0" width="19.3" height="22.0" fill="#1b8163" shape-rendering="crispEdges"/>
-<rect x="100.5" y="234.0" width="19.3" height="22.0" fill="#2ef0a0" shape-rendering="crispEdges"/>
-<rect x="119.8" y="234.0" width="19.3" height="22.0" fill="#197b58" shape-rendering="crispEdges"/>
-<rect x="139.1" y="234.0" width="19.3" height="22.0" fill="#04060f" shape-rendering="crispEdges"/>
-  <text x="177.6" y="251.0" fill="#cdd6f4">aurora      Dark night with green and violet glows</text>
-<rect x="62.0" y="256.0" width="19.3" height="22.0" fill="#3a3d45" shape-rendering="crispEdges"/>
-<rect x="81.3" y="256.0" width="19.3" height="22.0" fill="#9d9ea2" shape-rendering="crispEdges"/>
-<rect x="100.5" y="256.0" width="19.3" height="22.0" fill="#ffffff" shape-rendering="crispEdges"/>
-<rect x="119.8" y="256.0" width="19.3" height="22.0" fill="#8a8b8d" shape-rendering="crispEdges"/>
-<rect x="139.1" y="256.0" width="19.3" height="22.0" fill="#15161a" shape-rendering="crispEdges"/>
-  <text x="177.6" y="273.0" fill="#cdd6f4">graphite    Neutral dark grey with a soft vignette</text>
-<rect x="62.0" y="278.0" width="19.3" height="22.0" fill="#f4f1ec" shape-rendering="crispEdges"/>
-<rect x="81.3" y="278.0" width="19.3" height="22.0" fill="#faf8f6" shape-rendering="crispEdges"/>
-<rect x="100.5" y="278.0" width="19.3" height="22.0" fill="#ffffff" shape-rendering="crispEdges"/>
-<rect x="119.8" y="278.0" width="19.3" height="22.0" fill="#eeebe7" shape-rendering="crispEdges"/>
-<rect x="139.1" y="278.0" width="19.3" height="22.0" fill="#dcd7cf" shape-rendering="crispEdges"/>
-  <text x="177.6" y="295.0" fill="#cdd6f4">paper       Light warm grey, good for light themes</text>
-<rect x="62.0" y="300.0" width="19.3" height="22.0" fill="#0c3b35" shape-rendering="crispEdges"/>
-<rect x="81.3" y="300.0" width="19.3" height="22.0" fill="#104c43" shape-rendering="crispEdges"/>
-<rect x="100.5" y="300.0" width="19.3" height="22.0" fill="#135c50" shape-rendering="crispEdges"/>
-<rect x="119.8" y="300.0" width="19.3" height="22.0" fill="#0c3933" shape-rendering="crispEdges"/>
-<rect x="139.1" y="300.0" width="19.3" height="22.0" fill="#041615" shape-rendering="crispEdges"/>
-  <text x="177.6" y="317.0" fill="#cdd6f4">sequoia     Deep emerald canopy and misty teal ridges</text>
+<path d="M62.000 146.000H81.266V168.000H62.000Z" fill="#063456" shape-rendering="crispEdges"/>
+<path d="M81.266 146.000H100.531V168.000H81.266Z" fill="#0b536d" shape-rendering="crispEdges"/>
+<path d="M100.531 146.000H119.797V168.000H100.531Z" fill="#107284" shape-rendering="crispEdges"/>
+<path d="M119.797 146.000H139.062V168.000H119.797Z" fill="#0b475f" shape-rendering="crispEdges"/>
+<path d="M139.062 146.000H158.328V168.000H139.062Z" fill="#051c39" shape-rendering="crispEdges"/>
+  <text x="177.6" y="163.0" fill="#cdd6f4">tidepool    Lagoon blue with sunlit turquoise ripples</text>
+<path d="M62.000 168.000H81.266V190.000H62.000Z" fill="#1a112f" shape-rendering="crispEdges"/>
+<path d="M81.266 168.000H100.531V190.000H81.266Z" fill="#6b243a" shape-rendering="crispEdges"/>
+<path d="M100.531 168.000H119.797V190.000H100.531Z" fill="#bc3745" shape-rendering="crispEdges"/>
+<path d="M119.797 168.000H139.062V190.000H119.797Z" fill="#a12d3d" shape-rendering="crispEdges"/>
+<path d="M139.062 168.000H158.328V190.000H139.062Z" fill="#862334" shape-rendering="crispEdges"/>
+  <text x="177.6" y="185.0" fill="#cdd6f4">ember       Burnt orange and rose against deep plum</text>
+<path d="M62.000 190.000H81.266V212.000H62.000Z" fill="#dae7ff" shape-rendering="crispEdges"/>
+<path d="M81.266 190.000H100.531V212.000H81.266Z" fill="#edcecb" shape-rendering="crispEdges"/>
+<path d="M100.531 190.000H119.797V212.000H100.531Z" fill="#ffb597" shape-rendering="crispEdges"/>
+<path d="M119.797 190.000H139.062V212.000H119.797Z" fill="#ffd7c5" shape-rendering="crispEdges"/>
+<path d="M139.062 190.000H158.328V212.000H139.062Z" fill="#fff9f2" shape-rendering="crispEdges"/>
+  <text x="177.6" y="207.0" fill="#cdd6f4">porcelain   Soft blue and apricot on warm white</text>
+<path d="M62.000 212.000H81.266V234.000H62.000Z" fill="#f6a04d" shape-rendering="crispEdges"/>
+<path d="M81.266 212.000H100.531V234.000H81.266Z" fill="#f8aa54" shape-rendering="crispEdges"/>
+<path d="M100.531 212.000H119.797V234.000H100.531Z" fill="#f9b35b" shape-rendering="crispEdges"/>
+<path d="M119.797 212.000H139.062V234.000H119.797Z" fill="#ba6933" shape-rendering="crispEdges"/>
+<path d="M139.062 212.000H158.328V234.000H139.062Z" fill="#7a1f0b" shape-rendering="crispEdges"/>
+  <text x="177.6" y="229.0" fill="#cdd6f4">ventura     Warm amber and orange folds</text>
+<path d="M62.000 234.000H81.266V256.000H62.000Z" fill="#0b5d8f" shape-rendering="crispEdges"/>
+<path d="M81.266 234.000H100.531V256.000H81.266Z" fill="#0d6ea0" shape-rendering="crispEdges"/>
+<path d="M100.531 234.000H119.797V256.000H100.531Z" fill="#0f7fb0" shape-rendering="crispEdges"/>
+<path d="M119.797 234.000H139.062V256.000H119.797Z" fill="#094a6f" shape-rendering="crispEdges"/>
+<path d="M139.062 234.000H158.328V256.000H139.062Z" fill="#03152e" shape-rendering="crispEdges"/>
+  <text x="177.6" y="251.0" fill="#cdd6f4">ocean       Teal and deep-sea blue swells</text>
+<path d="M62.000 256.000H81.266V278.000H62.000Z" fill="#ff7eb3" shape-rendering="crispEdges"/>
+<path d="M81.266 256.000H100.531V278.000H81.266Z" fill="#ff77a2" shape-rendering="crispEdges"/>
+<path d="M100.531 256.000H119.797V278.000H100.531Z" fill="#ff6f91" shape-rendering="crispEdges"/>
+<path d="M119.797 256.000H139.062V278.000H119.797Z" fill="#ff8576" shape-rendering="crispEdges"/>
+<path d="M139.062 256.000H158.328V278.000H139.062Z" fill="#ff9a5a" shape-rendering="crispEdges"/>
+  <text x="177.6" y="273.0" fill="#cdd6f4">sunset      Pink to orange dusk gradient with soft hills</text>
+<path d="M62.000 278.000H81.266V300.000H62.000Z" fill="#9fd8a8" shape-rendering="crispEdges"/>
+<path d="M81.266 278.000H100.531V300.000H81.266Z" fill="#86cd99" shape-rendering="crispEdges"/>
+<path d="M100.531 278.000H119.797V300.000H100.531Z" fill="#6cc28a" shape-rendering="crispEdges"/>
+<path d="M119.797 278.000H139.062V300.000H119.797Z" fill="#3e7f5a" shape-rendering="crispEdges"/>
+<path d="M139.062 278.000H158.328V300.000H139.062Z" fill="#103c2a" shape-rendering="crispEdges"/>
+  <text x="177.6" y="295.0" fill="#cdd6f4">forest      Layered green hills</text>
+<path d="M62.000 300.000H81.266V322.000H62.000Z" fill="#081226" shape-rendering="crispEdges"/>
+<path d="M81.266 300.000H100.531V322.000H81.266Z" fill="#1b8163" shape-rendering="crispEdges"/>
+<path d="M100.531 300.000H119.797V322.000H100.531Z" fill="#2ef0a0" shape-rendering="crispEdges"/>
+<path d="M119.797 300.000H139.062V322.000H119.797Z" fill="#197b58" shape-rendering="crispEdges"/>
+<path d="M139.062 300.000H158.328V322.000H139.062Z" fill="#04060f" shape-rendering="crispEdges"/>
+  <text x="177.6" y="317.0" fill="#cdd6f4">aurora      Dark night with green and violet glows</text>
   <text x="62.0" y="339.0" fill="#f5c2e7" class="b">❯</text>
 </g>
 <g id="k7-s28">
-  <rect x="81.3" y="102.0" width="10.1" height="22.5" fill="#f5e0dc"/>
+<path d="M81.266 102.000H90.898V124.000H81.266Z" fill="#f5e0dc" shape-rendering="crispEdges"/>
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
 </g>
 <g id="k7-s29">
   <text x="62.0" y="119.0" fill="#f5c2e7" class="b">❯</text>
 </g>
-</defs><style>#k7{white-space:pre} .b{font-weight:bold} .i{font-style:italic} .u{text-decoration:underline}@keyframes k7f0{0%{visibility:hidden}0.000000%{visibility:visible}1.195219%,100%{visibility:hidden}}
-@keyframes k7f1{0%{visibility:hidden}1.195219%{visibility:visible}1.992032%,100%{visibility:hidden}}
-@keyframes k7f2{0%{visibility:hidden}1.992032%{visibility:visible}2.788845%,100%{visibility:hidden}}
+</defs><style>#k7{white-space:pre} .b{font-weight:bold} .i{font-style:italic} .u{text-decoration:underline}@keyframes k7f0{0%{visibility:hidden}0.000000%{visibility:visible}0.796813%,100%{visibility:hidden}}
+@keyframes k7f1{0%{visibility:hidden}0.796813%{visibility:visible}1.593625%,100%{visibility:hidden}}
+@keyframes k7f2{0%{visibility:hidden}1.593625%{visibility:visible}2.788845%,100%{visibility:hidden}}
 @keyframes k7f3{0%{visibility:hidden}2.788845%{visibility:visible}3.585657%,100%{visibility:hidden}}
-@keyframes k7f4{0%{visibility:hidden}3.585657%{visibility:visible}4.780876%,100%{visibility:hidden}}
-@keyframes k7f5{0%{visibility:hidden}4.780876%{visibility:visible}5.577689%,100%{visibility:hidden}}
-@keyframes k7f6{0%{visibility:hidden}5.577689%{visibility:visible}6.374502%,100%{visibility:hidden}}
+@keyframes k7f4{0%{visibility:hidden}3.585657%{visibility:visible}4.382470%,100%{visibility:hidden}}
+@keyframes k7f5{0%{visibility:hidden}4.382470%{visibility:visible}5.179283%,100%{visibility:hidden}}
+@keyframes k7f6{0%{visibility:hidden}5.179283%{visibility:visible}6.374502%,100%{visibility:hidden}}
 @keyframes k7f7{0%{visibility:hidden}6.374502%{visibility:visible}7.171315%,100%{visibility:hidden}}
-@keyframes k7f8{0%{visibility:hidden}7.171315%{visibility:visible}8.366534%,100%{visibility:hidden}}
-@keyframes k7f9{0%{visibility:hidden}8.366534%{visibility:visible}9.163347%,100%{visibility:hidden}}
+@keyframes k7f8{0%{visibility:hidden}7.171315%{visibility:visible}7.968127%,100%{visibility:hidden}}
+@keyframes k7f9{0%{visibility:hidden}7.968127%{visibility:visible}9.163347%,100%{visibility:hidden}}
 @keyframes k7f10{0%{visibility:hidden}9.163347%{visibility:visible}9.960159%,100%{visibility:hidden}}
 @keyframes k7f11{0%{visibility:hidden}9.960159%{visibility:visible}10.756972%,100%{visibility:hidden}}
 @keyframes k7f12{0%{visibility:hidden}10.756972%{visibility:visible}11.952191%,100%{visibility:hidden}}
 @keyframes k7f13{0%{visibility:hidden}11.952191%{visibility:visible}12.749004%,100%{visibility:hidden}}
 @keyframes k7f14{0%{visibility:hidden}12.749004%{visibility:visible}13.545817%,100%{visibility:hidden}}
-@keyframes k7f15{0%{visibility:hidden}13.545817%{visibility:visible}14.741036%,100%{visibility:hidden}}
-@keyframes k7f16{0%{visibility:hidden}14.741036%{visibility:visible}15.537849%,100%{visibility:hidden}}
+@keyframes k7f15{0%{visibility:hidden}13.545817%{visibility:visible}14.342629%,100%{visibility:hidden}}
+@keyframes k7f16{0%{visibility:hidden}14.342629%{visibility:visible}15.537849%,100%{visibility:hidden}}
 @keyframes k7f17{0%{visibility:hidden}15.537849%{visibility:visible}16.334661%,100%{visibility:hidden}}
 @keyframes k7f18{0%{visibility:hidden}16.334661%{visibility:visible}17.131474%,100%{visibility:hidden}}
-@keyframes k7f19{0%{visibility:hidden}17.131474%{visibility:visible}18.326693%,100%{visibility:hidden}}
-@keyframes k7f20{0%{visibility:hidden}18.326693%{visibility:visible}19.123506%,100%{visibility:hidden}}
+@keyframes k7f19{0%{visibility:hidden}17.131474%{visibility:visible}17.928287%,100%{visibility:hidden}}
+@keyframes k7f20{0%{visibility:hidden}17.928287%{visibility:visible}19.123506%,100%{visibility:hidden}}
 @keyframes k7f21{0%{visibility:hidden}19.123506%{visibility:visible}19.920319%,100%{visibility:hidden}}
 @keyframes k7f22{0%{visibility:hidden}19.920319%{visibility:visible}20.717131%,100%{visibility:hidden}}
-@keyframes k7f23{0%{visibility:hidden}20.717131%{visibility:visible}21.912351%,100%{visibility:hidden}}
-@keyframes k7f24{0%{visibility:hidden}21.912351%{visibility:visible}22.709163%,100%{visibility:hidden}}
+@keyframes k7f23{0%{visibility:hidden}20.717131%{visibility:visible}21.513944%,100%{visibility:hidden}}
+@keyframes k7f24{0%{visibility:hidden}21.513944%{visibility:visible}22.709163%,100%{visibility:hidden}}
 @keyframes k7f25{0%{visibility:hidden}22.709163%{visibility:visible}23.505976%,100%{visibility:hidden}}
 @keyframes k7f26{0%{visibility:hidden}23.505976%{visibility:visible}29.880478%,100%{visibility:hidden}}
 @keyframes k7f27{0%{visibility:hidden}29.880478%{visibility:visible}37.848606%,100%{visibility:hidden}}
