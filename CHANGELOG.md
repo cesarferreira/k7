@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.0] - 2026-12-15
+
+### 💼 Other
+
+- Keep smooth cursor from lagging behind typed text
+- Streamline README quickstart, lead with examples, and showcase Web Studio
+- Refresh README images and regenerate all 18 with make gifs
+
+### 📚 Documentation
+
+- Refresh VHS timings and benchmark PNG frame exports
+
+### ⚡ Performance
+
+- Compress distinct PNG frames in parallel and reuse RGBA buffers
 ## [0.5.0] - 2026-12-13
 
 ### 🚀 Features
