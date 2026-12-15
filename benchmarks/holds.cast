@@ -1,0 +1,11 @@
+{"version":2,"width":90,"height":24}
+[0,"o","$ echo hello"]
+[0.6,"o","\r\nhello\r\n$ "]
+[2,"o","ls"]
+[2.4,"o","\r\nsrc  Cargo.toml\r\n$ "]
+[4.5,"o","exit"]
+[5,"o","\r\n$ echo hello"]
+[5.6,"o","\r\n\r\nhello\r\n$ "]
+[7,"o","\r\nls"]
+[7.4,"o","\r\n\r\nsrc  Cargo.toml\r\n$ "]
+[9.5,"o","\r\nexit"]

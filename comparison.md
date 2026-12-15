@@ -2,7 +2,7 @@
 
 Both tools turn `.tape` scripts into terminal demos. **Choose k7** if you want to run a command once, then edit the recording or export it in several styles and formats. **Choose VHS** if you rely on Charm’s GIF hosting, its built-in SSH server, or an existing VHS workflow whose output you want to preserve.
 
-This comparison covers [k7](README.md) at `8a58c08` and [VHS v2.0.0](https://github.com/charmbracelet/vhs/releases/tag/v2.0.0). **Neither requires a browser to render.** VHS v2 replaced Chrome and `ttyd` with its own renderer built on CVT. Older comparisons that cite those dependencies describe VHS v1.
+This comparison covers [k7](README.md) at `f37519a` and [VHS v2.0.0](https://github.com/charmbracelet/vhs/releases/tag/v2.0.0). **Neither requires a browser to render.** VHS v2 replaced Chrome and `ttyd` with its own renderer built on CVT. Older comparisons that cite those dependencies describe VHS v1.
 
 ## What changes in practice?
 
@@ -40,22 +40,34 @@ Open `studio.html`, trim a clip and select **Save edits**. Put the downloaded `e
 
 ## Benchmark: one short GIF
 
-On this tape, k7 finished **0.45 seconds sooner** at the median. The two tools render differently, so the smaller GIF is not evidence of better compression at equal quality.
+On this tape, k7 finished **0.40 seconds sooner** at the median (12% less wall time than VHS). The two tools render differently, so the smaller GIF is not evidence of better compression at equal quality.
 
 | Renderer | Median wall time | Range | GIF size (all five runs) |
 | --- | ---: | ---: | ---: |
-| k7 `8a58c08` | 3.070 s | 2.970–3.321 s | 4,793 bytes |
-| VHS v2.0.0 | 3.520 s | 3.471–3.824 s | 5,380 bytes |
+| k7 `f37519a` | 2.971 s | 2.869–3.121 s | 4,793 bytes |
+| VHS v2.0.0 | 3.370 s | 3.270–3.371 s | 5,380 bytes |
 
 The [benchmark script](benchmarks/compare.py) ran each image once to warm up, then five times with networking disabled. The host ran Linux x86-64 on an AMD EPYC 7763 with Docker 27.4.0. Both runs requested 640×360, 15 fps, an 18 px font and 50 ms typing intervals. The timer includes container startup, typing, a one-second sleep and GIF encoding, but not image builds or pulls. It measures the whole command, not just rendering speed. It does not predict performance on long recordings or high-resolution video.
 
-To reproduce from the repository root at `8a58c08`:
+To reproduce from the repository root at `f37519a`:
 
 ```sh
 vhs_image=ghcr.io/charmbracelet/vhs@sha256:7aeb3b71e4bb872e0177b6945a622c252ee9ced46b7a0007ede1b96c557799ca
 docker pull "$vhs_image"
-docker build -t k7:8a58c08 .
-python3 benchmarks/compare.py --runs 5 --k7 k7:8a58c08 --vhs "$vhs_image"
+docker build -t k7:f37519a .
+python3 benchmarks/compare.py --runs 5 --k7 k7:f37519a --vhs "$vhs_image"
+```
+
+## Separate benchmark: PNG frame export in k7
+
+This compares **two k7 builds, not k7 against VHS**. Exporting a [10-second recording with pauses](benchmarks/holds.cast) took **8.478 s** before the optimization (`5d6d414`) and **0.515 s** after (`fdfe4f4`) at the median. That's a **16.5× speedup** with all 500 PNGs byte-for-byte identical.
+
+The recording has only 10 distinct terminal screens. At 50 fps, many frames repeat, so k7 can reuse compressed PNGs within each 64-frame batch. Expect less benefit when every frame changes. This result does not measure GIF or video encoding.
+
+The [frame benchmark](benchmarks/frames.py) runs local release binaries without Docker on the same host, alternating run order. It discards one warm-up per build, times three exports each and checks the files outside the timer. We used DejaVu Sans Mono at 22 px (1274×824). Pass paths to the two binaries built with `cargo build --locked --release` in the order shown:
+
+```sh
+python3 benchmarks/frames.py /path/to/k7-5d6d414 /path/to/k7-fdfe4f4
 ```
 
 ## Moving an existing VHS tape
