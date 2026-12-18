@@ -12,7 +12,7 @@
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   </p>
 
-  <img src="public/demo.gif" width="900" alt="k7 promo: a MacBook opens on an animated pixel-art cassette, zooms and spotlights a real .tape script, runs k7 demo.tape, then showcases frosted glassmorphism, 3D perspective tilt, and live PTY window resize before looping seamlessly.">
+  <img src="public/demo.gif" width="900" alt="k7 promo: a frosted-glass terminal over a Sonoma wallpaper opens on an animated pixel-art cassette, zooms and spotlights a real .tape script, runs k7 demo.tape, then showcases 3D perspective tilt and live PTY window resize before looping seamlessly.">
 </div>
 
 ---
@@ -298,6 +298,10 @@ Resize@400ms reset
 Highlight@350ms "row 3..5"
 Highlight@350ms reset
 
+# Crossfade the wallpaper mid-tape (preset, color, gradient, image, or reset)
+Background@600ms "aurora"
+Background@600ms reset
+
 # Clear caption (or use Caption@3s "..." to auto-dismiss)
 Caption ""
 ```
@@ -336,7 +340,7 @@ Set Optimize on
 These VHS commands are supported: `Output`, `Require`, `Set`, `Env`, `Type`, `Sleep`, `Hide`, `Show`, `Wait[+Line|+Screen]`, `ScrollUp`, `ScrollDown`, `Screenshot`, `Copy`, `Paste`, `Source`, every key (`Enter`, `Ctrl+C`, `Alt+.`, `Shift+Tab`, …), and the `Columns`, `Rows`, `WindowBar`, `MarginFill`, `BorderRadius` and `LoopOffset` settings, plus `k7 record`.
 
 Additions:
-- Commands: `Zoom`, `Tilt`, `Caption`, `Resize`, `Highlight` (`Spotlight`), `TitleCard`, `OutroCard`
+- Commands: `Zoom`, `Tilt`, `Caption`, `Resize`, `Highlight` (`Spotlight`), `Background`, `TitleCard`, `OutroCard`
 - Settings: `Frame`, `Title`, `Background`, `Device`, `Backdrop`, `Easing`, `Transition`, `Zoom`, `Tilt`, `Caption`, `CaptionPosition`, `CaptionSize`, `CaptionColor`, `CaptionBackground`, `Highlight`, `Keystrokes`, `KeystrokesPosition`, `Watermark`, `WatermarkPosition`, `WatermarkOpacity`, `Sound`, `Optimize`, `WindowOpacity`, `BackdropBlur`, `AnimatedBackground`, `HumanTyping`, `SmoothCursor`, `AutoZoom`, `Ligatures`
 - Subcommands: `k7 watch`, `k7 compare`, `k7 studio` (timeline scrubber + keyframe editor), `k7 check`
 - Formats & rendering: animated `.svg`, asciinema v2 `.cast` import & export, pure-Rust GIF fallback (no `ffmpeg` required for GIF/SVG/PNG), `rayon` parallel frame rendering, color emoji & OpenType ligatures, `.srt`, `.vtt`, `.chapters`

@@ -8,7 +8,9 @@ use crate::frame::{Align, Buttons, Frame, Side};
 use crate::settings::{Device, Settings};
 use crate::theme::{Rgba, Theme};
 use anyhow::{Context, Result, anyhow, bail};
-use std::path::Path;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, RwLock};
 use tiny_skia::{FillRule, Mask, Paint, PathBuilder, Pixmap, PixmapPaint, Rect, Stroke, Transform};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -61,6 +63,8 @@ pub struct Renderer {
     base: Pixmap,
     bg_layer: Pixmap,
     background_spec: Option<Background>,
+    base_dir: PathBuf,
+    bg_cache: Arc<RwLock<HashMap<String, Pixmap>>>,
     screen_mask: Option<Mask>,
     notch: Option<Bounds>,
     frame: Frame,
@@ -415,6 +419,8 @@ impl Renderer {
             base,
             bg_layer,
             background_spec: background,
+            base_dir: base_dir.to_path_buf(),
+            bg_cache: Arc::new(RwLock::new(HashMap::new())),
             screen_mask,
             notch,
             frame,
@@ -723,6 +729,84 @@ impl Renderer {
         }
     }
 
+    fn bg_layer_for(&self, spec: Option<&str>) -> Pixmap {
+        let Some(name) = spec else {
+            return self.bg_layer.clone();
+        };
+        if let Ok(cache) = self.bg_cache.read()
+            && let Some(pm) = cache.get(name)
+        {
+            return pm.clone();
+        }
+        let s = self.layout.screen;
+        let rendered = Background::parse(name, &self.base_dir)
+            .and_then(|bg| bg.render(s.w.round() as u32, s.h.round() as u32))
+            .map(|bg_pm| {
+                let mut canvas = self.bg_layer.clone();
+                canvas.draw_pixmap(
+                    s.x.round() as i32,
+                    s.y.round() as i32,
+                    bg_pm.as_ref(),
+                    &PixmapPaint::default(),
+                    Transform::identity(),
+                    self.screen_mask.as_ref(),
+                );
+                canvas
+            })
+            .unwrap_or_else(|_| self.bg_layer.clone());
+        if let Ok(mut cache) = self.bg_cache.write() {
+            cache.insert(name.to_string(), rendered.clone());
+        }
+        rendered
+    }
+
+    fn resolve_background(&self, fx: &FrameEffects) -> Option<Pixmap> {
+        if let Some(tr) = &fx.background {
+            let p = tr.progress.clamp(0.0, 1.0);
+            if p <= 1e-3 {
+                return Some(self.bg_layer_for(tr.from.as_deref()));
+            }
+            if p >= 1.0 - 1e-3 {
+                return Some(self.bg_layer_for(tr.to.as_deref()));
+            }
+            let mut canvas = self.bg_layer_for(tr.from.as_deref());
+            let target = self.bg_layer_for(tr.to.as_deref());
+            canvas.draw_pixmap(
+                0,
+                0,
+                target.as_ref(),
+                &PixmapPaint {
+                    opacity: p,
+                    ..Default::default()
+                },
+                Transform::identity(),
+                None,
+            );
+            return Some(canvas);
+        }
+        if fx.bg_phase.abs() >= 1e-3
+            && let Some(bg) = &self.background_spec
+        {
+            let s = self.layout.screen;
+            return bg
+                .render_animated(s.w.round() as u32, s.h.round() as u32, fx.bg_phase)
+                .ok()
+                .map(|bg_pm| {
+                    let mut canvas = self.bg_layer.clone();
+                    canvas.draw_pixmap(
+                        s.x.round() as i32,
+                        s.y.round() as i32,
+                        bg_pm.as_ref(),
+                        &PixmapPaint::default(),
+                        Transform::identity(),
+                        self.screen_mask.as_ref(),
+                    );
+                    canvas
+                });
+        }
+        None
+    }
+
     /// Render one terminal frame without visual effects.
     #[cfg(test)]
     pub fn render(&mut self, screen: &vt100::Screen, cursor_on: bool) -> Pixmap {
@@ -750,27 +834,7 @@ impl Renderer {
             None => self.layout.clone(),
         };
 
-        let animated_bg = if fx.bg_phase.abs() >= 1e-3
-            && let Some(bg) = &self.background_spec
-        {
-            let s = self.layout.screen;
-            bg.render_animated(s.w.round() as u32, s.h.round() as u32, fx.bg_phase)
-                .ok()
-                .map(|bg_pm| {
-                    let mut canvas = self.bg_layer.clone();
-                    canvas.draw_pixmap(
-                        s.x.round() as i32,
-                        s.y.round() as i32,
-                        bg_pm.as_ref(),
-                        &PixmapPaint::default(),
-                        Transform::identity(),
-                        self.screen_mask.as_ref(),
-                    );
-                    canvas
-                })
-        } else {
-            None
-        };
+        let dynamic_bg = self.resolve_background(fx);
 
         let mut pm = if !fx.tilt.is_zero() {
             let win = active_layout.window;
@@ -801,14 +865,14 @@ impl Renderer {
             if let Some((sr, er, alpha)) = fx.highlight {
                 self.draw_highlight(&mut win_pm, &local, sr, er, alpha);
             }
-            let mut canvas = animated_bg.unwrap_or_else(|| self.bg_layer.clone());
+            let mut canvas = dynamic_bg.unwrap_or_else(|| self.bg_layer.clone());
             self.composite_tilted(&mut canvas, &win_pm, win, fx.tilt);
             if let Some(notch) = self.notch {
                 draw_notch(&mut canvas, notch);
             }
             canvas
-        } else if fx.window_size.is_some() || animated_bg.is_some() {
-            let mut canvas = animated_bg.unwrap_or_else(|| self.bg_layer.clone());
+        } else if fx.window_size.is_some() || dynamic_bg.is_some() {
+            let mut canvas = dynamic_bg.unwrap_or_else(|| self.bg_layer.clone());
             let has_room = self.has_margin
                 || active_layout.window.w < active_layout.screen.w - 1.0
                 || active_layout.window.h < active_layout.screen.h - 1.0;
@@ -2595,5 +2659,35 @@ mod tests {
             },
         );
         assert_ne!(base.data(), with_card.data());
+    }
+
+    #[test]
+    fn background_transition_crossfades_margin_pixels() {
+        let mut r = renderer(&[("Frame", "macos"), ("Background", "#ff0000")]);
+        let p = vt100::Parser::new(
+            std::num::NonZeroU16::new(r.layout.rows).unwrap(),
+            std::num::NonZeroU16::new(r.layout.cols).unwrap(),
+            0,
+        );
+        let mut at = |progress| {
+            let pm = r.render_with_effects(
+                p.screen(),
+                false,
+                &FrameEffects {
+                    background: Some(crate::effects::BackgroundTransition {
+                        from: None,
+                        to: Some("#0000ff".into()),
+                        progress,
+                    }),
+                    ..Default::default()
+                },
+            );
+            let px = pm.pixel(2, 2).unwrap();
+            (px.red(), px.green(), px.blue())
+        };
+        assert_eq!(at(0.0), (255, 0, 0));
+        let (mr, mg, mb) = at(0.5);
+        assert!((120..=136).contains(&mr) && mg == 0 && (120..=136).contains(&mb));
+        assert_eq!(at(1.0), (0, 0, 255));
     }
 }

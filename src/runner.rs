@@ -640,6 +640,11 @@ fn execute(
                 let df = duration_frames(duration.unwrap_or(transition), fps);
                 timeline.push_highlight(frame, df, *spec, easing);
             }
+            Command::Background { target, duration } => {
+                let frame = state.frames.load(Ordering::SeqCst);
+                let df = duration_frames(duration.unwrap_or(transition), fps);
+                timeline.push_background(frame, df, target.clone(), easing);
+            }
             Command::Card {
                 title,
                 subtitle,

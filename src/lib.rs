@@ -45,5 +45,13 @@ pub fn build_settings(
     if let Some(b) = &s.background {
         background::Background::parse(b, base)?;
     }
+    for (line, cmd) in &tape.commands {
+        if let tape::Command::Background {
+            target: Some(b), ..
+        } = cmd
+        {
+            background::Background::parse(b, base).with_context(|| format!("line {line}"))?;
+        }
+    }
     Ok(s)
 }

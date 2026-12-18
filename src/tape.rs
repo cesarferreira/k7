@@ -68,6 +68,10 @@ pub enum Command {
         spec: HighlightSpec,
         duration: Option<Duration>,
     },
+    Background {
+        target: Option<String>,
+        duration: Option<Duration>,
+    },
     Card {
         title: String,
         subtitle: Option<String>,
@@ -558,6 +562,18 @@ impl Parser {
                     duration: speed,
                 })
             }
+            "Background" => {
+                let raw = self.value()?;
+                let target = if raw.trim().eq_ignore_ascii_case("reset") {
+                    None
+                } else {
+                    Some(raw)
+                };
+                one(Command::Background {
+                    target,
+                    duration: speed,
+                })
+            }
             "TitleCard" | "OutroCard" => {
                 let title = self.string()?;
                 let subtitle = if self.at_eol() {
@@ -936,6 +952,38 @@ OutroCard "Thanks!"
                 title: "Thanks!".into(),
                 subtitle: None,
                 duration: Duration::from_secs(2),
+            }
+        );
+    }
+
+    #[test]
+    fn parses_background_transitions() {
+        let src = r#"
+Background "sunset"
+Background@600ms "big-sur"
+Background@400ms reset
+"#;
+        let t = Tape::parse(src).unwrap();
+        let c: Vec<_> = t.commands.into_iter().map(|(_, c)| c).collect();
+        assert_eq!(
+            c[0],
+            Command::Background {
+                target: Some("sunset".into()),
+                duration: None,
+            }
+        );
+        assert_eq!(
+            c[1],
+            Command::Background {
+                target: Some("big-sur".into()),
+                duration: Some(Duration::from_millis(600)),
+            }
+        );
+        assert_eq!(
+            c[2],
+            Command::Background {
+                target: None,
+                duration: Some(Duration::from_millis(400)),
             }
         );
     }

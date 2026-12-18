@@ -373,6 +373,14 @@ pub struct CardState {
     pub alpha: f32,
 }
 
+/// Active background crossfade between two background specs (`None` = initial background).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BackgroundTransition {
+    pub from: Option<String>,
+    pub to: Option<String>,
+    pub progress: f32,
+}
+
 /// Complete animation timeline recorded alongside terminal frames.
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct Timeline {
@@ -385,6 +393,8 @@ pub struct Timeline {
     size_tweens: Vec<Tween<(f32, f32)>>,
     highlight_initial: HighlightSpec,
     highlight_tweens: Vec<Tween<HighlightSpec>>,
+    #[serde(default)]
+    background_tweens: Vec<Tween<Option<String>>>,
     captions: Vec<CaptionEntry>,
     keystrokes: Vec<KeystrokeEntry>,
     cards: Vec<CardEntry>,
@@ -413,6 +423,8 @@ pub struct FrameEffects {
     pub card: Option<CardState>,
     /// Animated background phase in radians (0.0 when static).
     pub bg_phase: f32,
+    /// Active background crossfade transition, if any.
+    pub background: Option<BackgroundTransition>,
     /// Smoothly interpolated cursor position `(row, col)` in cell coordinates.
     pub cursor_pos: Option<(f32, f32)>,
 }
@@ -431,6 +443,7 @@ impl Default for FrameEffects {
             keystrokes: Vec::new(),
             card: None,
             bg_phase: 0.0,
+            background: None,
             cursor_pos: None,
         }
     }
@@ -450,6 +463,7 @@ pub struct EffectsCacheKey {
     keystrokes: Vec<(String, u8)>,
     card: Option<(String, Option<String>, u8)>,
     bg_phase: i32,
+    background: Option<(Option<String>, Option<String>, u8)>,
     cursor_pos: Option<(i32, i32)>,
 }
 
@@ -463,6 +477,7 @@ impl FrameEffects {
             && self.keystrokes.is_empty()
             && self.card.is_none()
             && self.bg_phase.abs() < 1e-3
+            && self.background.is_none()
             && self.cursor_pos.is_none()
     }
 
@@ -502,6 +517,13 @@ impl FrameEffects {
                 )
             }),
             bg_phase: (self.bg_phase * 200.0).round() as i32,
+            background: self.background.as_ref().map(|b| {
+                (
+                    b.from.clone(),
+                    b.to.clone(),
+                    (b.progress.clamp(0.0, 1.0) * 255.0).round() as u8,
+                )
+            }),
             cursor_pos: self.cursor_pos.map(|(r, c)| (q(r), q(c))),
         }
     }
@@ -536,6 +558,7 @@ impl Timeline {
             size_tweens: Vec::new(),
             highlight_initial,
             highlight_tweens: Vec::new(),
+            background_tweens: Vec::new(),
             captions,
             keystrokes: Vec::new(),
             cards: Vec::new(),
@@ -563,6 +586,7 @@ impl Timeline {
             tilt_tweens,
             size_tweens,
             highlight_tweens,
+            background_tweens,
             keystrokes,
             cards
         );
@@ -626,6 +650,23 @@ impl Timeline {
             end_frame: start_frame + duration_frames.max(1),
             title,
             subtitle,
+        });
+    }
+
+    pub fn push_background(
+        &mut self,
+        start_frame: usize,
+        duration_frames: usize,
+        target: Option<String>,
+        easing: Easing,
+    ) {
+        let from = self.background_tweens.last().and_then(|tw| tw.to.clone());
+        self.background_tweens.push(Tween {
+            start_frame,
+            end_frame: start_frame + duration_frames,
+            from,
+            to: target,
+            easing,
         });
     }
 
@@ -986,6 +1027,20 @@ impl Timeline {
             0.0
         };
 
+        let background = active_tween(&self.background_tweens, frame).and_then(|tw| {
+            let progress =
+                tween_progress(frame, tw.start_frame, tw.end_frame, tw.easing).clamp(0.0, 1.0);
+            if tw.to.is_none() && progress >= 0.999 {
+                None
+            } else {
+                Some(BackgroundTransition {
+                    from: tw.from.clone(),
+                    to: tw.to.clone(),
+                    progress,
+                })
+            }
+        });
+
         let cursor_pos = self.cursor_positions.get(frame).copied();
 
         FrameEffects {
@@ -1000,6 +1055,7 @@ impl Timeline {
             keystrokes,
             card,
             bg_phase,
+            background,
             cursor_pos,
         }
     }
@@ -1186,5 +1242,52 @@ mod tests {
         assert!(fx.highlight.is_some());
         assert_eq!(fx.keystrokes.len(), 1);
         assert_eq!(fx.keystrokes[0].0, "Ctrl+R");
+    }
+
+    #[test]
+    fn background_transitions_interpolate_and_reset() {
+        let mut tl = Timeline::new(
+            50,
+            ZoomSpec::default(),
+            TiltAngles::default(),
+            (1000.0, 600.0),
+            None,
+            HighlightSpec::None,
+        );
+        tl.push_background(10, 20, Some("sunset".into()), Easing::Linear);
+        tl.push_background(40, 10, Some("aurora".into()), Easing::Linear);
+        tl.push_background(60, 10, None, Easing::Linear);
+
+        assert!(tl.evaluate(0).is_identity());
+        let mid1 = tl.evaluate(20);
+        assert!(!mid1.is_identity());
+        assert_eq!(
+            mid1.background,
+            Some(BackgroundTransition {
+                from: None,
+                to: Some("sunset".into()),
+                progress: 0.5,
+            })
+        );
+        let mid2 = tl.evaluate(45);
+        assert_eq!(
+            mid2.background,
+            Some(BackgroundTransition {
+                from: Some("sunset".into()),
+                to: Some("aurora".into()),
+                progress: 0.5,
+            })
+        );
+        let mid_reset = tl.evaluate(65);
+        assert_eq!(
+            mid_reset.background,
+            Some(BackgroundTransition {
+                from: Some("aurora".into()),
+                to: None,
+                progress: 0.5,
+            })
+        );
+        assert!(tl.evaluate(70).is_identity());
+        assert_ne!(mid1.cache_key(), mid2.cache_key());
     }
 }
