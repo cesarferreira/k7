@@ -25,7 +25,6 @@ Set Keystrokes on
 Set KeystrokesPosition "bottom-right"
 Set CaptionPosition "bottom"
 Set CaptionSize 16
-Set Optimize on
 
 Hide
 Type@0ms `export PS1='\[\e[1;35m\]❯ \[\e[0m\]'`

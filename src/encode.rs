@@ -140,7 +140,7 @@ fn ffmpeg(
                 )
             } else {
                 format!(
-                    "[0:v]fps={fps},split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle"
+                    "[0:v]fps={fps},split[a][b];[a]palettegen=max_colors=256:stats_mode=single[p];[b][p]paletteuse=new=1:dither=sierra2_4a:diff_mode=rectangle"
                 )
             };
             cmd.args(["-filter_complex", &filter, "-loop", "0"]);
