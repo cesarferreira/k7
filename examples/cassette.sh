@@ -15,7 +15,7 @@ BEGIN {
     color["G"] = "244;239;255"
     color["g"] = "201;189;241"
     color["D"] = "52;43;85"
-    indent = int((cols - 54) / 2)
+    indent = int((cols - 60) / 2)
     if (indent < 0) indent = 0
     split("9 9 10 11 11 11 10 9", spoke_rows)
     split("9 10 10 10 9 8 8 8", spoke_cols)
@@ -29,7 +29,7 @@ function pixel(y, x, phase, symbol) {
 }
 function draw_row(y, phase, width, x, top, bottom) {
     printf "%*s", indent, ""
-    width = (y == 15 || y == 17) ? 33 : 52
+    width = (y == 15 || y == 17 || y == 19) ? 33 : 52
     for (x = 1; x <= width; x++) {
         top = pixel(y, x, phase)
         bottom = pixel(y + 1, x, phase)
@@ -38,8 +38,9 @@ function draw_row(y, phase, width, x, top, bottom) {
         else
             printf "\033[38;2;%s;48;2;%sm▀", color[top], color[bottom]
     }
-    if (y == 15) printf "\033[0;1;38;2;244;239;255mTerminal GIFs & video"
-    if (y == 17) printf "\033[0;38;2;201;189;241mfrom tape scripts"
+    if (y == 15) printf "\033[0;1;38;2;244;239;255mTerminal GIFs, SVGs & video"
+    if (y == 17) printf "\033[0;38;2;201;189;241mfrom .tape scripts in Rust"
+    if (y == 19) printf "\033[0;38;2;152;232;229m$ cargo install k7"
     printf "\033[0m"
     if (y < NR - 1) printf "\n"
 }

@@ -12,7 +12,7 @@
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   </p>
 
-  <img src="public/demo.svg" width="900" alt="The camera zooms from a MacBook into a pixel-art cassette, shows a git diff spotlight and a live terminal resize, then returns to the opening MacBook shot.">
+  <img src="public/demo.gif" width="900" alt="k7 promo: a MacBook opens on an animated pixel-art cassette, zooms and spotlights a real .tape script, runs k7 demo.tape, then showcases frosted glassmorphism, 3D perspective tilt, and live PTY window resize before looping seamlessly.">
 </div>
 
 ---
